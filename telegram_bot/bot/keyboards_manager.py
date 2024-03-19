@@ -7,7 +7,7 @@ from telegram_bot.bot.redis_manager import RedisStoreg
 import telegram_bot.bot.buttons as buttons
 
 
-# class MyStates(StatesGroup):
+class MyStates(StatesGroup):
 
 
 class CreateButton():

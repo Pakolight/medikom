@@ -1,0 +1,73 @@
+from django.db import models
+from asgiref.sync import sync_to_async
+
+
+
+class UsersBot(models.Model):
+    from_user_id = models.CharField(max_length=128, verbose_name="user id from telegram", unique=True)
+    username = models.CharField(max_length=150, verbose_name="user username from telegram", blank=True, null=True)
+    first_name = models.CharField(max_length=150, verbose_name="user first name from telegram", blank=True, null=True)
+    last_name = models.CharField(max_length=150, verbose_name="user last name from telegram", blank=True, null=True)
+    full_name = models.CharField(max_length=150, verbose_name="user full name from telegram", blank=True, null=True)
+    is_bot = models.BooleanField(default=False)
+    ban = models.BooleanField(default=False)
+    ban_id = models.CharField(max_length=128, verbose_name="user id_message from telegram",)
+
+    def __str__(self):
+        return f"{self.first_name} {self.last_name}"
+
+
+class AidCalls(models.Model):
+    created_at = models.DateTimeField(auto_now_add=True)
+    description = models.TextField(max_length=200, verbose_name="descriptions of calls", null=True)
+    phone = models.CharField(max_length=128, verbose_name="phone from users massage of calls", null=True)
+    phone_telega = models.CharField(max_length=128, verbose_name="phone_telega of calls", null=True)
+    cod = models.CharField(max_length=128, verbose_name="cod from a door of calls", null=True)
+    room = models.TextField(max_length=128, verbose_name="room of calls", null=True)
+    entrance = models.CharField(max_length=128, verbose_name="entrance of house of calls", null=True)
+    house = models.CharField(max_length=128, verbose_name="house of calls", null=True)
+    street = models.CharField(max_length=128, verbose_name="street of calls", null=True)
+    city = models.CharField(max_length=128, verbose_name="city of calls", null=True)
+    short_list = models.CharField(max_length=200, verbose_name="address of calls", null=True)
+    location = models.TextField(max_length=200, verbose_name="location of calls", null=True)
+    user = models.ForeignKey(to=UsersBot, on_delete=models.PROTECT)
+
+    def __str__(self):
+        return f"{self.user.first_name} {self.user.last_name}"
+
+
+class Appointments(models.Model):
+    created_at = models.DateTimeField(auto_now_add=True)
+    first_name = models.CharField(max_length=150, verbose_name="user first name from telegram", blank=True, null=True)
+    last_name = models.CharField(max_length=150, verbose_name="user  last name from telegram", blank=True, null=True)
+    middle_name = models.CharField(max_length=150, verbose_name="user middle name  from telegram", blank=True, null=True)
+    operator_appointment = models.CharField(max_length=150, verbose_name="operator who worked ower call", blank=True, null=True)
+    appointment_address = models.CharField(max_length=200, verbose_name="Address of clinic", blank=True, null=True)
+    appointment_time = models.DateTimeField(verbose_name="Time schedule of appointment", blank=True, null=True)
+    appointment_coments = models.TextField(verbose_name="Comments from the patient", blank=True, null=True)
+    appointment_specialist = models.CharField(max_length=150, verbose_name="Specialist or sphere of treatment", blank=True, null=True)
+    type_appointment = models.CharField(max_length=50, verbose_name="Specialist or sphere of treatment",)
+    phone = models.CharField(max_length=128, verbose_name="phone from users massage of calls", null=True)
+    user = models.ForeignKey(to=UsersBot, on_delete=models.PROTECT)
+
+    def __str__(self):
+        return f"{self.first_name} {self.last_name}"
+
+
+class Intervention(models.Model):
+    created_at = models.DateTimeField(auto_now_add=True)
+    first_name = models.CharField(max_length=150, verbose_name="user first name from telegram", blank=True, null=True)
+    last_name = models.CharField(max_length=150, verbose_name="user  last name from telegram", blank=True, null=True)
+    middle_name = models.CharField(max_length=150, verbose_name="user middle name  from telegram", blank=True, null=True)
+    operator_intervention = models.CharField(max_length=150, verbose_name="operator who worked ower call", blank=True, null=True)
+    intervention_coments = models.TextField(verbose_name="Comments from the patient", blank=True, null=True)
+    intervention_specialist = models.CharField(max_length=150, verbose_name="Specialist or sphere of treatment", blank=True, null=True)
+    phone = models.CharField(max_length=128, verbose_name="phone from users massage of calls", null=True)
+    user = models.ForeignKey(to=UsersBot, on_delete=models.PROTECT)
+
+    def __str__(self):
+        return f"{self.first_name} {self.last_name}"
+
+
+
+

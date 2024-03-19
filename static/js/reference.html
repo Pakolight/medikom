@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Форма с выпадающими списками и выбором даты/времени</title>
+</head>
+<body>
+
+<form action="/submit-form" method="post">
+    <label for="dropdown1">Выбор 1:</label>
+    <select id="dropdown1" name="choice1">
+        <option value="option1">Опция 1</option>
+        <option value="option2">Опция 2</option>
+        <option value="option3">Опция 3</option>
+    </select>
+
+    <label for="dropdown2">Выбор 2:</label>
+    <select id="dropdown2" name="choice2">
+        <option value="option1">Опция 1</option>
+        <option value="option2">Опция 2</option>
+        <option value="option3">Опция 3</option>
+    </select>
+
+    <label for="datetime">Выберите дату и время:</label>
+    <input type="datetime-local" id="datetime" name="datetime">
+
+    <button type="submit">Подтвердить</button>
+</form>
+
+</body>
+</html>

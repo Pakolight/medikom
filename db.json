@@ -1,0 +1,42 @@
+{
+  "tableDta": [{
+                "dateOfRequest": "23.12",
+                "typeOfRequest": "Aid Call",
+                "statusOfRequest": "Success",
+                "fullName": "Oby One"
+              },
+              {
+                "dateOfRequest": "21.11",
+                "typeOfRequest": "Appointmant",
+                "statusOfRequest": "Blocked",
+                "fullName": "Alex Jodo"
+              }],
+
+  "monitorsData": [
+                  {
+                    "description": "total",
+                    "visitedByBot": "1000"
+                  },
+
+                  {
+                    "description": "appointment",
+                    "total": "362",
+                    "success": "350",
+                    "blocked": "12"
+                  },
+                  {
+                    "description": "aid",
+                    "total": "25",
+                    "success": "13",
+                    "blocked": "12"
+                  },
+                  {
+                    "description": "monitorsData",
+                    "total": "123",
+                    "success": "12",
+                    "blocked": "35"
+                  }
+
+                ]
+
+}

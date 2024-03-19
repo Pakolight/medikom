@@ -1,0 +1,199 @@
+{% load static %}
+<!doctype html>
+<html class="no-js" lang="">
+
+<head>
+  <meta charset="utf-8">
+  <title></title>
+  <meta name="description" content="">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+
+  <meta property="og:title" content="">
+  <meta property="og:type" content="">
+  <meta property="og:url" content="">
+  <meta property="og:image" content="">
+
+
+  <link rel="manifest" href="../../site.webmanifest">
+  <link rel="apple-touch-icon" href="../../icon.png">
+  <!-- Place favicon.ico in the root directory -->
+  <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.0.1/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-+0n0xVW2eSR5OomGNYDnhzAbDsOXxcvSN1TPprVMTNDbiYZCxYbOOl7+AMvyTG2x" crossorigin="anonymous">
+  <link rel="stylesheet" href={% static "/css/normalize.css"%}>
+  <link rel="stylesheet" href={% static "/css/reset.css" %}>
+  <link rel="stylesheet" href={% static "/css/main.css" %}>
+
+  <script src="https://kit.fontawesome.com/2fcdad83a6.js" crossorigin="anonymous"></script>
+
+  <meta name="theme-color" content="#fafafa">
+</head>
+<body>
+  <div class="backFild" ></div>
+  <section class=" container section-main">
+      <nav class="section-main__nav nav">
+      </nav>
+      <article class="section-main__article">
+          <div class="section-main__title title">
+              <h1>Статистика та звіт</h1>
+          </div>
+          <div class="section-main__wraper-control wraper-control">
+              <div class="btn__section">
+                  <h3>Статистика цілком</h3>
+                  <svg xmlns="http://www.w3.org/2000/svg" width="14" height="8" viewBox="0 0 14 8" fill="none">
+                    <path d="M1 1L7 7L13 1" stroke="#006162" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                  </svg>
+              </div>
+              <div class="section-main__monitor monitor monitor_open">
+                  <div class="monitor__block">
+                      <h2 class="monitor__title">Відвідало bot</h2>
+                      <div class="monitor__viwes"><h3 data-visitedByBot>0</h3></div>
+                      <div class="monitor__options-wraper">
+                          <div class="monitor__options"><span></span><p>виконано</p></div>
+                          <div class="monitor__options"><span></span><p>заблоковано</p></div>
+                      </div>
+
+                  </div>
+                  <div class="monitor__block" data-appointments>
+                      <h2 class="monitor__title">Запис на прийом </h2>
+                       <div class="monitor__viwe-wraper">
+                          <div class="monitor__viwes monitor_wight">
+                              <h3 id="blocked">0</h3>
+                          </div>
+                          <div class="monitor__viwes">
+                              <h3 id="success" >0</h3>
+                          </div>
+                      </div>
+                      <div class="monitor__viwes">
+                          <h3 id="total" >0</h3></div>
+
+
+                  </div>
+                  <div class="monitor__block" data-aidCalls >
+                      <h2 class="monitor__title">Невідкладна допомога</h2>
+                       <div class="monitor__viwe-wraper">
+                          <div class="monitor__viwes monitor_wight"><h3 id="blocked" >0</h3></div>
+                          <div class="monitor__viwes"><h3 id="success" >0</h3></div>
+                      </div>
+                      <div class="monitor__viwes"><h3 id="total">0</h3></div>
+
+
+                  </div>
+                  <div class="monitor__block" data-intervention>
+                      <h2 class="monitor__title">Оперативне втручання</h2>
+                       <div class="monitor__viwe-wraper">
+                          <div class="monitor__viwes monitor_wight"><h3 id="blocked">0</h3></div>
+                          <div class="monitor__viwes"><h3 id="success">0</h3></div>
+                      </div>
+                      <div class="monitor__viwes"><h3 id="total">0</h3></div>
+                  </div>
+
+              </div>
+              <div class="section-main_monitor control"></div>
+          </div>
+          <div class="section-main__wraper-control wraper-control">
+              <div class="btn__section">
+                  <h3>Статистика за фільтром</h3>
+                  <svg xmlns="http://www.w3.org/2000/svg" width="14" height="8" viewBox="0 0 14 8" fill="none">
+                    <path d="M1 1L7 7L13 1" stroke="#006162" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                  </svg>
+              </div>
+              <div class="section-main__monitor monitor monitor_open" data-filterrViwes>
+                  <div class="monitor__block">
+                      <h2 class="monitor__title">Всього запитів</h2>
+                      <div class="monitor__viwes"><h3 id="total">0</h3></div>
+
+                  </div>
+                  <div class="monitor__block">
+                      <h2 class="monitor__title">Підтверджених</h2>
+                       <div class="monitor__viwe-wraper">
+                          <div class="monitor__viwes"><h3 id="success">0</h3></div>
+                      </div>
+
+
+                  </div>
+                  <div class="monitor__block">
+                      <h2 class="monitor__title">Непідтверджених</h2>
+                       <div class="monitor__viwe-wraper">
+                          <div class="monitor__viwes monitor_wight"><h3 id="blocked">0</h3></div>
+                      </div>
+
+
+                  </div>
+
+              </div>
+              <div class="section-main_monitor control"></div>
+          </div>
+          <div class="section-main__wraper-control wraper-control" data-tableControl>
+              <div class="btn__section">
+                  <h3>Фільтр звіту</h3>
+                  <svg xmlns="http://www.w3.org/2000/svg" width="14" height="8" viewBox="0 0 14 8" fill="none">
+                    <path d="M1 1L7 7L13 1" stroke="#006162" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                  </svg>
+              </div>
+
+              <div class="section-main__monitor monitor monitor_mobile monitor_open">
+                  <div class="dropdown dropdown_close" data-dropdown>
+                      <h4>Тип зверенення</h4>
+                      <div class="dropdown__btn">
+                        <h3 data-titleDropdown>Запис на прийом</h3>
+                        <svg xmlns="http://www.w3.org/2000/svg" width="14" height="8" viewBox="0 0 14 8" fill="none">
+                    <path d="M1 1L7 7L13 1" stroke="#006162" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                  </svg>
+                      </div>
+                      <ul>
+                          <li data-option="typeOfApplication" class="option">Невідкладна допомога</li>
+                          <li data-option="typeOfApplication" class="option"> Запис на прийом</li>
+                          <li data-option="typeOfApplication" class="option"> Оперативне втручання</li>
+                      </ul>
+                  </div>
+                  <div class="dropdown dropdown_close" data-dropdown>
+                      <h4>Статус зверенення</h4>
+                      <div class="dropdown__btn">
+                        <h3 data-titleDropdown>Підтверджено</h3>
+                        <svg xmlns="http://www.w3.org/2000/svg" width="14" height="8" viewBox="0 0 14 8" fill="none">
+                    <path d="M1 1L7 7L13 1" stroke="#006162" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                  </svg>
+                      </div>
+                      <ul>
+                          <li data-option="successFilter" class="option">Підтверджено</li>
+                          <li data-option="successFilter" class="option">Заблоковано</li>
+                      </ul>
+                  </div>
+                  <div class="dropdown" data-dropdown>
+                      <label class="dropdown__label" for="datetime">Оберіть дату початку періоду</label>
+                      <input class="dropdown__btn-calendar" type="date" id="datetime" name="dаtеFilterStart">
+                  </div>
+                  <div class="dropdown" data-dropdown>
+                      <label class="dropdown__label" for="datetime">Оберіть дату закінчення періоду</label>
+                      <input class="dropdown__btn-calendar" type="date" id="datetime" name="dаtеFilterEnd" value="2024-01-01">
+                  </div>
+                   <div class="btn__wraper-generate">
+                       <button class="btn__generate">Згенерувати</button>
+                   </div>
+          </div>
+          <div class="section-main__wraper-table">
+
+              <table class="section-main__table table">
+              </table>
+          </div>
+
+
+
+
+
+      </article>
+      <footer class="section-main__footer"></footer>
+
+  </section>
+  <!-- Google Analytics: change UA-XXXXX-Y to be your site's ID. -->
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.0.1/dist/js/bootstrap.bundle.min.js" integrity="sha384-gtEjrD/SeCtmISkJkNUaaKMoLD0//ElJ19smozuHV6z3Iehds+3Ulb9Bn9Plx0x4" crossorigin="anonymous"></script>
+  <script>
+    window.ga = function () { ga.q.push(arguments) }; ga.q = []; ga.l = +new Date;
+    ga('create', 'UA-XXXXX-Y', 'auto'); ga('set', 'anonymizeIp', true); ga('set', 'transport', 'beacon'); ga('send', 'pageview')
+  </script>
+  <script src="https://www.google-analytics.com/analytics.js" async></script>
+  <script src={% static "/js/bundle.js"%}></script>
+
+</body>
+
+</html>

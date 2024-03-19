@@ -1,0 +1,61 @@
+from loguru import logger
+import redis
+
+r = redis.Redis(host='localhost', port=6379, db=0)
+
+
+class RedisStoreg():
+    @logger.catch
+    async def get_details_call(self, user_id, ):
+        keys = ['types_of_reference',
+
+                'status_coll', 'operator', 'type_aid', 'city', 'street', 'house',
+                'entrance', 'room', 'cod', 'phone', 'username', 'phone_telega', 'location',
+                'short_list', 'discription', 'index_message', 'type_location',
+
+                'type_appointment', "status_appointment", 'operator_appointment',
+                'first_name', 'last_name', 'middle_name', 'appointment_coments', 'appointment_address', 'appointment_time',
+                'appointment_specialist', 'index_message_appointment',
+
+                'status_intervention', 'intervention_specialist', 'intervention_coments', 'intervention_first_name',
+                'intervention_last_name', 'intervention_middle_name', 'intervention_username', 'operator_intervention'
+
+                ]
+
+        user_details = {}
+
+        user_details["user_id"] = user_id
+        for key in keys:
+            value = r.hget(f'user{user_id}', key)
+            if value is not None:
+                decoded_value = value.decode("UTF-8")
+                user_details[key] = decoded_value
+        return user_details
+
+    @logger.catch
+    async def get_user_detail(self, user_id, key: str):
+        value = r.hget(f'user{user_id}', key)
+        if value is not None:
+            decoded_value = value.decode("UTF-8")
+            return decoded_value
+        else:
+            return ""
+    @logger.catch
+    async def save_message_to_dellet(self, user_id, massage):
+        r.hset(f"user{user_id}", "id_message_to_dellet", massage)
+    @logger.catch
+    async def get_message_to_dellet(self, user_id):
+        value = r.hget(f'user{user_id}', "id_message_to_dellet")
+        if value is not None:
+            decoded_value = value.decode("UTF-8")
+            return decoded_value
+        else:
+            return False
+
+    async def get_state(self, user_id):
+        value = r.get(f'state{user_id}')
+        if value is not None:
+            decoded_value = value.decode("UTF-8")
+            return decoded_value
+        else:
+            return ""

@@ -1,0 +1,317 @@
+
+$color-medikom: #00A9AA
+$color-text-gray: #c4c4c4
+$color-gray-hover: #C4C4C4FF
+$color-table: rgba(0, 169, 170, 0.31)
+$color-gray-border: #E2E2E2
+$box-shadow-elements: 0 2px 2px 0 rgba(0, 0, 0, 0.14), 0 3px 1px -2px rgba(0, 0, 0, 0.12), 0 1px 5px 0 rgba(0, 0, 0, 0.2)
+
+
+@font-face
+    font-family: "Inter-Medium"
+    src: url("../fonts/Inter-Medium.ttf")
+
+@font-face
+    font-family: "Inter-Regular"
+    src: url("../fonts/Inter-Regular.ttf")
+
+
+@mixin test
+    border: saddlebrown solid 1px
+@mixin viwe-solid
+    background-color: $color-table
+
+@mixin viwe-wight
+    background-color: white
+    border: solid black 1px
+
+@mixin dropdown
+    display: flex
+    flex-wrap: nowrap
+    flex-direction: column
+    h4
+        margin-bottom: 0.5rem
+    &__input
+        display: flex
+        background: none
+        border: none
+        outline: none
+        font-family: Inter-Regular
+        margin: 0
+        padding: 0
+
+    ul
+        display: flex
+        flex-direction: column
+        outline: solid 2px $color-gray-border
+        border-radius: 0.6rem
+        position: absolute
+        left: 1px
+        top: 61px
+        background: white
+        transition: opacity 0.2s
+        z-index: 3
+
+    li
+        padding: 0.5rem
+        border-radius: 0.6rem
+        user-select: none
+        &:hover
+            transition: all 0.3s
+            background: $color-table
+        &:active
+            transition: all 0.1s
+            background: $color-gray-border
+
+    &__btn
+        position: relative
+        display: flex
+        flex-direction: row
+        justify-content: center
+        align-items: center
+        gap: 0.5rem
+        background: white
+        border: solid 2px $color-gray-border
+        border-radius: 0.6rem
+        padding: 0.5rem
+        user-select: none
+        &:focus
+            outline: none
+
+        svg
+            transition: all 0.3s
+            pointer-events: none
+            user-select: none
+        h3
+            pointer-events: none
+            user-select: none
+    &__label
+        margin-bottom: 0.5rem
+
+    &__btn-calendar
+        position: relative
+        display: flex
+        flex-direction: row
+        justify-content: center
+        align-items: center
+        gap: 0.5rem
+        background: white
+        border: solid 2px $color-gray-border
+        border-radius: 0.6rem
+        padding: 0.5rem
+        user-select: none
+        &__svg
+            transition: all 0.3s
+            transform: rotate(0deg)
+            pointer-events: none
+            user-select: none
+        h3
+            pointer-events: none
+            user-select: none
+
+
+    &_close
+        ul
+            transform: scaleY(0) translateY(-100%)
+            opacity: 0
+            transition: transform 0.3s ease, opacity 0.1s
+        svg
+            transition: all 0.3s
+            transform: rotate(-180deg)
+        &__btn
+            position: relative
+            z-index: 0
+            border: solid 2px $color-gray-border !important
+            &:hover
+                transition: all 0.2s
+                border-color: $color-medikom
+
+.html
+    font-family: Inter-Medium
+
+@mixin btn-shape
+    transition: all 0.3s
+    font-family: Inter-Regular
+    display: flex
+    gap: 0.5rem
+    align-items: center
+    padding: 0.5rem
+    border-radius: 0.6rem
+    border: solid $color-gray-border
+    background: white
+    user-select: none
+    cursor: auto !important
+    &:hover
+        background: $color-table
+    &:active
+        background: $color-gray-border
+
+
+
+
+
+
+
+.container
+    height: 100vh
+.backFild
+    position: fixed
+    height: 100%
+    width: 100%
+    background: grey
+    opacity: 0
+    z-index: -2
+    user-select: none
+.fildOpen
+    user-select: auto
+    z-index: 2 !important
+
+
+
+.section-main
+    display: flex
+    flex-direction: column
+    &__monitor
+        display: flex
+        flex-direction: row
+    &__nav
+        display: block
+    &__article
+        flex: 1
+    &__footer
+        display: flex
+    &__title
+        display: flex
+        justify-content: center
+        align-items: center
+    &__wraper-control
+        display: flex
+        flex-wrap: wrap
+        margin-bottom: 1rem
+    &__table
+        width: 100%
+        border-collapse: collapse
+        //border: 2px solid $color-gray-border
+        //border-radius: 0.6rem
+    &__wraper-table
+        width: 100%
+        height: 100hv
+        overflow: auto
+
+
+.table
+    padding-top: 1rem
+    padding-bottom: 0
+    font-family: Inter-Regular
+
+
+    th
+        border-bottom: 2px solid $color-gray-border
+        border-right: 2px solid $color-gray-border
+        &:last-child
+            border-right: 0px
+        border-radius: 0.2rem
+        padding: 8px
+    td
+        border-bottom: 2px solid $color-gray-border
+        border-right: 2px solid $color-gray-border
+        &:last-child
+            border-right: 0
+        border-radius: 0.2rem
+        padding: 8px
+
+    tr
+        border: 2px solid $color-gray-border
+        border-radius: 0.2rem
+
+.nav
+    box-shadow: $box-shadow-elements
+    height: 5rem
+    background: $color-medikom
+    border-radius: 0.6rem
+
+.title
+    font-family: Inter-Medium
+    font-size: 1.5rem
+    padding: 1rem
+.monitor
+    font-family: Inter-Regular
+    width: 100%
+    padding: 1rem
+    border-radius: 0.6rem
+    border: solid #E2E2E2 4px
+    display: flex
+    justify-content: space-around
+    &__block
+        display: flex
+        flex-direction: column
+        gap: 1rem
+    &__viwe-wraper
+        display: flex
+        justify-content: space-between
+        flex-direction: row
+        gap: 0.5rem
+    &__viwes
+        padding: 0.6rem
+        border-radius: 0.3rem
+        @include viwe-solid
+        display: flex
+        justify-content: center
+        align-items: center
+        width: 100%
+    &_wight
+        @include viwe-wight
+
+
+.dropdown
+    @include dropdown
+
+.btn
+    &__section
+        @include btn-shape
+        border-bottom-width: 1px
+    &__section_closed
+        transition: all 0.3s
+        border-bottom-width: medium
+        svg
+            transform: rotate(180deg)
+    &__generate
+        @include btn-shape
+        border-bottom-width: 1px
+
+    &__wraper-generate
+        display: flex
+        justify-content: center
+        align-content: center
+
+
+
+.monitor-block
+    display: flex
+    flex-direction: column
+
+footer
+    box-shadow: $box-shadow-elements
+    height: 8vh
+    background: $color-medikom
+    border-radius: 0.6rem
+
+@media (max-width: 1199px)
+    .container
+        width: 540px
+    .monitor
+        &_mobile
+            display: flex
+            flex-direction: column
+            gap: 1rem
+    .dropdown
+        li
+            padding: 0.5rem
+            border-radius: 0.6rem
+            user-select: none
+            &:hover
+                transition: all 0.3s
+                background: $color-table
+            &:active
+                transition: all 0.1s
+                background: $color-table

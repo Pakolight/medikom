@@ -1,0 +1,345 @@
+@font-face {
+  font-family: "Inter-Medium";
+  src: url("../fonts/Inter-Medium.ttf");
+}
+@font-face {
+  font-family: "Inter-Regular";
+  src: url("../fonts/Inter-Regular.ttf");
+}
+.html {
+  font-family: Inter-Medium;
+}
+
+.container {
+  height: 100vh;
+}
+
+.backFild {
+  position: fixed;
+  height: 100%;
+  width: 100%;
+  background: grey;
+  opacity: 0;
+  z-index: -2;
+  user-select: none;
+}
+
+.fildOpen {
+  user-select: auto;
+  z-index: 2 !important;
+}
+
+.section-main {
+  display: flex;
+  flex-direction: column;
+}
+.section-main__monitor {
+  display: flex;
+  flex-direction: row;
+}
+.section-main__nav {
+  display: block;
+}
+.section-main__article {
+  flex: 1;
+}
+.section-main__footer {
+  display: flex;
+}
+.section-main__title {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+.section-main__wraper-control {
+  display: flex;
+  flex-wrap: wrap;
+  margin-bottom: 1rem;
+}
+.section-main__table {
+  width: 100%;
+  border-collapse: collapse;
+}
+.section-main__wraper-table {
+  width: 100%;
+  height: 100hv;
+  overflow: auto;
+}
+
+.table {
+  padding-top: 1rem;
+  padding-bottom: 0;
+  font-family: Inter-Regular;
+}
+.table th {
+  border-bottom: 2px solid #E2E2E2;
+  border-right: 2px solid #E2E2E2;
+  border-radius: 0.2rem;
+  padding: 8px;
+}
+.table th:last-child {
+  border-right: 0px;
+}
+.table td {
+  border-bottom: 2px solid #E2E2E2;
+  border-right: 2px solid #E2E2E2;
+  border-radius: 0.2rem;
+  padding: 8px;
+}
+.table td:last-child {
+  border-right: 0;
+}
+.table tr {
+  border: 2px solid #E2E2E2;
+  border-radius: 0.2rem;
+}
+
+.nav {
+  box-shadow: 0 2px 2px 0 rgba(0, 0, 0, 0.14), 0 3px 1px -2px rgba(0, 0, 0, 0.12), 0 1px 5px 0 rgba(0, 0, 0, 0.2);
+  height: 5rem;
+  background: #00A9AA;
+  border-radius: 0.6rem;
+}
+
+.title {
+  font-family: Inter-Medium;
+  font-size: 1.5rem;
+  padding: 1rem;
+}
+
+.monitor {
+  font-family: Inter-Regular;
+  width: 100%;
+  padding: 1rem;
+  border-radius: 0.6rem;
+  border: solid #E2E2E2 4px;
+  display: flex;
+  justify-content: space-around;
+}
+.monitor__block {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+.monitor__viwe-wraper {
+  display: flex;
+  justify-content: space-between;
+  flex-direction: row;
+  gap: 0.5rem;
+}
+.monitor__viwes {
+  padding: 0.6rem;
+  border-radius: 0.3rem;
+  background-color: rgba(0, 169, 170, 0.31);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  width: 100%;
+}
+.monitor_wight {
+  background-color: white;
+  border: solid black 1px;
+}
+
+.dropdown {
+  display: flex;
+  flex-wrap: nowrap;
+  flex-direction: column;
+}
+.dropdown h4 {
+  margin-bottom: 0.5rem;
+}
+.dropdown__input {
+  display: flex;
+  background: none;
+  border: none;
+  outline: none;
+  font-family: Inter-Regular;
+  margin: 0;
+  padding: 0;
+}
+.dropdown ul {
+  display: flex;
+  flex-direction: column;
+  outline: solid 2px #E2E2E2;
+  border-radius: 0.6rem;
+  position: absolute;
+  left: 1px;
+  top: 61px;
+  background: white;
+  transition: opacity 0.2s;
+  z-index: 3;
+}
+.dropdown li {
+  padding: 0.5rem;
+  border-radius: 0.6rem;
+  user-select: none;
+}
+.dropdown li:hover {
+  transition: all 0.3s;
+  background: rgba(0, 169, 170, 0.31);
+}
+.dropdown li:active {
+  transition: all 0.1s;
+  background: #E2E2E2;
+}
+.dropdown__btn {
+  position: relative;
+  display: flex;
+  flex-direction: row;
+  justify-content: center;
+  align-items: center;
+  gap: 0.5rem;
+  background: white;
+  border: solid 2px #E2E2E2;
+  border-radius: 0.6rem;
+  padding: 0.5rem;
+  user-select: none;
+}
+.dropdown__btn:focus {
+  outline: none;
+}
+.dropdown__btn svg {
+  transition: all 0.3s;
+  pointer-events: none;
+  user-select: none;
+}
+.dropdown__btn h3 {
+  pointer-events: none;
+  user-select: none;
+}
+.dropdown__label {
+  margin-bottom: 0.5rem;
+}
+.dropdown__btn-calendar {
+  position: relative;
+  display: flex;
+  flex-direction: row;
+  justify-content: center;
+  align-items: center;
+  gap: 0.5rem;
+  background: white;
+  border: solid 2px #E2E2E2;
+  border-radius: 0.6rem;
+  padding: 0.5rem;
+  user-select: none;
+}
+.dropdown__btn-calendar__svg {
+  transition: all 0.3s;
+  transform: rotate(0deg);
+  pointer-events: none;
+  user-select: none;
+}
+.dropdown__btn-calendar h3 {
+  pointer-events: none;
+  user-select: none;
+}
+.dropdown_close ul {
+  transform: scaleY(0) translateY(-100%);
+  opacity: 0;
+  transition: transform 0.3s ease, opacity 0.1s;
+}
+.dropdown_close svg {
+  transition: all 0.3s;
+  transform: rotate(-180deg);
+}
+.dropdown_close__btn {
+  position: relative;
+  z-index: 0;
+  border: solid 2px #E2E2E2 !important;
+}
+.dropdown_close__btn:hover {
+  transition: all 0.2s;
+  border-color: #00A9AA;
+}
+
+.btn__section {
+  transition: all 0.3s;
+  font-family: Inter-Regular;
+  display: flex;
+  gap: 0.5rem;
+  align-items: center;
+  padding: 0.5rem;
+  border-radius: 0.6rem;
+  border: solid #E2E2E2;
+  background: white;
+  user-select: none;
+  cursor: auto !important;
+  border-bottom-width: 1px;
+}
+.btn__section:hover {
+  background: rgba(0, 169, 170, 0.31);
+}
+.btn__section:active {
+  background: #E2E2E2;
+}
+.btn__section_closed {
+  transition: all 0.3s;
+  border-bottom-width: medium;
+}
+.btn__section_closed svg {
+  transform: rotate(180deg);
+}
+.btn__generate {
+  transition: all 0.3s;
+  font-family: Inter-Regular;
+  display: flex;
+  gap: 0.5rem;
+  align-items: center;
+  padding: 0.5rem;
+  border-radius: 0.6rem;
+  border: solid #E2E2E2;
+  background: white;
+  user-select: none;
+  cursor: auto !important;
+  border-bottom-width: 1px;
+}
+.btn__generate:hover {
+  background: rgba(0, 169, 170, 0.31);
+}
+.btn__generate:active {
+  background: #E2E2E2;
+}
+.btn__wraper-generate {
+  display: flex;
+  justify-content: center;
+  align-content: center;
+}
+
+.monitor-block {
+  display: flex;
+  flex-direction: column;
+}
+
+footer {
+  box-shadow: 0 2px 2px 0 rgba(0, 0, 0, 0.14), 0 3px 1px -2px rgba(0, 0, 0, 0.12), 0 1px 5px 0 rgba(0, 0, 0, 0.2);
+  height: 8vh;
+  background: #00A9AA;
+  border-radius: 0.6rem;
+}
+
+@media (max-width: 1199px) {
+  .container {
+    width: 540px;
+  }
+  .monitor_mobile {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+  }
+  .dropdown li {
+    padding: 0.5rem;
+    border-radius: 0.6rem;
+    user-select: none;
+  }
+  .dropdown li:hover {
+    transition: all 0.3s;
+    background: rgba(0, 169, 170, 0.31);
+  }
+  .dropdown li:active {
+    transition: all 0.1s;
+    background: rgba(0, 169, 170, 0.31);
+  }
+}
+
+/*# sourceMappingURL=main.css.map */

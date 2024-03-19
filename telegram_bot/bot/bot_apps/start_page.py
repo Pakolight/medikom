@@ -1,0 +1,56 @@
+from loguru import logger
+import redis
+
+from asgiref.sync import sync_to_async
+
+from telebot.types import ReplyKeyboardMarkup as KB
+from telebot.types import KeyboardButton as RB
+
+from telegram_bot.models import UsersBot
+import telegram_bot.bot.text_of_messages as text_of_messages
+import telegram_bot.bot.buttons as buttons
+
+r = redis.Redis(host='localhost', port=6379, db=0)
+
+def setup(bot):
+    @bot.message_handler(func=lambda msg: msg.text in {"Головне меню", "Відмінити"})
+    @bot.message_handler(commands=["start", ], )
+    @logger.catch
+    async def start(self):
+        # if self.text == "Відмінити":
+        r.delete(f'user{self.from_user.id}')
+        r.set(f'state{self.from_user.id}', 'start')
+
+        @logger.catch
+        async def send_massage():
+            key = KB(resize_keyboard=True, row_width=1)
+            btn_1 = RB(text=buttons.call_an_ambulance)  # 'Викликати невідкладну допомогу'
+            btn_2 = RB(text=buttons.make_an_appointment)  # 'Записатися на прийом до лікаря'
+            btn_3 = RB(text=buttons.surgery)  # 'Оперативне втручання'
+            btn_4 = RB(text=buttons.another)  # 'Інше' telegram_bot/bot/bot_apps/another.py
+
+            key.row(btn_1, )
+            key.row(btn_2, )
+            key.row(btn_3, )
+            key.row(btn_4, )
+
+            await bot.delete_state(self.from_user.id, self.chat.id)
+            await bot.send_message(self.chat.id, text_of_messages.pg_2_chous_option, parse_mode="Markdown",
+                                   reply_markup=key, )
+
+        if await sync_to_async(UsersBot.objects.filter(from_user_id=self.from_user.id).exists)():
+            user = await sync_to_async(UsersBot.objects.get)(from_user_id=self.from_user.id)
+            if user.ban:
+                await bot.send_message(self.chat.id,
+                                       text_of_messages.pg_1_2_ban)  # "Вибачте ваш акаунт було заблоковано Адміністрацією"
+            else:
+                await send_massage()
+        else:
+            user = await sync_to_async(UsersBot.objects.create)(
+                from_user_id=self.from_user.id,
+                username=self.from_user.username or '',
+                first_name=self.from_user.first_name or '',
+                last_name=self.from_user.last_name or '',
+                full_name=self.from_user.full_name or '',
+            )
+            await send_massage()

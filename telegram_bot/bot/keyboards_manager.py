@@ -1,26 +1,27 @@
 import json
-
 from loguru import logger
+
 from telebot.types import InlineKeyboardMarkup, InlineKeyboardButton
 
 from telegram_bot.bot.redis_manager import RedisStoreg
 import telegram_bot.bot.buttons as buttons
 
 
-class MyStates(StatesGroup):
 
 
 class CreateButton():
 
-    async def comand_keyboard(self, user_id):
+    async def comand_keyboard(self, user_id, chat_id=False):
         r = RedisStoreg()
         call_data = await r.get_details_call(user_id, )
         types_of_reference = call_data.get("types_of_reference", "")
 
-        def get_keyboard(status):
+        def get_keyboard(status,):
             connection_date = json.dumps({
                 "user_id": user_id,
-                "button": "connect",
+                "button": "in_chat",
+                "chat_id": chat_id,
+
             })
 
             if "open" in {status, }:
@@ -72,6 +73,7 @@ class CreateButton():
 
         if types_of_reference == "aid":
             status = call_data.get("status_coll", "")
+            logger.debug(f"status call {status}")
             return get_keyboard(status)
         elif types_of_reference == "appointment":
             status = call_data.get("status_appointment", "")

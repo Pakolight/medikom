@@ -17,8 +17,7 @@ def setup(bot):
     @bot.message_handler(commands=["start", ], )
     @logger.catch
     async def start(self):
-        # if self.text == "Відмінити":
-        r.delete(f'user{self.from_user.id}')
+        # r.delete(f'user{self.from_user.id}')
         r.set(f'state{self.from_user.id}', 'start')
 
         @logger.catch

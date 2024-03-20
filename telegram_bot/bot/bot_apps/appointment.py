@@ -1,5 +1,6 @@
 from loguru import logger
 import redis
+import uuid
 
 from asgiref.sync import sync_to_async
 from django.utils import timezone
@@ -119,7 +120,7 @@ def setup(bot):
                 await bot.delete_state(self.from_user.id, self.chat.id)
                 await bot.set_state(self.chat.id, MyStates.appointment_time_edit)
             else:
-                logger.info(f'address_appointment else {self.text}')
+
                 r.hset(f"user{self.from_user.id}", 'previous step', 'appointment_coments')
                 if self.text != '_':
                     r.hset(f"user{self.from_user.id}", 'appointment_address', self.text)
@@ -383,7 +384,8 @@ def setup(bot):
             django_data_time = DataTimeBot().django_date_string(user_details.get('appointment_time', ''))
             naive_datetime = datetime.strptime(django_data_time, '%Y-%m-%d %H:%M:%S')
             aware_datetime = timezone.make_aware(naive_datetime)
-
+            logger.debug(f"{user_details}")
+            chat_uuid = str(uuid.uuid4())
             appointments = await sync_to_async(Appointments.objects.create)(
                 first_name=user_details.get('first_name', ''),
                 last_name=user_details.get('last_name', ''),
@@ -393,6 +395,7 @@ def setup(bot):
                 appointment_time=aware_datetime,
                 appointment_coments=user_details.get('appointment_coments', ''),
                 appointment_specialist=user_details.get('appointment_specialist', ''),
+                chat_id=chat_uuid,
                 phone=user_details.get('phone_telega', ''),
                 user=user
             )
@@ -405,6 +408,8 @@ def setup(bot):
             await bot.send_message(self.chat.id, f"{text_of_messages.pg_14_DONE}", reply_markup=keyboard)
             index = await bot.send_message(GROUP_APPOINTMENTS, f"{status_apmnt}\n{text_to_user}", reply_markup=comands, parse_mode="HTML", )
             r.hset(f"user{self.from_user.id}", 'index_message_appointment', index.id)
+            r.hset(f"user{self.from_user.id}", 'chat_uuid', chat_uuid)
+
 
 
 

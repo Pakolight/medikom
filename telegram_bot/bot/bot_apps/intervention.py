@@ -1,5 +1,6 @@
 from loguru import logger
 import redis
+import uuid
 
 from asgiref.sync import sync_to_async
 from django.utils import timezone
@@ -258,7 +259,7 @@ def setup(bot):
             text_to_user = await gather.to_group(user_id)
             comands = await CreateButton().comand_keyboard(user_id)
             user_details = await RedisStoreg().get_details_call(self.from_user.id)
-
+            chat_uuid = str(uuid.uuid4())
             await sync_to_async(Intervention.objects.create)(
                 first_name=user_details.get('intervention_first_name', ''),
                 last_name=user_details.get('intervention_last_name', ''),
@@ -266,6 +267,7 @@ def setup(bot):
                 operator_intervention=user_details.get('operator_intervention', ''),
                 intervention_coments=user_details.get('intervention_coments', ''),
                 intervention_specialist=user_details.get('appointment_specialist', ''),
+                chat_id=chat_uuid,
                 phone=user_details.get('phone_telega', ''),
                 user=user
             )
@@ -278,6 +280,7 @@ def setup(bot):
             await bot.send_message(self.chat.id, f"{text_of_messages.pg_14_DONE}", reply_markup=keyboard)
             index = await bot.send_message(GROUP_INTERVENTION, f"{status_apmnt}\n{text_to_user}", reply_markup=comands, parse_mode="HTML", )
             r.hset(f"user{self.from_user.id}", 'index_message_appointment', index.id)
+            r.hset(f"user{self.from_user.id}", 'chat_uuid', chat_uuid)
 
 
 

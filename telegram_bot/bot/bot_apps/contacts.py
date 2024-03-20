@@ -1,6 +1,7 @@
 from loguru import logger
 import redis
 from asgiref.sync import sync_to_async
+import uuid
 
 from telebot.types import ReplyKeyboardMarkup as KB
 from telebot.types import KeyboardButton as RB
@@ -39,7 +40,8 @@ def setup(bot):
                 r.hset(f'user{self.from_user.id}', 'status_coll', "open")
                 r.hset(f'user{self.from_user.id}', 'username', self.from_user.username or "")
                 r.hset(f'user{self.from_user.id}', 'phone_telega', self.contact.phone_number)
-
+                r.hset(f'user{self.from_user.id}', 'types_of_reference', 'aid')
+                chat_uuid = str(uuid.uuid4())
                 aid_calls = await sync_to_async(AidCalls.objects.create)(
                     description=user_details.get('discription', ''),
                     phone=user_details.get('phone', ''),
@@ -52,6 +54,7 @@ def setup(bot):
                     city=user_details.get('city', ''),
                     short_list=user_details.get('short_list', ''),
                     location=user_details.get('location', ''),
+                    chat_id=chat_uuid,
                     user=user
                 )
 
@@ -65,6 +68,7 @@ def setup(bot):
                 comands = await CreateButton().comand_keyboard(user_id)
                 index = await bot.send_message(GROUP_AID_CALL, f"{card_user}", reply_markup=comands, parse_mode="HTML")
                 r.hset(f'user{self.from_user.id}', 'index_message', index.id)
+                r.hset(f"user{self.from_user.id}", 'chat_uuid', chat_uuid)
 
             keyboard = KB(resize_keyboard=True, row_width=1)
             btn_1 = RB(text=buttons.provide_my_geolocation, request_location=True) #'Надати мою геолокацію'

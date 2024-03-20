@@ -57,7 +57,7 @@ cod ="Код домофона"
 
 # comads call
 аccept_the_call = "Прийняти звернення"
-call_confirmed = "Виклик підтверджено"
+call_confirmed = "Підтверджено"
 contact_with_user = "Зв'язатися з пацієнтом"
 block = "Заблокувати"
 unlock = "Розблокувати"
@@ -130,5 +130,6 @@ intervention_specialist = "Змінити напрямок"
 intervention_phone = "Змінити номер телефону"
 аccept_the_intervention = "Так, все вірно"
 
+#operator
 
-
+close_chat = "Закрити чат"

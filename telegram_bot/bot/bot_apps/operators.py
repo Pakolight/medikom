@@ -23,6 +23,7 @@ r = redis.Redis(host='localhost', port=6379, db=0)
 class MyStates(StatesGroup):
     operator_in_chat = State()
     user_in_chat = State()
+    user_is_waiting = State()
 
 
 def setup(bot):
@@ -37,9 +38,20 @@ def setup(bot):
         async def save_chat_to_db(corent_model, user_id, ):
             data_for_save = await RedisStoreg().get_user_detail(user_id, "chat")
             chat_uuid = await RedisStoreg().get_user_detail(user_id, "chat_uuid")
-            user = await sync_to_async(corent_model.objects.get)(chat_id=chat_uuid)
+            logger.debug(f'This is chat {chat_uuid}')
+            user = await sync_to_async(corent_model.objects.get)(id=int(chat_uuid))
             user.chat = data_for_save
             await sync_to_async(user.save)()
+            await bot.delete_state(int(user_id), int(user_id))
+            keyboard = KB(resize_keyboard=True, row_width=1)
+            btn_1 = RB(text=buttons.main_menu)
+            keyboard.row(btn_1, )
+
+            await bot.send_message(int(user_id), f"<b>{text_of_messages.text_admin_13}</b>",
+                                   parse_mode="HTML",
+                                   reply_markup=keyboard)
+
+
 
 
         if data.get('button') == 'аccept':
@@ -52,7 +64,7 @@ def setup(bot):
                 status = await gather.status(await RedisStoreg().get_user_detail(user_id, "status_coll"),
                                              await RedisStoreg().get_user_detail(user_id, "operator"))
                 card_user = await gather.gather_data_for_group(await RedisStoreg().get_details_call(user_id,), status)
-                comands = await CreateButton().comand_keyboard(user_id, int(massage_user))
+                comands = await CreateButton().comand_keyboard(user_id, )
 
                 await bot.edit_message_text(chat_id=call.message.chat.id, message_id=massage_user, text=f"{card_user}",
                                             parse_mode="HTML", reply_markup=comands)
@@ -63,8 +75,7 @@ def setup(bot):
                 massage_user = await RedisStoreg().get_user_detail(user_id, "index_message_appointment")
                 status = await gather.status(user_id)
                 card_user = await gather.to_group(user_id)
-                comands = await CreateButton().comand_keyboard(user_id, int(massage_user))
-
+                comands = await CreateButton().comand_keyboard(user_id, )
                 await bot.edit_message_text(chat_id=call.message.chat.id, message_id=massage_user,
                                             text=f"{status}\n{card_user}",
                                             parse_mode="HTML", reply_markup=comands)
@@ -75,7 +86,7 @@ def setup(bot):
                 massage_user = await RedisStoreg().get_user_detail(user_id, "index_message_appointment")
                 status = await gather.status(user_id)
                 card_user = await gather.to_group(user_id)
-                comands = await CreateButton().comand_keyboard(user_id, int(massage_user))
+                comands = await CreateButton().comand_keyboard(user_id, )
 
                 await bot.edit_message_text(chat_id=call.message.chat.id, message_id=massage_user,
                                             text=f"{status}\n{card_user}",
@@ -92,10 +103,10 @@ def setup(bot):
 
                 status = await gather.status(await RedisStoreg().get_user_detail(user_id, "status_coll"),
                                              await RedisStoreg().get_user_detail(user_id, "operator"))
-                card_user = await gather.gather_data_for_group(await RedisStoreg().get_details_call(user_id, ), status)
-                comands = await CreateButton().comand_keyboard(user_id, int(massage_user))
+                card_user = (call.message.html_text).replace("⏳<b>В ОБРОБЦІ</b>⏳\n\n", "")
+                comands = await CreateButton().comand_keyboard(user_id, )
                 await save_chat_to_db(AidCalls, user_id, )
-                await bot.edit_message_text(chat_id=call.message.chat.id, message_id=massage_user, text=f"{card_user}",
+                await bot.edit_message_text(chat_id=call.message.chat.id, message_id=massage_user, text=f"{status}\n{card_user}",
                                             parse_mode="HTML", reply_markup=comands)
 
             elif types_of_reference == "appointment":
@@ -105,8 +116,9 @@ def setup(bot):
                 r.hset(f"user{user_id}", 'operator_appointment', f'@{call.from_user.username}')
                 massage_user = await RedisStoreg().get_user_detail(user_id, "index_message_appointment")
                 status = await gather.status(user_id)
-                card_user = await gather.to_group(user_id)
-                comands = await CreateButton().comand_keyboard(user_id, int(massage_user))
+                card_user = (call.message.html_text).replace("⏳<b>В ОБРОБЦІ</b>⏳\n\n", "")
+                comands = await CreateButton().comand_keyboard(user_id, )
+
                 await save_chat_to_db(Appointments, user_id, )
                 await bot.edit_message_text(chat_id=call.message.chat.id, message_id=massage_user,
                                             text=f"{status}\n{card_user}",
@@ -119,8 +131,8 @@ def setup(bot):
                 r.hset(f"user{user_id}", 'operator_intervention', f'@{call.from_user.username}')
                 massage_user = await RedisStoreg().get_user_detail(user_id, "index_message_appointment")
                 status = await gather.status(user_id)
-                card_user = await gather.to_group(user_id)
-                comands = await CreateButton().comand_keyboard(user_id, int(massage_user))
+                card_user = (call.message.html_text).replace("⏳<b>В ОБРОБЦІ</b>⏳\n\n", "")
+                comands = await CreateButton().comand_keyboard(user_id, )
                 await save_chat_to_db(Intervention, user_id, )
 
                 await bot.edit_message_text(chat_id=call.message.chat.id, message_id=massage_user,
@@ -140,7 +152,7 @@ def setup(bot):
                 status = await gather.status(await RedisStoreg().get_user_detail(user_id, "status_coll"),
                                              await RedisStoreg().get_user_detail(user_id, "operator"))
                 card_user = await gather.gather_data_for_group(await RedisStoreg().get_details_call(user_id, ), status)
-                comands = await CreateButton().comand_keyboard(user_id, int(massage_user))
+                comands = await CreateButton().comand_keyboard(user_id, )
 
                 await bot.edit_message_text(chat_id=call.message.chat.id, message_id=massage_user, text=f"{card_user}",
                                             parse_mode="HTML", reply_markup=comands)
@@ -156,7 +168,7 @@ def setup(bot):
 
                 status = await gather.status(user_id)
                 card_user = await gather.to_group(user_id)
-                comands = await CreateButton().comand_keyboard(user_id, int(massage_user))
+                comands = await CreateButton().comand_keyboard(user_id, )
 
                 await bot.edit_message_text(chat_id=call.message.chat.id, message_id=massage_user,
                                             text=f"{status}\n{card_user}",
@@ -173,7 +185,7 @@ def setup(bot):
 
                 status = await gather.status(user_id)
                 card_user = await gather.to_group(user_id)
-                comands = await CreateButton().comand_keyboard(user_id, int(massage_user))
+                comands = await CreateButton().comand_keyboard(user_id, )
 
                 await bot.edit_message_text(chat_id=call.message.chat.id, message_id=massage_user,
                                             text=f"{status}\n{card_user}",
@@ -191,7 +203,7 @@ def setup(bot):
                 status = await gather.status(await RedisStoreg().get_user_detail(user_id, "status_coll"),
                                              await RedisStoreg().get_user_detail(user_id, "operator"))
                 card_user = await gather.gather_data_for_group(await RedisStoreg().get_details_call(user_id, ), status)
-                comands = await CreateButton().comand_keyboard(user_id, int(massage_user))
+                comands = await CreateButton().comand_keyboard(user_id, )
 
                 await bot.edit_message_text(chat_id=call.message.chat.id, message_id=massage_user, text=f"{card_user}",
                                             parse_mode="HTML", reply_markup=comands)
@@ -206,7 +218,7 @@ def setup(bot):
 
                 status = await gather.status(user_id)
                 card_user = await gather.to_group(user_id)
-                comands = await CreateButton().comand_keyboard(user_id, int(massage_user))
+                comands = await CreateButton().comand_keyboard(user_id, )
 
                 await bot.edit_message_text(chat_id=call.message.chat.id, message_id=massage_user,
                                             text=f"{status}\n{card_user}",
@@ -222,7 +234,7 @@ def setup(bot):
 
                 status = await gather.status(user_id)
                 card_user = await gather.to_group(user_id)
-                comands = await CreateButton().comand_keyboard(user_id, int(massage_user))
+                comands = await CreateButton().comand_keyboard(user_id, )
 
                 await bot.edit_message_text(chat_id=call.message.chat.id, message_id=massage_user,
                                             text=f"{status}\n{card_user}",
@@ -262,21 +274,17 @@ def setup(bot):
 
         remove_keyboard = KBRemove()
 
-        keyboard = KB(resize_keyboard=True, row_width=1)
-        btn_1 = RB(text=buttons.main_menu)
-        keyboard.row(btn_1, )
-
         await bot.send_message(self.chat.id, f"<b>{text_of_messages.text_admin_9}</b>",
                                parse_mode="HTML",
                                reply_markup=remove_keyboard)
         await bot.send_message(open_user_chat_id, f"<b>{text_of_messages.text_admin_10}</b>",
-                               parse_mode="HTML",
-                               reply_markup=keyboard)
+                               parse_mode="HTML",)
         await bot.edit_message_text(chat_id=self.chat.id, message_id=message_id,
                                     text=f"{message_text}\n\n{chat}",
                                     parse_mode="HTML", reply_markup=comands)
         await bot.delete_state(self.from_user.id, self.chat.id)
         await bot.delete_state(int(open_user_chat_id), int(open_user_chat_id))
+        await bot.set_state(open_user_chat_id, MyStates.user_is_waiting, chat_id=open_user_chat_id)
         r.delete(f'chatuser{open_user_chat_id}')
 
 
@@ -284,7 +292,6 @@ def setup(bot):
     @logger.catch
     async def in_chat(self):
         open_user_chat_id = int(await RedisStoreg().get_user_detail(self.from_user.id, 'open_user_chat_id'))
-        user = await sync_to_async(UsersBot.objects.get)(from_user_id=open_user_chat_id)
         await bot.send_message(open_user_chat_id, self.text, )
         await bot.set_state(open_user_chat_id, MyStates.user_in_chat, chat_id=open_user_chat_id)
         await RedisStoreg().save_chat(open_user_chat_id, "Operator", self.text)
@@ -294,6 +301,10 @@ def setup(bot):
     async def in_chat(self):
         open_operator_chat_id = await RedisStoreg().get_user_detail(self.from_user.id, 'open_operator_chat_id')
         logger.warning(f"this chat of operator{open_operator_chat_id}")
-        user = await sync_to_async(UsersBot.objects.get)(from_user_id=self.from_user.id)
         await bot.send_message(open_operator_chat_id, f"<b>{self.from_user.first_name}</b> \n\n{self.text}", parse_mode="HTML")
         await RedisStoreg().save_chat(self.from_user.id, self.from_user.first_name, self.text)
+
+    @bot.message_handler(state=MyStates.user_is_waiting)
+    @logger.catch
+    async def user_is_waiting(self):
+        await bot.send_message(self.chat.id, text_of_messages.text_admin_12)

@@ -1,13 +1,13 @@
 from loguru import logger
 import redis
-import uuid
+
 
 from asgiref.sync import sync_to_async
-from django.utils import timezone
-from datetime import datetime
+
 
 from telebot.types import ReplyKeyboardMarkup as KB
 from telebot.types import KeyboardButton as RB
+from telebot.types import ReplyKeyboardRemove as KBRemove
 from telebot.asyncio_handler_backends import State, StatesGroup, ContinueHandling
 
 from telegram_bot.models import UsersBot
@@ -259,28 +259,23 @@ def setup(bot):
             text_to_user = await gather.to_group(user_id)
             comands = await CreateButton().comand_keyboard(user_id)
             user_details = await RedisStoreg().get_details_call(self.from_user.id)
-            chat_uuid = str(uuid.uuid4())
-            await sync_to_async(Intervention.objects.create)(
+            intervention = await sync_to_async(Intervention.objects.create)(
                 first_name=user_details.get('intervention_first_name', ''),
                 last_name=user_details.get('intervention_last_name', ''),
                 middle_name=user_details.get('intervention_middle_name', ''),
                 operator_intervention=user_details.get('operator_intervention', ''),
                 intervention_coments=user_details.get('intervention_coments', ''),
                 intervention_specialist=user_details.get('appointment_specialist', ''),
-                chat_id=chat_uuid,
                 phone=user_details.get('phone_telega', ''),
                 user=user
             )
-
-            keyboard = KB(resize_keyboard=True, row_width=1)
-            btn_1 = RB(text=buttons.main_menu)
-            keyboard.row(btn_1, )
+            remove_keyboard = KBRemove()
 
             await bot.delete_state(self.from_user.id, self.chat.id)
-            await bot.send_message(self.chat.id, f"{text_of_messages.pg_14_DONE}", reply_markup=keyboard)
+            await bot.send_message(self.chat.id, f"{text_of_messages.pg_14_DONE}", reply_markup=remove_keyboard)
             index = await bot.send_message(GROUP_INTERVENTION, f"{status_apmnt}\n{text_to_user}", reply_markup=comands, parse_mode="HTML", )
             r.hset(f"user{self.from_user.id}", 'index_message_appointment', index.id)
-            r.hset(f"user{self.from_user.id}", 'chat_uuid', chat_uuid)
+            r.hset(f"user{self.from_user.id}", 'chat_uuid', intervention.id)
 
 
 

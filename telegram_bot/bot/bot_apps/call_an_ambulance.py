@@ -54,6 +54,7 @@ def setup(bot):
             keyboard.row(btn_1, )
             keyboard.row(btn_2, )
             keyboard.row(btn_3, )
+            r.delete(f'user{self.from_user.id}')
             await bot.delete_state(self.from_user.id, self.chat.id)
             await bot.send_message(self.chat.id, text_of_messages.pg_3_0_aid_call, parse_mode="Markdown",
                                    reply_markup=keyboard, )
@@ -348,20 +349,15 @@ def setup(bot):
             status = await gather.status(await RedisStoreg().get_user_detail(user_id, "status_coll"),
                                          await RedisStoreg().get_user_detail(user_id, "operator"))
             card_user = await gather.gather_data_for_group(await RedisStoreg().get_details_call(user_id, ), status)
-            comands = await CreateButton().comand_keyboard(user_id,)
+            chat_uuid = await RedisStoreg().get_user_detail(user_id, "chat_uuid")
+            comands = await CreateButton().comand_keyboard(user_id, )
 
             await bot.edit_message_text(chat_id=GROUP_AID_CALL, message_id=massage_user,
-                                        text=f"{card_user}{comands}",
+                                        text=f"{card_user}", reply_markup=comands,
                                         parse_mode="HTML")
 
-            keyboard = KB(resize_keyboard=True, row_width=1)
-
-            btn_1 = RB(text=buttons.main_menu)
-
-            keyboard.row(btn_1, )
-
             await bot.delete_state(self.from_user.id, self.chat.id)
-            await bot.send_message(self.chat.id, text_of_messages.pg_3_9_aid_call_add_phone, reply_markup=keyboard)
+            await bot.send_message(self.chat.id, text_of_messages.pg_3_9_aid_call_add_phone, )
 
 
 ############ BLOCK EDIT ############

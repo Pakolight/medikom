@@ -163,7 +163,7 @@ class Gather():
                        f"Telegram виклику\n @{details.get('user_name', '')}\n\n" \
                        f"Номер телефону з Telegram {details.get('phone_telega', '')}\n\n" \
                        f"Номер телефону вказаний пацієнтом {details.get('phone', '')}\n\n" \
-                       f"<b>Команди для опрацювання:</b>\n\n" \
+
 
 
         return card_patyent

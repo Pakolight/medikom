@@ -11,16 +11,17 @@ import telegram_bot.bot.buttons as buttons
 
 class CreateButton():
 
-    async def comand_keyboard(self, user_id, chat_id=False):
+    async def comand_keyboard(self, user_id,):
         r = RedisStoreg()
         call_data = await r.get_details_call(user_id, )
         types_of_reference = call_data.get("types_of_reference", "")
+        chat_uuid = await RedisStoreg().get_user_detail(user_id, "chat_uuid")
 
         def get_keyboard(status,):
             connection_date = json.dumps({
                 "user_id": user_id,
                 "button": "in_chat",
-                "chat_id": chat_id,
+                "chat_id": chat_uuid,
 
             })
 

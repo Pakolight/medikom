@@ -1,6 +1,5 @@
 from loguru import logger
 import redis
-import uuid
 
 from asgiref.sync import sync_to_async
 from django.utils import timezone
@@ -19,6 +18,7 @@ import telegram_bot.bot.data_gather as data_gather
 from Medikom.settings import GROUP_APPOINTMENTS
 from telegram_bot.bot.keyboards_manager import CreateButton
 from telegram_bot.bot.data_time_bot import DataTimeBot
+from telebot.types import ReplyKeyboardRemove as KBRemove
 
 from telegram_bot.bot.bot_apps.contacts import MyStates as MyStates_contacts
 
@@ -58,7 +58,7 @@ def setup(bot):
             keyboard.row(btn_1, )
             # keyboard.row(btn_2, )
             keyboard.row(btn_3, )
-
+            r.delete(f'user{self.from_user.id}')
             await bot.delete_state(self.from_user.id, self.chat.id)
             await bot.send_message(self.chat.id, text_of_messages.pg_5_select_type, parse_mode="Markdown",
                                    reply_markup=keyboard, )
@@ -385,7 +385,6 @@ def setup(bot):
             naive_datetime = datetime.strptime(django_data_time, '%Y-%m-%d %H:%M:%S')
             aware_datetime = timezone.make_aware(naive_datetime)
             logger.debug(f"{user_details}")
-            chat_uuid = str(uuid.uuid4())
             appointments = await sync_to_async(Appointments.objects.create)(
                 first_name=user_details.get('first_name', ''),
                 last_name=user_details.get('last_name', ''),
@@ -395,20 +394,16 @@ def setup(bot):
                 appointment_time=aware_datetime,
                 appointment_coments=user_details.get('appointment_coments', ''),
                 appointment_specialist=user_details.get('appointment_specialist', ''),
-                chat_id=chat_uuid,
                 phone=user_details.get('phone_telega', ''),
                 user=user
             )
-
-            keyboard = KB(resize_keyboard=True, row_width=1)
-            btn_1 = RB(text=buttons.main_menu)
-            keyboard.row(btn_1, )
+            remove_keyboard = KBRemove()
 
             await bot.delete_state(self.from_user.id, self.chat.id)
-            await bot.send_message(self.chat.id, f"{text_of_messages.pg_14_DONE}", reply_markup=keyboard)
+            await bot.send_message(self.chat.id, f"{text_of_messages.pg_14_DONE}", reply_markup=remove_keyboard)
             index = await bot.send_message(GROUP_APPOINTMENTS, f"{status_apmnt}\n{text_to_user}", reply_markup=comands, parse_mode="HTML", )
             r.hset(f"user{self.from_user.id}", 'index_message_appointment', index.id)
-            r.hset(f"user{self.from_user.id}", 'chat_uuid', chat_uuid)
+            r.hset(f"user{self.from_user.id}", 'chat_uuid', appointments.id)
 
 
 

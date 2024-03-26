@@ -1,12 +1,14 @@
 from loguru import logger
 import redis
-import os
+import environ
 
 from datetime import datetime
 import json
 
+env = environ.Env()
 # Получение URL подключения к Redis из переменной окружения
-redis_url = os.environ.get('REDIS_TLS_URL', 'redis://localhost:6379')
+# redis_url = os.environ.get('REDIS_TLS_URL', 'redis://localhost:6379')
+redis_url = env('REDIS_URL:')
 
 # Создание соединения с Redis
 r = redis.from_url(redis_url)

@@ -7,6 +7,7 @@ from datetime import datetime
 
 from telebot.types import ReplyKeyboardMarkup as KB
 from telebot.types import KeyboardButton as RB
+from telebot.types import ReplyKeyboardRemove as KBRemove
 from telebot.asyncio_handler_backends import State, StatesGroup, ContinueHandling
 
 from telegram_bot.models import UsersBot
@@ -18,7 +19,7 @@ import telegram_bot.bot.data_gather as data_gather
 from Medikom.settings import GROUP_APPOINTMENTS
 from telegram_bot.bot.keyboards_manager import CreateButton
 from telegram_bot.bot.data_time_bot import DataTimeBot
-from telebot.types import ReplyKeyboardRemove as KBRemove
+
 
 from telegram_bot.bot.bot_apps.contacts import MyStates as MyStates_contacts
 

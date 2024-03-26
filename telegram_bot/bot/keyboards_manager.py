@@ -26,6 +26,7 @@ class CreateButton():
             })
 
             if "open" in {status, }:
+                logger.warning(status)
                 аccept = json.dumps({
                     "user_id": user_id,
                     "button": "аccept",
@@ -37,9 +38,15 @@ class CreateButton():
                 inline_keyboard.add(inline_button1, )
                 return inline_keyboard
             elif "take" in {status, }:
+                logger.warning(status)
                 confirmed = json.dumps({
                     "user_id": user_id,
-                    "button": "take",
+                    "button": "confirmed",
+                })
+
+                rejected = json.dumps({
+                    "user_id": user_id,
+                    "button": "rejected",
                 })
 
                 block = json.dumps({
@@ -49,11 +56,14 @@ class CreateButton():
 
                 inline_keyboard = InlineKeyboardMarkup(row_width=1)
                 inline_button1 = InlineKeyboardButton(buttons.call_confirmed, callback_data=confirmed)
-                inline_button2 = InlineKeyboardButton(buttons.contact_with_user, callback_data=connection_date)
-                inline_button3 = InlineKeyboardButton(buttons.block, callback_data=block)
-                inline_keyboard.add(inline_button1, inline_button2, inline_button3)
+                inline_button2 = InlineKeyboardButton(buttons.call_rejected, callback_data=rejected)
+                inline_button3 = InlineKeyboardButton(buttons.contact_with_user, callback_data=connection_date)
+                inline_button4 = InlineKeyboardButton(buttons.block, callback_data=block)
+                inline_keyboard.add(inline_button1, inline_button2, inline_button3, inline_button4)
                 return inline_keyboard
-            elif "close" in {status, }:
+
+            elif status == "confirmed" or status == "rejected":
+
                 close = json.dumps({
                     "user_id": user_id,
                     "button": "block",
@@ -62,13 +72,15 @@ class CreateButton():
                 inline_button1 = InlineKeyboardButton(buttons.block, callback_data=close)
                 inline_keyboard.add(inline_button1, )
                 return inline_keyboard
+
             elif "block" in {status, }:
-                block = json.dumps({
+
+                unblock = json.dumps({
                     "user_id": user_id,
                     "button": "unlok",
                 })
                 inline_keyboard = InlineKeyboardMarkup(row_width=1)
-                inline_button1 = InlineKeyboardButton(buttons.unlock, callback_data=block)
+                inline_button1 = InlineKeyboardButton(buttons.unlock, callback_data=unblock)
                 inline_keyboard.add(inline_button1, )
                 return inline_keyboard
 

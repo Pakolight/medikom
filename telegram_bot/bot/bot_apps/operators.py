@@ -26,6 +26,7 @@ class MyStates(StatesGroup):
     user_is_waiting = State()
 
 
+
 def setup(bot):
     @bot.callback_query_handler(func=lambda call: True)
     @logger.catch
@@ -35,31 +36,35 @@ def setup(bot):
         user = await sync_to_async(UsersBot.objects.get)(from_user_id=user_id)
         types_of_reference = await RedisStoreg().get_user_detail(user_id, 'types_of_reference')
 
-        async def save_chat_to_db(corent_model, user_id, ):
-            data_for_save = await RedisStoreg().get_user_detail(user_id, "chat")
+
+        async def save_to_db(corent_model, user_id, option, ):
+            data_for_save = await RedisStoreg().get_user_detail(user_id, option)
             chat_uuid = await RedisStoreg().get_user_detail(user_id, "chat_uuid")
             logger.debug(f'This is chat {chat_uuid}')
             user = await sync_to_async(corent_model.objects.get)(id=int(chat_uuid))
-            user.chat = data_for_save
+            setattr(user, option, data_for_save)
             await sync_to_async(user.save)()
-            await bot.delete_state(int(user_id), int(user_id))
-            keyboard = KB(resize_keyboard=True, row_width=1)
-            btn_1 = RB(text=buttons.main_menu)
-            keyboard.row(btn_1, )
+            user = await sync_to_async(corent_model.objects.get)(id=int(chat_uuid))
+            logger.info(f"saved {user.status}")
 
-            await bot.send_message(int(user_id), f"<b>{text_of_messages.text_admin_13}</b>",
-                                   parse_mode="HTML",
-                                   reply_markup=keyboard)
+            if option == "chat":
+                await bot.delete_state(int(user_id), int(user_id))
+                keyboard = KB(resize_keyboard=True, row_width=1)
+                btn_1 = RB(text=buttons.main_menu)
+                keyboard.row(btn_1, )
 
-
-
+                await bot.send_message(int(user_id), f"<b>{text_of_messages.text_admin_13}</b>",
+                                       parse_mode="HTML",
+                                       reply_markup=keyboard)
 
         if data.get('button') == 'аccept':
             logger.info(f"аccept")
             if types_of_reference == "aid":
                 gather = data_gather.Gather()
                 r.hset(f'user{user_id}', 'status_coll', 'take')
+                r.hset(f'user{user_id}', 'status', 'take')
                 r.hset(f"user{user_id}", 'operator', f'@{call.from_user.username}')
+                await save_to_db(AidCalls, user_id, "status", )
                 massage_user = await RedisStoreg().get_user_detail(user_id, "index_message")
                 status = await gather.status(await RedisStoreg().get_user_detail(user_id, "status_coll"),
                                              await RedisStoreg().get_user_detail(user_id, "operator"))
@@ -71,7 +76,9 @@ def setup(bot):
             elif types_of_reference == "appointment":
                 gather = data_gather.Gather_appointment()
                 r.hset(f'user{user_id}', 'status_appointment', 'take')
+                r.hset(f'user{user_id}', 'status', 'take')
                 r.hset(f"user{user_id}", 'operator_appointment', f'@{call.from_user.username}')
+                await save_to_db(Appointments, user_id, "status", )
                 massage_user = await RedisStoreg().get_user_detail(user_id, "index_message_appointment")
                 status = await gather.status(user_id)
                 card_user = await gather.to_group(user_id)
@@ -82,7 +89,10 @@ def setup(bot):
             elif types_of_reference == "intervention":
                 gather = data_gather.Gather_intervantion()
                 r.hset(f'user{user_id}', 'status_intervention', 'take')
+                r.hset(f'user{user_id}', 'status', 'take')
                 r.hset(f"user{user_id}", 'operator_intervention', f'@{call.from_user.username}')
+                await save_to_db(Intervention, user_id, "status", )
+
                 massage_user = await RedisStoreg().get_user_detail(user_id, "index_message_appointment")
                 status = await gather.status(user_id)
                 card_user = await gather.to_group(user_id)
@@ -93,11 +103,63 @@ def setup(bot):
                                             parse_mode="HTML", reply_markup=comands)
             else:
                 logger.error(f"wrong types_of_reference: {types_of_reference}")
-        elif data.get('button') == 'take':
+        elif data.get('button') == 'confirmed':
             if types_of_reference == "aid":
                 gather = data_gather.Gather()
-                r.hset(f'user{user_id}', 'status_coll', 'close')
+                r.hset(f'user{user_id}', 'status_coll', 'confirmed')
+                r.hset(f'user{user_id}', 'status', 'confirmed')
                 r.hset(f"user{user_id}", 'operator', f'@{call.from_user.username}')
+                await save_to_db(AidCalls, user_id, "status", )
+
+                massage_user = await RedisStoreg().get_user_detail(user_id, "index_message")
+                status = await gather.status(await RedisStoreg().get_user_detail(user_id, "status_coll"),
+                                             await RedisStoreg().get_user_detail(user_id, "operator"))
+                card_user = (call.message.html_text).replace("⏳<b>В ОБРОБЦІ</b>⏳\n\n", "")
+                comands = await CreateButton().comand_keyboard(user_id, )
+                await save_to_db(AidCalls, user_id, "chat")
+                await bot.edit_message_text(chat_id=call.message.chat.id, message_id=massage_user, text=f"{status}\n{card_user}",
+                                            parse_mode="HTML", reply_markup=comands)
+            elif types_of_reference == "appointment":
+                logger.info(f"appointment")
+                gather = data_gather.Gather_appointment()
+                r.hset(f'user{user_id}', 'status_appointment', 'close')
+                r.hset(f'user{user_id}', 'status', 'confirmed')
+                r.hset(f"user{user_id}", 'operator_appointment', f'@{call.from_user.username}')
+                await save_to_db(Appointments, user_id, "status", )
+
+                massage_user = await RedisStoreg().get_user_detail(user_id, "index_message_appointment")
+                status = await gather.status(user_id)
+                card_user = (call.message.html_text).replace("⏳<b>В ОБРОБЦІ</b>⏳\n\n", "")
+                comands = await CreateButton().comand_keyboard(user_id, )
+
+                await save_to_db(Appointments, user_id, "chat")
+                await bot.edit_message_text(chat_id=call.message.chat.id, message_id=massage_user,
+                                            text=f"{status}\n{card_user}",
+                                            parse_mode="HTML", reply_markup=comands)
+            elif types_of_reference == "intervention":
+                logger.info(f"appointment")
+                gather = data_gather.Gather_intervantion()
+                r.hset(f'user{user_id}', 'status_intervention', 'close')
+                r.hset(f'user{user_id}', 'status', "confirmed")
+                r.hset(f"user{user_id}", 'operator_intervention', f'@{call.from_user.username}')
+                await save_to_db(Intervention, user_id, "status", )
+
+                massage_user = await RedisStoreg().get_user_detail(user_id, "index_message_appointment")
+                status = await gather.status(user_id)
+                card_user = (call.message.html_text).replace("⏳<b>В ОБРОБЦІ</b>⏳\n\n", "")
+                comands = await CreateButton().comand_keyboard(user_id, )
+                await save_to_db(Intervention, user_id, )
+
+                await bot.edit_message_text(chat_id=call.message.chat.id, message_id=massage_user,
+                                            text=f"{status}\n{card_user}",
+                                            parse_mode="HTML", reply_markup=comands)
+        elif data.get('button') == 'rejected':
+            if types_of_reference == "aid":
+                gather = data_gather.Gather()
+                r.hset(f'user{user_id}', 'status_coll', 'rejected')
+                r.hset(f'user{user_id}', 'status', "rejected")
+                r.hset(f"user{user_id}", 'operator', f'@{call.from_user.username}')
+                await save_to_db(AidCalls, user_id, "status", )
 
                 massage_user = await RedisStoreg().get_user_detail(user_id, "index_message")
 
@@ -105,35 +167,39 @@ def setup(bot):
                                              await RedisStoreg().get_user_detail(user_id, "operator"))
                 card_user = (call.message.html_text).replace("⏳<b>В ОБРОБЦІ</b>⏳\n\n", "")
                 comands = await CreateButton().comand_keyboard(user_id, )
-                await save_chat_to_db(AidCalls, user_id, )
+                await save_to_db(AidCalls, user_id, "chat")
                 await bot.edit_message_text(chat_id=call.message.chat.id, message_id=massage_user, text=f"{status}\n{card_user}",
                                             parse_mode="HTML", reply_markup=comands)
-
             elif types_of_reference == "appointment":
                 logger.info(f"appointment")
                 gather = data_gather.Gather_appointment()
-                r.hset(f'user{user_id}', 'status_appointment', 'close')
+                r.hset(f'user{user_id}', 'status_appointment', 'rejected')
+                r.hset(f'user{user_id}', 'status', "rejected")
                 r.hset(f"user{user_id}", 'operator_appointment', f'@{call.from_user.username}')
+                await save_to_db(Appointments, user_id, "status", )
+
+
                 massage_user = await RedisStoreg().get_user_detail(user_id, "index_message_appointment")
                 status = await gather.status(user_id)
                 card_user = (call.message.html_text).replace("⏳<b>В ОБРОБЦІ</b>⏳\n\n", "")
                 comands = await CreateButton().comand_keyboard(user_id, )
 
-                await save_chat_to_db(Appointments, user_id, )
+                await save_to_db(Appointments, user_id, "chat")
                 await bot.edit_message_text(chat_id=call.message.chat.id, message_id=massage_user,
                                             text=f"{status}\n{card_user}",
                                             parse_mode="HTML", reply_markup=comands)
-
             elif types_of_reference == "intervention":
-                logger.info(f"appointment")
                 gather = data_gather.Gather_intervantion()
-                r.hset(f'user{user_id}', 'status_intervention', 'close')
+                r.hset(f'user{user_id}', 'status_intervention', 'rejected')
+                r.hset(f'user{user_id}', 'status', "rejected")
                 r.hset(f"user{user_id}", 'operator_intervention', f'@{call.from_user.username}')
+                await save_to_db(Intervention, user_id, "status", )
+
                 massage_user = await RedisStoreg().get_user_detail(user_id, "index_message_appointment")
                 status = await gather.status(user_id)
                 card_user = (call.message.html_text).replace("⏳<b>В ОБРОБЦІ</b>⏳\n\n", "")
                 comands = await CreateButton().comand_keyboard(user_id, )
-                await save_chat_to_db(Intervention, user_id, )
+                await save_to_db(Intervention, user_id, )
 
                 await bot.edit_message_text(chat_id=call.message.chat.id, message_id=massage_user,
                                             text=f"{status}\n{card_user}",
@@ -147,7 +213,9 @@ def setup(bot):
                 await sync_to_async(user.save)()
 
                 r.hset(f'user{user_id}', 'status_coll', 'block')
+                r.hset(f'user{user_id}', 'status', 'block')
                 r.hset(f"user{user_id}", 'operator', f'@{call.from_user.username}')
+                await save_to_db(AidCalls, user_id, "status", )
 
                 status = await gather.status(await RedisStoreg().get_user_detail(user_id, "status_coll"),
                                              await RedisStoreg().get_user_detail(user_id, "operator"))
@@ -164,7 +232,9 @@ def setup(bot):
                 gather = data_gather.Gather_appointment()
 
                 r.hset(f'user{user_id}', 'status_appointment', 'block')
+                r.hset(f'user{user_id}', 'status', 'block')
                 r.hset(f"user{user_id}", 'operator_appointment', f'@{call.from_user.username}')
+                await save_to_db(Appointments, user_id, "status", )
 
                 status = await gather.status(user_id)
                 card_user = await gather.to_group(user_id)
@@ -181,7 +251,9 @@ def setup(bot):
                 gather = data_gather.Gather_intervantion()
 
                 r.hset(f'user{user_id}', 'status_intervention', 'block')
+                r.hset(f'user{user_id}', 'status', 'block')
                 r.hset(f"user{user_id}", 'operator_intervention', f'@{call.from_user.username}')
+                await save_to_db(Intervention, user_id, "status", )
 
                 status = await gather.status(user_id)
                 card_user = await gather.to_group(user_id)
@@ -198,7 +270,11 @@ def setup(bot):
                 await sync_to_async(user.save)()
 
                 r.hset(f'user{user_id}', 'status_coll', 'open')
+                r.hset(f'user{user_id}', 'status', 'take')
+
                 r.hset(f"user{user_id}", 'operator', f'@{call.from_user.username}')
+                await save_to_db(AidCalls, user_id, "status", )
+
 
                 status = await gather.status(await RedisStoreg().get_user_detail(user_id, "status_coll"),
                                              await RedisStoreg().get_user_detail(user_id, "operator"))
@@ -214,7 +290,9 @@ def setup(bot):
                 gather = data_gather.Gather_appointment()
 
                 r.hset(f'user{user_id}', 'status_appointment', 'open')
+                r.hset(f'user{user_id}', 'status', 'take')
                 r.hset(f"user{user_id}", 'operator_appointment', f'@{call.from_user.username}')
+                await save_to_db(Appointments, user_id, "status", )
 
                 status = await gather.status(user_id)
                 card_user = await gather.to_group(user_id)
@@ -230,7 +308,9 @@ def setup(bot):
                 gather = data_gather.Gather_intervantion()
 
                 r.hset(f'user{user_id}', 'status_intervention', 'open')
+                r.hset(f'user{user_id}', 'status', 'take')
                 r.hset(f"user{user_id}", 'operator_intervention', f'@{call.from_user.username}')
+                await save_to_db(Appointments, user_id, "status", )
 
                 status = await gather.status(user_id)
                 card_user = await gather.to_group(user_id)

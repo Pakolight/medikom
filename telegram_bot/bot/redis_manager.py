@@ -14,7 +14,7 @@ class RedisStoreg():
 
                 'status_coll', 'operator', 'type_aid', 'city', 'street', 'house',
                 'entrance', 'room', 'cod', 'phone', 'username', 'phone_telega', 'location',
-                'short_list', 'discription', 'index_message', 'type_location',
+                'short_list', 'discription', 'index_message', 'type_location' 'status',
 
                 'type_appointment', "status_appointment", 'operator_appointment',
                 'first_name', 'last_name', 'middle_name', 'appointment_coments', 'appointment_address', 'appointment_time',

@@ -5,6 +5,7 @@ from asgiref.sync import sync_to_async
 
 from telebot.types import ReplyKeyboardMarkup as KB
 from telebot.types import KeyboardButton as RB
+from telebot.types import ReplyKeyboardRemove as KBRemove
 from telebot.asyncio_handler_backends import State, StatesGroup
 
 from telegram_bot.models import UsersBot
@@ -349,15 +350,16 @@ def setup(bot):
             status = await gather.status(await RedisStoreg().get_user_detail(user_id, "status_coll"),
                                          await RedisStoreg().get_user_detail(user_id, "operator"))
             card_user = await gather.gather_data_for_group(await RedisStoreg().get_details_call(user_id, ), status)
-            chat_uuid = await RedisStoreg().get_user_detail(user_id, "chat_uuid")
+
             comands = await CreateButton().comand_keyboard(user_id, )
+
 
             await bot.edit_message_text(chat_id=GROUP_AID_CALL, message_id=massage_user,
                                         text=f"{card_user}", reply_markup=comands,
                                         parse_mode="HTML")
 
             await bot.delete_state(self.from_user.id, self.chat.id)
-            await bot.send_message(self.chat.id, text_of_messages.pg_3_9_aid_call_add_phone, )
+            await bot.send_message(self.chat.id, text_of_messages.pg_3_9_aid_call_add_phone, reply_markup=KBRemove())
 
 
 ############ BLOCK EDIT ############

@@ -38,6 +38,13 @@ def save_data_by_type():
 
         records = cursor.fetchall()
         for record in records:
+            if record[15] == 'TAK':
+                status = 'confirmed'
+            elif record[15] == 'HI':
+                status = 'rejected'
+            else:
+                status = 'confirmed'
+
             date_time = record[1]
             user_id = record[2]
             user_name = record[4]
@@ -74,6 +81,7 @@ def save_data_by_type():
                                             middle_name=user_middle_name,
                                             appointment_coments =user_coments,
                                                           phone=user_phone,
+                                                          status=status,
                                                           user=user)
                 appointment_last = Appointments.objects.last()
                 appointment_last.created_at = f"{date_time.year}-{date_time.month}-{date_time.day} {date_time.hour}:{date_time.minute}:{date_time.second}"
@@ -90,7 +98,7 @@ def save_data_by_type():
                 except IntegrityError as e:
                     user = UsersBot.objects.get(from_user_id=user_id)
                 aid = AidCalls.objects.create(description=user_coments,
-                               phone=user_phone, user=user)
+                               phone=user_phone,status=status, user=user)
                 aid_last = AidCalls.objects.last()
                 aid_last.created_at = f"{date_time.year}-{date_time.month}-{date_time.day} {date_time.hour}:{date_time.minute}:{date_time.second}"
                 aid_last.save()
@@ -110,6 +118,7 @@ def save_data_by_type():
                                            middle_name=user_middle_name,
                                            intervention_coments=user_coments,
                                                            phone=user_phone,
+                                                           status=status,
                                                            user=user)
                 intervantion_last = Intervention.objects.last()
                 intervantion_last.created_at = f"{date_time.year}-{date_time.month}-{date_time.day} {date_time.hour}:{date_time.minute}:{date_time.second}"
@@ -183,5 +192,5 @@ def save_data_from_list_user():
 
 
 
-# save_data_by_type()
-save_data_from_list_user()
+save_data_by_type()
+# save_data_from_list_user()

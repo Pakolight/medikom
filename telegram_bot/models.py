@@ -30,7 +30,7 @@ class AidCalls(models.Model):
     city = models.CharField(max_length=128, verbose_name="city of calls", null=True)
     short_list = models.CharField(max_length=200, verbose_name="address of calls", null=True)
     location = models.TextField(max_length=200, verbose_name="location of calls", null=True)
-    chat_id = models.CharField(max_length=64, verbose_name="This is ID from a chat with operator and user", null=True)
+    status = models.CharField(max_length=50, verbose_name="Specialist or sphere of treatment",)
     chat = models.JSONField(null=True)
     user = models.ForeignKey(to=UsersBot, on_delete=models.PROTECT)
 
@@ -48,9 +48,8 @@ class Appointments(models.Model):
     appointment_time = models.DateTimeField(verbose_name="Time schedule of appointment", blank=True, null=True)
     appointment_coments = models.TextField(verbose_name="Comments from the patient", blank=True, null=True)
     appointment_specialist = models.CharField(max_length=150, verbose_name="Specialist or sphere of treatment", blank=True, null=True)
-    type_appointment = models.CharField(max_length=50, verbose_name="Specialist or sphere of treatment",)
+    status = models.CharField(max_length=50, verbose_name="Specialist or sphere of treatment",)
     phone = models.CharField(max_length=128, verbose_name="phone from users massage of calls", null=True)
-    chat_id = models.CharField(max_length=64, verbose_name="This is ID from a chat with operator and user", null=True)
     chat = models.JSONField(null=True)
     user = models.ForeignKey(to=UsersBot, on_delete=models.PROTECT)
 
@@ -66,8 +65,8 @@ class Intervention(models.Model):
     operator_intervention = models.CharField(max_length=150, verbose_name="operator who worked ower call", blank=True, null=True)
     intervention_coments = models.TextField(verbose_name="Comments from the patient", blank=True, null=True)
     intervention_specialist = models.CharField(max_length=150, verbose_name="Specialist or sphere of treatment", blank=True, null=True)
+    status = models.CharField(max_length=50, verbose_name="Specialist or sphere of treatment",)
     phone = models.CharField(max_length=128, verbose_name="phone from users massage of calls", null=True)
-    chat_id = models.CharField(max_length=64, verbose_name="This is ID from a chat with operator and user", null=True)
     chat = models.JSONField(null=True)
     user = models.ForeignKey(to=UsersBot, on_delete=models.PROTECT)
 

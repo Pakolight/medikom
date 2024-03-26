@@ -30,10 +30,17 @@ class UsersBotMonitorsData(APIView):
 
 
     def get(self, request, ):
-        logger.error(request.GET.get('filterKeySerch'))
+
+        ref_filter_status = {
+                                "Не підтверджено": ["rejected"],
+                                "Підтверджено": ["confirmed"],
+                                "Заблоковано": ["block"],
+                                "": ['rejected', 'confirmed', 'block']
+                            }
+
         if request.method == 'GET':
             treatments_type = request.GET.get('treatmentsType').strip()
-            filter_status = (lambda f: f == "Підтверджено")(request.GET.get('filterStatus'))
+            filter_status = ref_filter_status[f"{request.GET.get('filterStatus')}"]
             filter_date_start = request.GET.get('filterDateStart')
             filter_date_end = request.GET.get('filterDateEnd')
             filter_key_serch = False if request.GET.get('filterKeySerch') == "false" else (request.GET.get('filterKeySerch')).strip()
@@ -41,8 +48,8 @@ class UsersBotMonitorsData(APIView):
             logger.info(f"Filters {treatments_type}, {filter_status}, {filter_date_start}, {filter_date_end}, {filter_key_serch}, {filter_type_serch}")
             result = {
                 "monitorsData": self.gather_data_for_statistics(),
-                "filterViwes": self.gather_data_for_statistics([filter_date_start, filter_date_end], treatments_type,),
-                "tableDta": self.gather_data_for_table(treatments_type, [filter_date_start,filter_date_end], filter_key_serch, filter_type_serch, filter_status, )
+                "filterViwes": self.gather_data_for_statistics([filter_date_start, filter_date_end], treatments_type),
+                "tableDta": self.gather_data_for_table(treatments_type, [filter_date_start, filter_date_end], filter_key_serch, filter_type_serch, filter_status, )
             }
             logger.info(f"This is sending to client side {result}")
 
@@ -57,9 +64,10 @@ class UsersBotMonitorsData(APIView):
                     "dateOfRequest": (user.created_at).strftime('%d.%m.%Y'),
                     "fromUserId": f"{user.user.from_user_id}",
                     "typeOfRequest": type_of_request,
-                    "statusOfRequest": (lambda status: "Підтверджено" if status else "Заблоковано")(filter_status),
+                    "statusOfRequest": filter_status,
                     "fullName": f"{str(user)}",
                     "phoneNumper": f"{user.phone}",
+                    "userChat": f"{user.chat}",
                 })
             return result
         if treatments_type == "Запис на прийом":
@@ -75,49 +83,66 @@ class UsersBotMonitorsData(APIView):
     def gather_data_for_statistics(self, date=today, treatments_type='Default for total',):
 
         if treatments_type == "Запис на прийом":
-            appointments_success = self.gather_count_options_by_date(Appointments, date, )
-            appointments_blocked = self.gather_count_options_by_date(Appointments, date, False)
+            appointments_success = self.gather_count_options_by_date(Appointments, date, ['confirmed', ])
+            appointments_rejected = self.gather_count_options_by_date(Appointments, date, ['rejected', ])
+            appointments_blocked = self.gather_count_options_by_date(Appointments, date, ['block',])
             appointments = [
                 {
                 "description": "monitorsData",
-                "total": f"{appointments_success.count() + appointments_blocked.count()}",
+                "total": f"{appointments_success.count() + appointments_rejected.count() + appointments_blocked.count()}",
                 "success": f"{appointments_success.count()}",
+                "rejected": f"{appointments_rejected.count()}",
                 "blocked": f"{appointments_blocked.count()}"}
             ]
             return appointments
         elif treatments_type == 'Невідкладна':
             logger.debug(f'This is corrent filter type{treatments_type}')
-            aid_calls_success = self.gather_count_options_by_date(AidCalls, date, )
-            aid_calls_blocked = self.gather_count_options_by_date(Appointments, date, False)
+            aid_calls_success = self.gather_count_options_by_date(AidCalls, date, ['confirmed', ])
+            aid_calls_rejected = self.gather_count_options_by_date(AidCalls, date, ['rejected', ])
+            aid_calls_blocked = self.gather_count_options_by_date(Appointments, date, ['block',])
             aid_calls =[
                 {
                     "description": "monitorsData",
-                    "total": f"{aid_calls_success.count() + aid_calls_blocked.count()}",
+                    "total": f"{aid_calls_success.count() + aid_calls_rejected.count() + aid_calls_blocked.count()}",
                     "success": f"{aid_calls_success.count()}",
+                    "rejected": f"{aid_calls_rejected.count()}",
                     "blocked": f"{aid_calls_blocked.count()}"
                 }
             ]
             return aid_calls
-        elif treatments_type == "Оперативне втручання":
-            intervention_success = self.gather_count_options_by_date(Intervention, date, )
-            intervention_blocked = self.gather_count_options_by_date(Appointments, date, False)
+        elif treatments_type == "Операції":
+            intervention_success = self.gather_count_options_by_date(Intervention, date, ['confirmed', ])
+            intervention_rejected = self.gather_count_options_by_date(Intervention, date, ['rejected', ])
+            intervention_blocked = self.gather_count_options_by_date(Appointments, date, ['block',])
             intervention = [
                 {
                     "description": "monitorsData",
-                    "total": f"{intervention_success.count() + intervention_blocked.count()}",
+                    "total": f"{intervention_success.count() + intervention_blocked.count() + intervention_rejected.count()}",
                     "success": f"{intervention_success.count()}",
+                    "rejected": f"{intervention_rejected.count()}",
                     "blocked": f"{intervention_blocked.count()}"
                 }
             ]
             return intervention
+
         elif treatments_type == "Default for total":
-            appointments_total = Appointments.objects.count()
+            # Count users for main statistics table
             count_users = UsersBot.objects.count()
-            interventions_total = Intervention.objects.count()
-            aid_calls_total = AidCalls.objects.count()
-            intervention_success = self.gather_count_options_by_date(Intervention, )
-            aid_calls_success = self.gather_count_options_by_date(AidCalls, )
-            appointments_success = self.gather_count_options_by_date(Appointments, )
+
+            aid_calls_success = self.gather_count_options_by_date(model=AidCalls, filter_status=['confirmed', ]).count()
+            aid_calls_reject = self.gather_count_options_by_date(model=AidCalls, filter_status=['rejected']).count()
+            aid_calls_blocked = self.gather_count_options_by_date(model=AidCalls, filter_status=['block']).count()
+            aid_calls_total = aid_calls_success + aid_calls_reject + aid_calls_blocked
+
+            appointments_success = self.gather_count_options_by_date(model=Appointments, filter_status=['confirmed', ]).count()
+            appointments_reject = self.gather_count_options_by_date(model=Appointments, filter_status=['rejected']).count()
+            appointments_blocked = self.gather_count_options_by_date(model=Appointments, filter_status=['block']).count()
+            appointments_total = appointments_success + appointments_reject + appointments_blocked
+
+            intervention_success = self.gather_count_options_by_date(model=Intervention, filter_status=['confirmed', ]).count()
+            intervention_rejected = self.gather_count_options_by_date(model=Intervention, filter_status=['rejected']).count()
+            intervention_blocked = self.gather_count_options_by_date(model=Intervention, filter_status=['block']).count()
+            interventions_total = intervention_success + intervention_rejected + intervention_blocked
 
             monitorsData = [
                 {"description": "total",
@@ -127,59 +152,56 @@ class UsersBotMonitorsData(APIView):
                 {
                     "description": "appointment",
                     "total": f"{appointments_total}",
-                    "success": f"{appointments_success.count()}",
-                    "blocked": f"{appointments_total - appointments_success.count()}"
+                    "success": f"{appointments_success}",
+                    "rejected": f"{appointments_reject}",
+                    "blocked": f"{appointments_blocked}"
                 },
                 {
                     "description": "aid",
                     "total": f"{aid_calls_total}",
-                    "success": f"{aid_calls_success.count()}",
-                    "blocked": f"{aid_calls_total - aid_calls_success.count()}"
+                    "success": f"{aid_calls_success}",
+                    "rejected": f"{aid_calls_reject}",
+                    "blocked": f"{aid_calls_blocked}"
                 },
                 {
                     "description": "intervention",
                     "total": f"{interventions_total}",
-                    "success": f"{intervention_success.count()}",
-                    "blocked": f"{interventions_total - intervention_success.count()}"
+                    "success": f"{intervention_success}",
+                    "rejected": f"{intervention_rejected}",
+                    "blocked": f"{intervention_blocked}"
                 }
             ]
 
             return monitorsData
-    def gather_count_options_by_date(self, model, date=today, filter_status=True, mode_table=False, key_serch=False, type_serch="phone"):
+    @logger.catch
+    def gather_count_options_by_date(self, model, date=today, filter_status=['rejected', 'confirmed', 'block'], mode_table=False, key_serch=False, type_serch="phone"):
         if key_serch:
             filter_kwargs = Q()
             for field in type_serch:
                 filter_kwargs |= Q(**{f'{field}__icontains': key_serch})
-            logger.debug(f'key_serch is {key_serch}, in IF filter_kwargs is {filter_kwargs}, in else_list')
-
+        #Fetching ORM queryset for StatisticsListGroup on the top of the page
         if date == self.today:
-            result = model.objects.filter(created_at__gt=date).annotate(
-                count_not_true=Count('user', filter=~Q(user__ban=filter_status))
-            ).filter(count_not_true__gt=0)
+            result = model.objects.filter(status__in=filter_status)
             return result
+        # Fetching ORM queryset by list of detas
         elif isinstance(date, list) and mode_table == False:
             result = model.objects.filter(
-                created_at__range=(date[0], date[1])
-            ).annotate(
-                count_not_true=Count('user', filter=~Q(user__ban=filter_status))
-            ).filter(
-                count_not_true__gt=0
-            )
+                created_at__range=(date[0], date[1])).filter(status__in=filter_status)
             return result
+
+        #This is the statistics for the table according the detas options,
+        #Also the optin can be key_serch word from user
         elif mode_table:
             if key_serch:
-                result = model.objects.filter(
-                    created_at__range=(date[0], date[1])
-                ).filter(filter_kwargs).filter(
-                    user__ban=not filter_status
-                ).order_by('created_at')
+                result = (model.objects.filter(
+                    created_at__range=(date[0], date[1]))
+                          .filter(filter_kwargs)
+                          .filter(status__in=filter_status)
+                          .order_by('created_at'))
                 return result
             else:
                 result = model.objects.filter(
-                    created_at__range=(date[0], date[1])
-                ).filter(
-                    user__ban=not filter_status
-                ).order_by('created_at')
+                    created_at__range=(date[0], date[1])).filter(status__in=filter_status).order_by('created_at')
                 return result
 
         else:

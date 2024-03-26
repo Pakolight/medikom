@@ -7,84 +7,6 @@ from redis_manager import RedisStoreg
 
 class Gather():
     @logger.catch
-    async def dethar_raport(self, db_list, filter_tupe):
-        if type(db_list) is list:
-            try:
-                count = 1
-                result = ""
-                for i in db_list:
-                    data_db = f"{i['time_str']}"
-                    data_time = re.split("(:\d{2}\.)|:\d{2}\+", data_db, maxsplit=1)
-                    type_appeal = i['type_appeal']
-                    if type_appeal == "appointment":
-                        type_appeal = "Запис до на прийом"
-                    elif type_appeal == "aid":
-                        type_appeal = "Невідкладна допомога"
-                    elif type_appeal == "intervantion":
-                        type_appeal = "Оперативне втручання"
-                    else:
-                        type_appeal = "ПЕРЕДАНО Олені Олександрівні"
-
-                    text = f"{count}.\n" \
-                           f"Дата звернення: {data_time[0]}\n" \
-                           f"Розділ: {type_appeal}\n" \
-                           f"Telegram пацієнта: @{i['user_name']}\n " \
-                           f"Імя: {i['last_name']} {i['first_name']}\n" \
-                           f"Номер телефону: {i['phone']}\n" \
-                           f"Текст звернення: {i['coments']}\n" \
-                           f"Час обробки запиту: {i['duration']}\n" \
-                           f"<a href='{GetLink().create_link(i['phone'], str(i['user_name']))}'>НАДІСЛАТИ ПОВІДОМЛЕННЯ</a>\n"\
-                           f"______________________\n"
-                    count += 1
-                    result = result + text
-                return result + f'\nВсього запитів оброблено {count -1} шт.'
-            except TypeError:
-                return "Натисніть 'Готово'"
-        elif type(db_list) is dict:
-            type_re = re.split("_", filter_tupe)[0]
-            try:
-                amount_TAK = len(db_list.get("TAK"))
-                amount_HI = len(db_list.get("HI"))
-                amount_SEND_TAK = len(db_list.get("SEND_TAK"))
-                amount_SEND_HI = len(db_list.get("SEND_HI"))
-                chepter = ""
-                if type_re == 'aid':
-                    chepter = 'Невідкладна допомога'
-                elif type_re == "intervantion":
-                    chepter = 'Оперативне втручання'
-                else:
-                    chepter = 'Запис на прийом'
-
-
-                return f'\t\t\t<b>Всього запитів за розділом "{chepter}": ' \
-                       f'{amount_TAK + amount_HI + amount_SEND_TAK + amount_SEND_HI}</b> \n\n' \
-                       f'Всього підтверджених запитів: <b>{amount_TAK + amount_SEND_TAK }</b>\n' \
-                       f'Всього НЕ підтверджених запитів: <b>{amount_HI + amount_SEND_HI}</b>\n\n' \
-                       f'\t\t<b>З них були передані до\n\t\tОлени Олександрівни</b>\n\n' \
-                       f'Всього пересланих запитів: <b>{amount_SEND_TAK + amount_SEND_HI}</b>\n' \
-                       f'Підтверджених запитів: <b>{amount_SEND_TAK}</b>\n' \
-                       f'НЕ Підтверджених запитів: <b>{amount_SEND_HI}</b>\n'
-            except TypeError:
-                amount_TAK = len(db_list.get("TAK"))
-                amount_HI = len(db_list.get("HI"))
-                chepter = ""
-                if type_re == 'aid':
-                    chepter = 'Невідкладна допомога'
-                elif type_re == "intervantion":
-                    chepter = 'Оперативне втручання'
-                else:
-                    chepter = 'Запис на прийом'
-
-                return f'\t\t\t<b>Всього запитів за розділом "{chepter}": ' \
-                       f'{amount_TAK + amount_HI }</b> \n\n' \
-                       f'Всього підтверджених запитів: <b>{amount_TAK }</b>\n' \
-                       f'Всього НЕ підтверджених запитів: <b>{amount_HI }</b>\n\n' \
-
-
-        else:
-            pass
-
-    @logger.catch
     async def get_dates(self, date_from_user):
             result = []
             for i in date_from_user:
@@ -108,6 +30,9 @@ class Gather():
 
         elif status == "close":
             text = f"✅ ВИКОНАНО ✅\n"
+            return text
+        elif status == "rejected":
+            text = f"✅ВІДХИЛЕНО ПАЦІЄНТОМ ✅\n"
             return text
         elif status == "block":
             text = f"🤬🤬<b>ЗАБЛОКОВАНО</b>🤬🤬\n"
@@ -205,6 +130,9 @@ class Gather_appointment():
         elif status == "close":
             text = f"✅<b>ВИКОНАНО</b> ✅\n"
             return text
+        elif status == "rejected":
+            text = f"✅ВІДХИЛЕНО ПАЦІЄНТОМ ✅\n"
+            return text
 
         elif status == "block":
             text = f"🤬🤬<b>ЗАБЛОКОВАНО</b>🤬🤬\n"
@@ -278,7 +206,9 @@ class Gather_intervantion():
         elif status == "take":
             text = f"⏳<b>В ОБРОБЦІ</b>⏳\n"
             return text
-
+        elif status == "rejected":
+            text = f"✅ВІДХИЛЕНО ПАЦІЄНТОМ ✅\n"
+            return text
         elif status == "close":
             text = f"✅<b>ПРЕРЕДАНО</b> ✅\n"
             return text
@@ -345,6 +275,10 @@ class Gather_sended():
 
         elif status == "send_close":
             text = f"<b>✅ ВИКОНАНО ✅</b>\nоператор:{operator}"
+            return text
+
+        elif status == "rejected":
+            text = f"✅ВІДХИЛЕНО ПАЦІЄНТОМ ✅\n"
             return text
 
         elif status == "block":

@@ -6,7 +6,7 @@ from datetime import datetime
 import json
 
 # Получение URL подключения к Redis из переменной окружения
-redis_url = os.environ.get('REDIS_URL', 'redis://localhost:6379')
+redis_url = os.environ.get('REDIS_TLS_URL', 'redis://localhost:6379')
 
 # Создание соединения с Redis
 r = redis.from_url(redis_url)

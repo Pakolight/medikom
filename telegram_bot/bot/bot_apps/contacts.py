@@ -15,8 +15,15 @@ from Medikom.settings import GROUP_AID_CALL
 from telegram_bot.models import UsersBot
 from telegram_bot.models import AidCalls
 
+import environ
 
-r = redis.Redis(host='localhost', port=6379, db=0)
+
+env = environ.Env()
+
+redis_url = env('REDIS_URL')
+
+r = redis.from_url(redis_url)
+
 
 
 class MyStates(StatesGroup):

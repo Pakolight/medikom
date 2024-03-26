@@ -16,8 +16,15 @@ from telebot.types import ReplyKeyboardMarkup as KB
 from telebot.types import ReplyKeyboardRemove as KBRemove
 from telebot.types import KeyboardButton as RB
 
+import environ
 
-r = redis.Redis(host='localhost', port=6379, db=0)
+
+env = environ.Env()
+
+redis_url = env('REDIS_URL')
+
+r = redis.from_url(redis_url)
+
 
 
 class MyStates(StatesGroup):

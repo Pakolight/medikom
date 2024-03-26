@@ -23,7 +23,15 @@ from telegram_bot.bot.data_time_bot import DataTimeBot
 
 from telegram_bot.bot.bot_apps.contacts import MyStates as MyStates_contacts
 
-r = redis.Redis(host='localhost', port=6379, db=0)
+import environ
+
+
+env = environ.Env()
+
+redis_url = env('REDIS_URL')
+
+r = redis.from_url(redis_url)
+
 
 
 class MyStates(StatesGroup):

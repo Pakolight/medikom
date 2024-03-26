@@ -7,7 +7,15 @@ from telebot.types import KeyboardButton as RB
 import telegram_bot.bot.text_of_messages as text_of_messages
 import telegram_bot.bot.buttons as buttons
 
-r = redis.Redis(host='localhost', port=6379, db=0)
+import environ
+
+
+env = environ.Env()
+
+redis_url = env('REDIS_URL')
+
+r = redis.from_url(redis_url)
+
 
 @logger.catch
 def setup(bot):

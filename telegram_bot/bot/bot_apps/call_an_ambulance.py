@@ -17,9 +17,13 @@ import telegram_bot.bot.data_gather as data_gather
 from Medikom.settings import GROUP_AID_CALL
 from telegram_bot.bot.keyboards_manager import CreateButton
 
+import environ
 
+env = environ.Env()
 
-r = redis.Redis(host='localhost', port=6379, db=0)
+redis_url = env('REDIS_URL')
+
+r = redis.from_url(redis_url)
 
 class MyStates(StatesGroup):
     temp_city = State()

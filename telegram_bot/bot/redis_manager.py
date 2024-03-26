@@ -1,15 +1,17 @@
 from loguru import logger
 import redis
 import environ
-
 from datetime import datetime
 import json
 
 env = environ.Env()
 
-redis_url = env('REDIS_URL')
+environ.Env.read_env()
 
-r = redis.from_url(redis_url)
+REDIS_HOST = env("REDIS_HOST")
+
+
+r = redis.Redis(host=REDIS_HOST, port=11570, db=0)
 
 
 class RedisStoreg():

@@ -9,3 +9,4 @@ TokenAdmin.raw_id_fields = ['user']
 admin.site.register(Appointments)
 admin.site.register(AidCalls)
 admin.site.register(Intervention)
+admin.site.register(UsersBot)

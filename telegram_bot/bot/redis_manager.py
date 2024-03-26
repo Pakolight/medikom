@@ -1,10 +1,15 @@
 from loguru import logger
 import redis
+import os
 
 from datetime import datetime
 import json
 
-r = redis.Redis(host='localhost', port=6379, db=0)
+# Получение URL подключения к Redis из переменной окружения
+redis_url = os.environ.get('REDIS_URL', 'redis://localhost:6379')
+
+# Создание соединения с Redis
+r = redis.from_url(redis_url)
 
 
 class RedisStoreg():

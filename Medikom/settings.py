@@ -11,6 +11,12 @@ https://docs.djangoproject.com/en/5.0/ref/settings/
 """
 
 from pathlib import Path
+import environ
+
+
+env = environ.Env()
+
+environ.Env.read_env()
 
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
 BASE_DIR = Path(__file__).resolve().parent.parent
@@ -23,9 +29,9 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 SECRET_KEY = 'django-insecure-$r0htoqbh*rx0b-(@x%@$ec8i%76i*m274$t#hb0f@sggzynm('
 
 # SECURITY WARNING: don't run with debug turned on in production!
-DEBUG = True
+DEBUG = False
 
-ALLOWED_HOSTS = []
+ALLOWED_HOSTS = ['medikom-app-600e0dc29eee.herokuapp.com']
 
 
 # Application definition
@@ -48,6 +54,7 @@ INSTALLED_APPS = [
 MIDDLEWARE = [
     'corsheaders.middleware.CorsMiddleware',
     'django.middleware.security.SecurityMiddleware',
+    'whitenoise.middleware.WhiteNoiseMiddleware',
     'django.contrib.sessions.middleware.SessionMiddleware',
     'django.middleware.common.CommonMiddleware',
     'django.middleware.csrf.CsrfViewMiddleware',
@@ -93,10 +100,7 @@ WSGI_APPLICATION = 'Medikom.wsgi.application'
 # https://docs.djangoproject.com/en/5.0/ref/settings/#databases
 
 DATABASES = {
-    'default': {
-        'ENGINE': 'django.db.backends.sqlite3',
-        'NAME': BASE_DIR / 'db.sqlite3',
-    }
+    'default': env.db(),
 }
 
 
@@ -134,10 +138,17 @@ USE_TZ = True
 # Static files (CSS, JavaScript, Images)
 # https://docs.djangoproject.com/en/5.0/howto/static-files/
 
-STATIC_URL = 'static/'
-STATICFILES_DIRS = (
+STATIC_URL = '/static/'
+STATIC_ROOT = BASE_DIR / 'staticfiles'  # Измените путь, если нужно
+
+# Добавьте это, если у вас есть дополнительные директории со статическими файлами
+STATICFILES_DIRS = [
     BASE_DIR / "static",
-)
+]
+
+# Используйте WhiteNoise для хранения статических файлов
+STATICFILES_STORAGE = 'whitenoise.storage.CompressedManifestStaticFilesStorage'
+
 
 # Default primary key field type
 # https://docs.djangoproject.com/en/5.0/ref/settings/#default-auto-field
@@ -147,16 +158,14 @@ DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
 
 #TelegramBot
 
-GROUP_AID_CALL: int = -1001886160610
+GROUP_AID_CALL: int = env('GROUP_AID_CALL')
 GROUP_APPOINTMENTS = GROUP_AID_CALL
 GROUP_INTERVENTION = GROUP_AID_CALL
-    # [ -1001668788604, 580359043]
-TG_BOT_API_TOKEN: str ="5404563026:AAH0nsfvFM70BORhxoXut32A1FUh8QUyC0I"
-# token: str ="6171274992:AAEM5FHO9MzXBhG6JUwqlaB6fg6l3gl8v30"
-admins = [580359043, 517882481, -1001886160610, -1001668788604, 580359043, 5914205423, 5628281367,]
-operator = "operator_580359043"
-operator_2 = "operator_580359043"
-operator_spacial_group = -1001668788604
+TG_BOT_API_TOKEN: str = env('TG_BOT_API_TOKEN')
+
+admins_str = env('ADMINS', default="")
+admins_list_str = admins_str.split(',')
+admins = [int(admin_id) for admin_id in admins_list_str if admin_id]
 
 # Django REST
 

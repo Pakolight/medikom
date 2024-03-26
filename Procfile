@@ -1,2 +1,2 @@
 web: gunicorn Medikom.wsgi:application --log-file -
-worker: python bot.py
+worker: python telegram_bot/bot/main.py

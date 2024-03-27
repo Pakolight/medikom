@@ -132,7 +132,7 @@ celerybeat.pid
 *.sage.py
 
 # Environments
-.env
+Medikom/.env
 .venv
 env/
 venv/
@@ -303,3 +303,4 @@ pyrightconfig.json
 
 # End of https://www.toptal.com/developers/gitignore/api/django,python,macos,redis
 info.txt
+Medikom/.env

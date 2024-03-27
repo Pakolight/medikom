@@ -17,6 +17,7 @@ Including another URLconf
 from django.contrib import admin
 from django.urls import path, include
 from rest_framework import routers
+from django.shortcuts import redirect
 
 from api.views import UsersBotModelSetView, UsersBotMonitorsData
 from telegram_bot.views import index
@@ -27,7 +28,7 @@ router.register(r'api', UsersBotModelSetView)
 urlpatterns = [
     path('admin/', admin.site.urls),
     path('users/', include(router.urls)),
-    path('', index,  name='index'),
+    path('', lambda request: redirect('/admin/', permanent=False)),
     path('medikom/tableDta/', UsersBotMonitorsData.as_view(), name='tableDta'),
     path('medikom/tableDta/', UsersBotMonitorsData.as_view(), name='filterDta')
 ]

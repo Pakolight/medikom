@@ -52,7 +52,6 @@ def setup(bot):
             setattr(user, option, data_for_save)
             await sync_to_async(user.save)()
             user = await sync_to_async(corent_model.objects.get)(id=int(chat_uuid))
-            logger.info(f"saved {user.status}")
 
             if option == "chat":
                 await bot.delete_state(int(user_id), int(user_id))
@@ -65,7 +64,6 @@ def setup(bot):
                                        reply_markup=keyboard)
 
         if data.get('button') == 'аccept':
-            logger.info(f"аccept")
             if types_of_reference == "aid":
                 gather = data_gather.Gather()
                 r.hset(f'user{user_id}', 'status_coll', 'take')
@@ -127,7 +125,6 @@ def setup(bot):
                 await bot.edit_message_text(chat_id=call.message.chat.id, message_id=massage_user, text=f"{status}\n{card_user}",
                                             parse_mode="HTML", reply_markup=comands)
             elif types_of_reference == "appointment":
-                logger.info(f"appointment")
                 gather = data_gather.Gather_appointment()
                 r.hset(f'user{user_id}', 'status_appointment', 'close')
                 r.hset(f'user{user_id}', 'status', 'confirmed')
@@ -144,7 +141,6 @@ def setup(bot):
                                             text=f"{status}\n{card_user}",
                                             parse_mode="HTML", reply_markup=comands)
             elif types_of_reference == "intervention":
-                logger.info(f"appointment")
                 gather = data_gather.Gather_intervantion()
                 r.hset(f'user{user_id}', 'status_intervention', 'close')
                 r.hset(f'user{user_id}', 'status', "confirmed")
@@ -178,7 +174,6 @@ def setup(bot):
                 await bot.edit_message_text(chat_id=call.message.chat.id, message_id=massage_user, text=f"{status}\n{card_user}",
                                             parse_mode="HTML", reply_markup=comands)
             elif types_of_reference == "appointment":
-                logger.info(f"appointment")
                 gather = data_gather.Gather_appointment()
                 r.hset(f'user{user_id}', 'status_appointment', 'rejected')
                 r.hset(f'user{user_id}', 'status', "rejected")
@@ -331,7 +326,6 @@ def setup(bot):
             r.hset(f"user{call.from_user.id}", 'open_user_chat_id', user_id)
             r.hset(f"user{call.from_user.id}", 'message_text', call.message.html_text)
             r.hset(f"user{call.from_user.id}", 'message_id', call.message.message_id)
-            logger.warning(f"This chat for users messages {call.message.chat.id}")
             remove_keyboard = KBRemove()
             keyboard = KB(resize_keyboard=True, row_width=1)
             btn_1 = RB(text=buttons.close_chat)
@@ -387,7 +381,6 @@ def setup(bot):
     @logger.catch
     async def in_chat(self):
         open_operator_chat_id = await RedisStoreg().get_user_detail(self.from_user.id, 'open_operator_chat_id')
-        logger.warning(f"this chat of operator{open_operator_chat_id}")
         await bot.send_message(open_operator_chat_id, f"<b>{self.from_user.first_name}</b> \n\n{self.text}", parse_mode="HTML")
         await RedisStoreg().save_chat(self.from_user.id, self.from_user.first_name, self.text)
 

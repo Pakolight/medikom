@@ -78,7 +78,6 @@ def setup(bot):
     @logger.catch
     async def appointment_coments(self):
         if self.text == buttons.previous_button_2:
-            logger.warning(f"Button {self.text} in appointment_coments ")
             return ContinueHandling()
         else:
             keyboard = KB(resize_keyboard=True, row_width=1)
@@ -275,13 +274,11 @@ def setup(bot):
                     last_name = name_split[0]
                     middle_name = lambda: name_split[2] if len(name_split) == 3 else ""
                     first_name = name_split[1]
-                    logger.info(f"Chack of name {first_name}, {last_name}, {middle_name()}")
                     r.hset(f"user{self.from_user.id}", 'first_name', first_name)
                     r.hset(f"user{self.from_user.id}", 'last_name', last_name)
                     r.hset(f"user{self.from_user.id}", 'middle_name', middle_name())
 
                 elif current_state == str(MyStates.appointment_addres_edit):
-                    logger.info(f'this the message appointment_addres_edit {self.text}')
                     r.hset(f"user{self.from_user.id}", 'appointment_address', self.text)
 
                 elif current_state == str(MyStates.appointment_time_edit):
@@ -289,15 +286,12 @@ def setup(bot):
                     r.hset(f"user{self.from_user.id}", 'appointment_time', data_time)
 
                 elif current_state == str(MyStates.appointment_specialist_edit):
-                    logger.info(f'this the message appointment_specialist_edit {self.text}')
                     r.hset(f"user{self.from_user.id}", 'appointment_specialist', self.text)
 
                 elif current_state == str(MyStates.appointment_phone_edit):
-                    logger.info(f'this the message appointment_phone_edit {self.text}')
                     r.hset(f"user{self.from_user.id}", 'phone_telega', self.text)
 
                 elif current_state == str(MyStates.appointment_coments_edit):
-                    logger.info(f'this the message appointment_coments_edit {self.text}')
                     r.hset(f'user{self.from_user.id}', 'appointment_coments', self.text)
 
             gather = data_gather.Gather_appointment()

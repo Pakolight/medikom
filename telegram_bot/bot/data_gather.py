@@ -119,7 +119,6 @@ class Gather_appointment():
 
     async def status(self, user_id, ):
         status = await RedisStoreg().get_user_detail(user_id, 'status_appointment')
-        logger.info(f"status from redis {status}")
         if status == "open":
             text = f"‼️<b>ПОТРЕБУЄ ОБРОБКИ</b>‼️"
             return text
@@ -198,8 +197,6 @@ class Gather_intervantion():
 
     async def status(self, user_id, ):
         status = await RedisStoreg().get_user_detail(user_id, 'status_intervention')
-
-        logger.info(f"status from redis {status}")
         if status == "open":
             text = f"‼️<b>ПОТРЕБУЄ ОБРОБКИ</b>‼️"
             return text

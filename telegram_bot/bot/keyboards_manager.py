@@ -26,7 +26,6 @@ class CreateButton():
             })
 
             if "open" in {status, }:
-                logger.warning(status)
                 аccept = json.dumps({
                     "user_id": user_id,
                     "button": "аccept",
@@ -38,7 +37,6 @@ class CreateButton():
                 inline_keyboard.add(inline_button1, )
                 return inline_keyboard
             elif "take" in {status, }:
-                logger.warning(status)
                 confirmed = json.dumps({
                     "user_id": user_id,
                     "button": "confirmed",
@@ -63,7 +61,7 @@ class CreateButton():
                 return inline_keyboard
 
             elif status == "confirmed" or status == "rejected":
-
+                logger.info(f"Confirmed or rejected {status}")
                 close = json.dumps({
                     "user_id": user_id,
                     "button": "block",

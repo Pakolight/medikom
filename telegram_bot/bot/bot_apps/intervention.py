@@ -139,20 +139,17 @@ def setup(bot):
                     last_name = name_split[0]
                     middle_name = lambda: name_split[2] if len(name_split) == 3 else ""
                     first_name = name_split[1]
-                    logger.info(f"Chack of name {first_name}, {last_name}, {middle_name()}")
                     r.hset(f"user{self.from_user.id}", 'intervention_first_name', first_name)
                     r.hset(f"user{self.from_user.id}", 'intervention_last_name', last_name)
                     r.hset(f"user{self.from_user.id}", 'intervention_middle_name', middle_name())
 
                 elif current_state == str(MyStates.intervention_specialist_edit):
-                    logger.info(f'this the message intervention_specialist {self.text}')
                     r.hset(f"user{self.from_user.id}", 'intervention_specialist', self.text)
 
                 elif current_state == str(MyStates.intervention_phone_edit):
                     r.hset(f"user{self.from_user.id}", 'phone_telega', self.text)
 
                 elif current_state == str(MyStates.intervention_coments_edit):
-                    logger.info(f'this the message intervention_coments_edit {self.text}')
                     r.hset(f'user{self.from_user.id}', 'intervention_coments', self.text)
 
             gather = data_gather.Gather_intervantion()

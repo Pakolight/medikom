@@ -387,7 +387,6 @@ def setup(bot):
             django_data_time = DataTimeBot().django_date_string(user_details.get('appointment_time', ''))
             naive_datetime = datetime.strptime(django_data_time, '%Y-%m-%d %H:%M:%S')
             aware_datetime = timezone.make_aware(naive_datetime)
-            logger.debug(f"{user_details}")
             appointments = await sync_to_async(Appointments.objects.create)(
                 first_name=user_details.get('first_name', ''),
                 last_name=user_details.get('last_name', ''),
@@ -426,7 +425,6 @@ def setup(bot):
     @bot.message_handler(func=lambda msg: msg.text in {buttons.previous_button_2})
     async def previous_step(self):
         previous = await RedisStoreg().get_user_detail(self.from_user.id, 'previous step')
-        logger.debug(f"in previous_step function is {previous}")
         if previous in function_map:
             self.text = "_"
             await function_map[previous](self)

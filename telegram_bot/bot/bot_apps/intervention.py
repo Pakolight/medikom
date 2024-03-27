@@ -165,7 +165,6 @@ def setup(bot):
             keyboard.row(btn_3, btn_4)
             keyboard.row(btn_5, )
             dell_message = await RedisStoreg().get_message_to_dellet(self.from_user.id)
-            logger.debug(f"Message for delet {dell_message}")
             if dell_message:
                 await bot.delete_message(self.chat.id, dell_message)
             await bot.delete_state(self.from_user.id, self.chat.id)
@@ -296,7 +295,6 @@ def setup(bot):
     @bot.message_handler(func=lambda msg: msg.text in {buttons.previous_button_3})
     async def previous_step(self):
         previous = await RedisStoreg().get_user_detail(self.from_user.id, 'previous step')
-        logger.debug(f"in previous_step function is {previous}")
         if previous in function_map:
             self.text = "_"
             await function_map[previous](self)

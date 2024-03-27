@@ -47,7 +47,6 @@ def setup(bot):
         async def save_to_db(corent_model, user_id, option, ):
             data_for_save = await RedisStoreg().get_user_detail(user_id, option)
             chat_uuid = await RedisStoreg().get_user_detail(user_id, "chat_uuid")
-            logger.debug(f'This is chat {chat_uuid}')
             user = await sync_to_async(corent_model.objects.get)(id=int(chat_uuid))
             setattr(user, option, data_for_save)
             await sync_to_async(user.save)()
@@ -151,7 +150,7 @@ def setup(bot):
                 status = await gather.status(user_id)
                 card_user = (call.message.html_text).replace("⏳<b>В ОБРОБЦІ</b>⏳\n\n", "")
                 comands = await CreateButton().comand_keyboard(user_id, )
-                await save_to_db(Intervention, user_id, )
+                await save_to_db(Intervention, user_id, 'chat')
 
                 await bot.edit_message_text(chat_id=call.message.chat.id, message_id=massage_user,
                                             text=f"{status}\n{card_user}",

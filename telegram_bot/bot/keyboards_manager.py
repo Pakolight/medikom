@@ -31,7 +31,6 @@ class CreateButton():
                     "button": "аccept",
                 })
 
-                logger.debug(type(аccept))
                 inline_keyboard = InlineKeyboardMarkup(row_width=1)
                 inline_button1 = InlineKeyboardButton(buttons.аccept_the_call, callback_data=аccept)
                 inline_keyboard.add(inline_button1, )
@@ -60,15 +59,15 @@ class CreateButton():
                 inline_keyboard.add(inline_button1, inline_button2, inline_button3, inline_button4)
                 return inline_keyboard
 
-            elif status == "confirmed" or status == "rejected":
-                logger.info(f"Confirmed or rejected {status}")
+            elif status == "close" or status == "rejected":
                 close = json.dumps({
                     "user_id": user_id,
                     "button": "block",
                 })
                 inline_keyboard = InlineKeyboardMarkup(row_width=1)
-                inline_button1 = InlineKeyboardButton(buttons.block, callback_data=close)
-                inline_keyboard.add(inline_button1, )
+                inline_button1 = InlineKeyboardButton(buttons.contact_with_user, callback_data=connection_date)
+                inline_button2 = InlineKeyboardButton(buttons.block, callback_data=close)
+                inline_keyboard.add(inline_button1, inline_button2)
                 return inline_keyboard
 
             elif "block" in {status, }:
@@ -78,13 +77,13 @@ class CreateButton():
                     "button": "unlok",
                 })
                 inline_keyboard = InlineKeyboardMarkup(row_width=1)
-                inline_button1 = InlineKeyboardButton(buttons.unlock, callback_data=unblock)
-                inline_keyboard.add(inline_button1, )
+                inline_button1 = InlineKeyboardButton(buttons.contact_with_user, callback_data=connection_date)
+                inline_button2 = InlineKeyboardButton(buttons.unlock, callback_data=unblock)
+                inline_keyboard.add(inline_button1, inline_button2)
                 return inline_keyboard
 
         if types_of_reference == "aid":
             status = call_data.get("status_coll", "")
-            logger.debug(f"status call {status}")
             return get_keyboard(status)
         elif types_of_reference == "appointment":
             status = call_data.get("status_appointment", "")
@@ -93,4 +92,4 @@ class CreateButton():
             status = call_data.get("status_intervention", "")
             return get_keyboard(status)
         else:
-            logger.debug(f"Status inline_keyboard Error")
+            logger.error(f"Status inline_keyboard Error")

@@ -72,6 +72,7 @@ class Gather():
 
     @logger.catch
     async def gather_data_for_group(self, details: dict, status):
+
         card_patyent = f"{status}\n" \
                        f"Номер звернення: {details.get('user_id', '')}\n" \
                        f"<em>{details.get('status', '')}</em>\n\n" \
@@ -79,15 +80,15 @@ class Gather():
                        f"Опис ситуації: <b>{details.get('discription', '')}</b>\n\n" \
                        f"Адреса виклику:\n" \
                        f'Локация <a href="{details.get("location", "")}">ВІДКРИТИ</a>\n' \
-                       f"Місто   <b>{details.get('city', '')}</b>\n" \
-                       f"Вулиця  <b>{details.get('street', '')}</b>\n" \
-                       f"Будинок  <b>{details.get('house', '')}</b>\n" \
-                       f"Під'їзд  <b>{details.get('entrance', '')}</b>\n" \
-                       f"Код від домофону  <b>{details.get('cod', '')}</b>\n\n" \
+                       f"Місто:   <b>{details.get('city', '')}</b>\n" \
+                       f"Вулиця:  <b>{details.get('street', '')}</b>\n" \
+                       f"Будинок:  <b>{details.get('house', '')}</b>\n" \
+                       f"Під'їзд:  <b>{details.get('entrance', '')}</b>\n" \
+                       f"Код від домофону:  <b>{details.get('cod', '')}</b>\n" \
                        f"<b>Додаткові данні:</b>  {details.get('short_list', '')}\n\n" \
-                       f"Telegram виклику\n @{details.get('user_name', '')}\n\n" \
+                       f"<a href='{GetLink().create_link(details.get('phone_telega', ''), str(details.get('user_name', '')))}'>ТЕЛЕГРАМ ПАЦІЕНТА</a>\n\n"\
                        f"Номер телефону з Telegram {details.get('phone_telega', '')}\n\n" \
-                       f"Номер телефону вказаний пацієнтом {details.get('phone', '')}\n\n" \
+                       f"{'Номер телефону вказаний пацієнтом: ' + details['phone'] if details.get('phone') else ''}"\
 
 
 
@@ -218,7 +219,6 @@ class Gather_intervantion():
 
     async def for_chack(self, user_id):
         user_details = await RedisStoreg().get_details_call(user_id)
-        logger.debug(f"Intervention details {user_details}")
         text = f"<b>Номер запису</b>: {user_id}\n" \
                f"<b>Ваше П.І.П:</b> {user_details.get('intervention_last_name', '')} {user_details.get('intervention_first_name', '')} {user_details.get('intervention_middle_name', '')}\n\n" \
                f"<b>Ви описали ваш стан як:</b>\n{user_details.get('intervention_coments', '')}\n\n" \
@@ -322,7 +322,7 @@ class Gather_sended():
                f"<b>Обраний напрямок</b>  {doctor_appointment}\n\n" \
                f"<b>Номер телефону {first_name}:</b>  {appointment_phone}\n\n" \
                f"_______________\n" \
-               f"<a href='{GetLink().create_link(appointment_phone, str(username))}'>НАДІСЛАТИ ПОВІДОМЛЕННЯ</a>\n"
+               f"<a href='{GetLink().create_link(appointment_phone, str(username))}'>ТЕЛЕГРАМ ПАЦІЕНТА</a>\n"
 
         return text
 

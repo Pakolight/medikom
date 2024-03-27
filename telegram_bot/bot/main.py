@@ -9,19 +9,13 @@ from loguru import logger
 from telebot.async_telebot import AsyncTeleBot
 from telebot import asyncio_filters
 from telebot.asyncio_storage import StateMemoryStorage
-from telebot.asyncio_handler_backends import State, StatesGroup
-from telebot.asyncio_filters import TextMatchFilter, TextFilter
-from telebot.types import ReplyKeyboardMarkup as KB
-from telebot.types import KeyboardButton as RB
-from telebot.types import InlineKeyboardMarkup as IK
-from telebot.types import InlineKeyboardButton as IB
-from telebot import util
+from notifiers.logging import NotificationHandler
 
 os.environ.setdefault('DJANGO_SETTINGS_MODULE', 'Medikom.settings')
 django.setup()
 
-from Medikom.settings import TG_BOT_API_TOKEN
-from Medikom.settings import BOT_INSTALLED_APPS
+
+from Medikom.settings import TG_BOT_API_TOKEN, BOT_INSTALLED_APPS, GROUP_LOG
 
 
 
@@ -29,6 +23,19 @@ bot = AsyncTeleBot(TG_BOT_API_TOKEN, state_storage=StateMemoryStorage())
 
 
 async def setup_apps():
+    params = {
+        "token": TG_BOT_API_TOKEN,
+        "chat_id": GROUP_LOG }
+
+    # Send a single notification
+    # notifier = notifiers.get_notifier("gmail")
+    # notifier.notify(message="The application is running!", **params)
+
+    # Be alerted on each error message
+
+    handler = NotificationHandler("telegram", defaults=params)
+    logger.add(handler, level="ERROR")
+
     for app in BOT_INSTALLED_APPS:
         module = importlib.import_module(app)
         if hasattr(module, 'setup'):

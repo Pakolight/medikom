@@ -171,5 +171,9 @@ REST_FRAMEWORK = {
     ]
 }
 
-
-CORS_ALLOW_ALL_ORIGINS = False
+if DEBUG:
+    CORS_ALLOW_ALL_ORIGINS = True
+else:
+    CORS_ALLOWED_ORIGINS = [
+        "https://medikom-web-2b5bff6d5279.herokuapp.com",
+    ]

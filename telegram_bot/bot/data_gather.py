@@ -165,7 +165,7 @@ class Gather_appointment():
                f"<b>Обраний фахівець</b>  {user_details.get('appointment_specialist', '')}\n\n" \
                f"<b>Номер телефону {user_details.get('first_name','')}:</b>  {user_details.get('phone_telega', '')}\n" \
                f"_______________\n\n" \
-               f"<a href='{GetLink().create_link(user_details.get('phone_telega',''), str(user_details.get('username','')))}'>НАДІСЛАТИ ПОВІДОМЛЕННЯ</a>\n"
+               f"<a href='{GetLink().create_link(user_details.get('phone_telega',''), str(user_details.get('username','')))}'>ТЕЛЕГРАМ ПАЦІЕНТА</a>\n"
 
         return text
 
@@ -229,13 +229,14 @@ class Gather_intervantion():
 
     async def to_group(self, user_id):
         user_details = await RedisStoreg().get_details_call(user_id)
+        intervention_coments =await RedisStoreg().get_user_detail(user_id, "intervention_coments")
         text = f"<b>Номер запису</b>: {user_id}\n" \
                f"<b>Консультація потрібна</b> {user_details.get('intervention_last_name', '')} {user_details.get('intervention_first_name', '')} {user_details.get('intervention_middle_name', '')}\n\n" \
-               f"<b>Тема звернення</b>  {user_details.get('intervention_first_name', '')} написала що:\n {user_details.get('intervantion_coments', '')}\n" \
+               f"<b>Тема звернення</b>  {user_details.get('intervention_first_name', '')} написала що:\n {user_details.get('intervention_coments', '')}\n" \
                f"<b>Обраний напрямок</b>  {user_details.get('intervention_specialist', '')}\n\n" \
                f"<b>Номер телефону {user_details.get('intervention_first_name', '')}:</b>{user_details.get('phone_telega', '')}\n\n" \
                f"_______________\n" \
-               f"<a href='{GetLink().create_link(user_details.get('phone_telega', ''), str(user_details.get('username', '')))}'>НАДІСЛАТИ ПОВІДОМЛЕННЯ</a>\n"
+               f"<a href='{GetLink().create_link(user_details.get('phone_telega', ''), str(user_details.get('username', '')))}'>ТЕЛЕГРАМ ПАЦІЕНТА</a>\n"
 
         return text
 

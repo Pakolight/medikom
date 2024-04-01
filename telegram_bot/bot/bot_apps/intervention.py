@@ -97,11 +97,14 @@ def setup(bot):
         if self.text == buttons.previous_button_3:
             return ContinueHandling()
         else:
+
             if self.text != buttons.thats_right:
                 r.hset(f"user{self.from_user.id}", 'previous step', 'appointment_time')
                 r.hset(f"user{self.from_user.id}", 'intervention_coments', self.text)
                 if self.text != '_':
                     r.hset(f"user{self.from_user.id}", 'intervention_coments', self.text)
+
+            intervention_coments = await RedisStoreg().get_user_detail(user_id, "intervention_coments")
 
             keyboard = KB(resize_keyboard=True, row_width=1)
             btn_1 = RB(text=buttons.аccept_the_intervention, )

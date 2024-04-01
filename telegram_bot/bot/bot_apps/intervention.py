@@ -274,10 +274,12 @@ def setup(bot):
                 phone=user_details.get('phone_telega', ''),
                 user=user
             )
-            remove_keyboard = KBRemove()
+            keyboard = KB(resize_keyboard=True, row_width=1)
+            btn_1 = RB(text=buttons.main_menu)
+            keyboard.row(btn_1, )
 
             await bot.delete_state(self.from_user.id, self.chat.id)
-            await bot.send_message(self.chat.id, f"{text_of_messages.pg_14_DONE}", reply_markup=remove_keyboard)
+            await bot.send_message(self.chat.id, f"{text_of_messages.pg_14_DONE}", reply_markup=keyboard)
             index = await bot.send_message(GROUP_INTERVENTION, f"{status_apmnt}\n{text_to_user}", reply_markup=comands, parse_mode="HTML", )
             r.hset(f"user{self.from_user.id}", 'index_message_appointment', index.id)
             r.hset(f"user{self.from_user.id}", 'chat_uuid', intervention.id)

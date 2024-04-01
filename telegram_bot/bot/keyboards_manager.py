@@ -30,7 +30,6 @@ class CreateButton():
                     "user_id": user_id,
                     "button": "аccept",
                 })
-
                 inline_keyboard = InlineKeyboardMarkup(row_width=1)
                 inline_button1 = InlineKeyboardButton(buttons.аccept_the_call, callback_data=аccept)
                 inline_keyboard.add(inline_button1, )
@@ -64,7 +63,6 @@ class CreateButton():
                 inline_button4 = InlineKeyboardButton(buttons.block, callback_data=block)
                 inline_keyboard.add(inline_button1, inline_button2, inline_button3, inline_button4)
                 return inline_keyboard
-
             elif status == "close" or status == "rejected":
                 close = json.dumps({
                     "user_id": user_id,
@@ -75,7 +73,6 @@ class CreateButton():
                 inline_button2 = InlineKeyboardButton(buttons.block, callback_data=close)
                 inline_keyboard.add(inline_button1, inline_button2)
                 return inline_keyboard
-
             elif "block" in {status, }:
 
                 unblock = json.dumps({

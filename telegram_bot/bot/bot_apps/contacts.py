@@ -44,6 +44,7 @@ def setup(bot):
         if menue == "aid":
             if self.text != buttons.previous_menu:
                 r.hset(f'user{self.from_user.id}', 'status_coll', "open")
+                r.hset(f'user{self.from_user.id}', 'status', "open")
                 r.hset(f'user{self.from_user.id}', 'username', self.from_user.username or "")
                 r.hset(f'user{self.from_user.id}', 'phone_telega', self.contact.phone_number)
                 r.hset(f'user{self.from_user.id}', 'types_of_reference', 'aid')

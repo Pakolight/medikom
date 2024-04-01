@@ -357,13 +357,17 @@ def setup(bot):
 
             comands = await CreateButton().comand_keyboard(user_id, )
 
+            keyboard = KB(resize_keyboard=True, row_width=1)
+            btn_1 = RB(text=buttons.main_menu)
+            keyboard.row(btn_1, )
+
 
             await bot.edit_message_text(chat_id=GROUP_AID_CALL, message_id=massage_user,
                                         text=f"{card_user}", reply_markup=comands,
                                         parse_mode="HTML")
 
             await bot.delete_state(self.from_user.id, self.chat.id)
-            await bot.send_message(self.chat.id, text_of_messages.pg_3_9_aid_call_add_phone, reply_markup=KBRemove())
+            await bot.send_message(self.chat.id, text_of_messages.pg_3_9_aid_call_add_phone, reply_markup=keyboard)
 
 
 ############ BLOCK EDIT ############

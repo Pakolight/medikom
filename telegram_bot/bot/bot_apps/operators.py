@@ -42,8 +42,6 @@ def setup(bot):
         user_id = data['user_id']
         user = await sync_to_async(UsersBot.objects.get)(from_user_id=user_id)
         types_of_reference = await RedisStoreg().get_user_detail(user_id, 'types_of_reference')
-
-
         async def save_to_db(corent_model, user_id, option, ):
             data_for_save = await RedisStoreg().get_user_detail(user_id, option)
             chat_uuid = await RedisStoreg().get_user_detail(user_id, "chat_uuid")
@@ -110,7 +108,7 @@ def setup(bot):
         elif data.get('button') == 'confirmed':
             if types_of_reference == "aid":
                 gather = data_gather.Gather()
-                r.hset(f'user{user_id}', 'status_coll', 'confirmed')
+                r.hset(f'user{user_id}', 'status_coll', 'close')
                 r.hset(f'user{user_id}', 'status', 'confirmed')
                 r.hset(f"user{user_id}", 'operator', f'@{call.from_user.username}')
                 await save_to_db(AidCalls, user_id, "status", )
@@ -366,7 +364,6 @@ def setup(bot):
         await bot.delete_state(int(open_user_chat_id), int(open_user_chat_id))
         await bot.set_state(open_user_chat_id, MyStates.user_is_waiting, chat_id=open_user_chat_id)
         r.delete(f'chatuser{open_user_chat_id}')
-
 
     @bot.message_handler(state=MyStates.operator_in_chat)
     @logger.catch

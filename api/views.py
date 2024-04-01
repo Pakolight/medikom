@@ -1,4 +1,5 @@
-from datetime import date
+
+from datetime import datetime, timedelta
 from datetime import timedelta
 from loguru import logger
 
@@ -186,7 +187,8 @@ class UsersBotMonitorsData(APIView):
             return result
         # Fetching ORM queryset by list of detas
         elif isinstance(date, list) and mode_table == False:
-            date_end = date[1] + timedelta(days=1)
+            date_1_datetime = datetime.strptime(date[1], '%Y-%m-%d').date()
+            date_end = date_1_datetime + timedelta(days=1)
             result = model.objects.filter(
                 created_at__range=(date[0], date_end)).filter(status__in=filter_status)
             return result
@@ -195,7 +197,8 @@ class UsersBotMonitorsData(APIView):
         #Also the optin can be key_serch word from user
         elif mode_table:
             if key_serch:
-                date_end = date[1] + timedelta(days=1)
+                date_1_datetime = datetime.strptime(date[1], '%Y-%m-%d').date()
+                date_end = date_1_datetime + timedelta(days=1)
                 result = (model.objects.filter(
                     created_at__range=(date[0], date_end))
                           .filter(filter_kwargs)

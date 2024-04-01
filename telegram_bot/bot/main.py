@@ -1,5 +1,3 @@
-
-
 import django
 import asyncio
 import os

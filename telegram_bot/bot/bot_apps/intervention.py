@@ -87,8 +87,6 @@ def setup(bot):
             r.hset(f"user{self.from_user.id}", 'previous step', 'previous_contact')
             await bot.delete_state(self.from_user.id, self.chat.id)
             await bot.set_state(self.chat.id, MyStates.intervention_coments)
-
-
         await bot.send_message(self.chat.id, text_of_messages.text_intervantion_1, parse_mode="Markdown",
                                reply_markup=keyboard, )
 
@@ -101,6 +99,7 @@ def setup(bot):
         else:
             if self.text != buttons.thats_right:
                 r.hset(f"user{self.from_user.id}", 'previous step', 'appointment_time')
+                r.hset(f"user{self.from_user.id}", 'intervention_coments', self.text)
                 if self.text != '_':
                     r.hset(f"user{self.from_user.id}", 'intervention_coments', self.text)
 

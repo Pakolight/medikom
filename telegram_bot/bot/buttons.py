@@ -58,6 +58,8 @@ cod ="Код домофона"
 # comads call
 аccept_the_call = "Прийняти звернення"
 call_confirmed = "Підтверджено"
+call_confirmed_intervention = "Передана"
+call_rejected_intervention = "Не передана"
 call_rejected = "Відхилено"
 contact_with_user = "Зв'язатися з пацієнтом"
 block = "Заблокувати"

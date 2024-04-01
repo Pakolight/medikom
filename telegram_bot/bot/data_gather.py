@@ -28,7 +28,7 @@ class Gather():
             text = f"⏳<b>В ОБРОБЦІ</b>⏳\n"
             return text
 
-        elif status == "close":
+        elif status == "close" or status == "confirmed":
             text = f"✅ ВИКОНАНО ✅\n"
             return text
         elif status == "rejected":

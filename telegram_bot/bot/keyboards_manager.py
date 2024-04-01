@@ -50,10 +50,16 @@ class CreateButton():
                     "user_id": user_id,
                     "button": "block",
                 })
+                if types_of_reference == "intervention":
+                    btn_call_confirmed = buttons.call_confirmed_intervention
+                    btn_call_rejected = buttons.call_rejected_intervention
+                else:
+                    btn_call_confirmed = buttons.call_confirmed
+                    btn_call_rejected = buttons.call_rejected
 
                 inline_keyboard = InlineKeyboardMarkup(row_width=1)
-                inline_button1 = InlineKeyboardButton(buttons.call_confirmed, callback_data=confirmed)
-                inline_button2 = InlineKeyboardButton(buttons.call_rejected, callback_data=rejected)
+                inline_button1 = InlineKeyboardButton(btn_call_confirmed , callback_data=confirmed)
+                inline_button2 = InlineKeyboardButton(btn_call_rejected, callback_data=rejected)
                 inline_button3 = InlineKeyboardButton(buttons.contact_with_user, callback_data=connection_date)
                 inline_button4 = InlineKeyboardButton(buttons.block, callback_data=block)
                 inline_keyboard.add(inline_button1, inline_button2, inline_button3, inline_button4)

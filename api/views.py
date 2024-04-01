@@ -1,4 +1,5 @@
 from datetime import date
+from datetime import timedelta
 from loguru import logger
 
 from rest_framework.viewsets import ModelViewSet
@@ -185,16 +186,18 @@ class UsersBotMonitorsData(APIView):
             return result
         # Fetching ORM queryset by list of detas
         elif isinstance(date, list) and mode_table == False:
+            date_end = date[1] + timedelta(days=1)
             result = model.objects.filter(
-                created_at__range=(date[0], date[1])).filter(status__in=filter_status)
+                created_at__range=(date[0], date_end)).filter(status__in=filter_status)
             return result
 
         #This is the statistics for the table according the detas options,
         #Also the optin can be key_serch word from user
         elif mode_table:
             if key_serch:
+                date_end = date[1] + timedelta(days=1)
                 result = (model.objects.filter(
-                    created_at__range=(date[0], date[1]))
+                    created_at__range=(date[0], date_end))
                           .filter(filter_kwargs)
                           .filter(status__in=filter_status)
                           .order_by('created_at'))

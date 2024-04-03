@@ -18,7 +18,7 @@ from telegram_bot.bot.redis_manager import RedisStoreg
 import telegram_bot.bot.data_gather as data_gather
 from Medikom.settings import GROUP_APPOINTMENTS
 from telegram_bot.bot.keyboards_manager import CreateButton
-from telegram_bot.bot.data_time_bot import DataTimeBot
+from telegram_bot.bot.data_time_bot import DateTimeBot
 
 
 from telegram_bot.bot.bot_apps.contacts import MyStates as MyStates_contacts
@@ -145,7 +145,7 @@ def setup(bot):
         else:
             r.hset(f"user{self.from_user.id}", 'previous step', 'appointment_address')
             if self.text != '_':
-                data_time = DataTimeBot().chat_date_string(self.text)
+                data_time = DateTimeBot().chat_date_string(self.text)
                 r.hset(f"user{self.from_user.id}", 'appointment_time', data_time)
 
             keyboard = KB(resize_keyboard=True, row_width=1)
@@ -282,7 +282,7 @@ def setup(bot):
                     r.hset(f"user{self.from_user.id}", 'appointment_address', self.text)
 
                 elif current_state == str(MyStates.appointment_time_edit):
-                    data_time = DataTimeBot().chat_date_string(self.text)
+                    data_time = DateTimeBot().chat_date_string(self.text)
                     r.hset(f"user{self.from_user.id}", 'appointment_time', data_time)
 
                 elif current_state == str(MyStates.appointment_specialist_edit):

@@ -348,6 +348,10 @@ def setup(bot):
             for sender, message in chat_dict.items():
                  chat += f"<b>{sender}</b>\n{message}\n"
 
+        keyboard = KB(resize_keyboard=True, row_width=1)
+        btn_1 = RB(text=buttons.main_menu)
+        keyboard.row(btn_1, )
+
         await RedisStoreg().save_chat_to_db(open_user_chat_id)
 
         remove_keyboard = KBRemove()
@@ -356,7 +360,7 @@ def setup(bot):
                                parse_mode="HTML",
                                reply_markup=remove_keyboard)
         await bot.send_message(open_user_chat_id, f"<b>{text_of_messages.text_admin_10}</b>",
-                               parse_mode="HTML",)
+                               parse_mode="HTML", reply_markup=keyboard)
         await bot.edit_message_text(chat_id=self.chat.id, message_id=message_id,
                                     text=f"{message_text}\n\n{chat}",
                                     parse_mode="HTML", reply_markup=comands)

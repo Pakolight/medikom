@@ -112,7 +112,7 @@ def setup(bot):
     @bot.message_handler(func=lambda msg: msg.text in {buttons.appointment_time, })
     @bot.message_handler(state=MyStates.appointment_addres)
     @logger.catch
-    async def appointment_address(self):
+    async def appointment_address(self, alart=''):
         if self.text == buttons.previous_button_2:
 
             return ContinueHandling()
@@ -123,43 +123,58 @@ def setup(bot):
             keyboard.row(btn_1, )
 
             if self.text == buttons.appointment_time:
-
                 r.hset(f"user{self.from_user.id}", 'previous step', 'edit_appointment')
                 await bot.delete_state(self.from_user.id, self.chat.id)
                 await bot.set_state(self.chat.id, MyStates.appointment_time_edit)
             else:
-
                 r.hset(f"user{self.from_user.id}", 'previous step', 'appointment_coments')
                 if self.text != '_':
                     r.hset(f"user{self.from_user.id}", 'appointment_address', self.text)
                 await bot.delete_state(self.from_user.id, self.chat.id)
                 await bot.set_state(self.chat.id, MyStates.appointment_time)
-            await bot.send_message(self.chat.id, text_of_messages.pg_7_data_time, parse_mode="Markdown",
+            await bot.send_message(self.chat.id, f"{alart}\n{text_of_messages.pg_7_data_time}", parse_mode="Markdown",
                                    reply_markup=keyboard, )
+
+    @logger.catch
+    async def wrong_date_time(self ):
+        logger.info("Data uncorrect")
+        keyboard = KB(resize_keyboard=True, row_width=1)
+        btn_1 = RB(text=buttons.previous_button_2)
+        keyboard.row(btn_1, )
+        await bot.send_message(self.chat.id,
+                               f"{text_of_messages.pg_7_1_data_time}\n \n {text_of_messages.pg_7_data_time}",
+                               parse_mode="Markdown",
+                               reply_markup=keyboard, )
+
 
     @bot.message_handler(state=MyStates.appointment_time)
     @logger.catch
     async def appointment_time(self):
-        if self.text == buttons.previous_button_2:
-            return ContinueHandling()
+        date_time = DateTimeBot().chat_date_string(self.text)
+        if date_time:
+            if self.text == buttons.previous_button_2:
+                return ContinueHandling()
+            else:
+                r.hset(f"user{self.from_user.id}", 'previous step', 'appointment_address')
+                if self.text != '_':
+                    r.hset(f"user{self.from_user.id}", 'appointment_time', date_time)
+
+                keyboard = KB(resize_keyboard=True, row_width=1)
+                btn_1 = RB(text=buttons.choose_medical_direction)
+                btn_2 = RB(text=buttons.help_choose)
+                btn_3 = RB(text=buttons.previous_button_2)
+
+                keyboard.row(btn_1, )
+                keyboard.row(btn_2, )
+                keyboard.row(btn_3, )
+
+                await bot.delete_state(self.from_user.id, self.chat.id)
+                await bot.send_message(self.chat.id, text_of_messages.pg_8_direction_of_treatment, parse_mode="Markdown",
+                                       reply_markup=keyboard, )
         else:
-            r.hset(f"user{self.from_user.id}", 'previous step', 'appointment_address')
-            if self.text != '_':
-                data_time = DateTimeBot().chat_date_string(self.text)
-                r.hset(f"user{self.from_user.id}", 'appointment_time', data_time)
+            await bot.set_state(self.chat.id, MyStates.appointment_time)
+            await wrong_date_time(self, )
 
-            keyboard = KB(resize_keyboard=True, row_width=1)
-            btn_1 = RB(text=buttons.choose_medical_direction)
-            btn_2 = RB(text=buttons.help_choose)
-            btn_3 = RB(text=buttons.previous_button_2)
-
-            keyboard.row(btn_1, )
-            keyboard.row(btn_2, )
-            keyboard.row(btn_3, )
-
-            await bot.delete_state(self.from_user.id, self.chat.id)
-            await bot.send_message(self.chat.id, text_of_messages.pg_8_direction_of_treatment, parse_mode="Markdown",
-                                   reply_markup=keyboard, )
 
     @bot.message_handler(func=lambda msg: msg.text in {buttons.choose_medical_direction, })
     @bot.message_handler(func=lambda msg: msg.text in {buttons.appointment_specialist, })
@@ -282,8 +297,11 @@ def setup(bot):
                     r.hset(f"user{self.from_user.id}", 'appointment_address', self.text)
 
                 elif current_state == str(MyStates.appointment_time_edit):
-                    data_time = DateTimeBot().chat_date_string(self.text)
-                    r.hset(f"user{self.from_user.id}", 'appointment_time', data_time)
+                    date_time = DateTimeBot().chat_date_string(self.text)
+                    if date_time:
+                        r.hset(f"user{self.from_user.id}", 'appointment_time', date_time)
+                    else:
+                        await wrong_date_time(self)
 
                 elif current_state == str(MyStates.appointment_specialist_edit):
                     r.hset(f"user{self.from_user.id}", 'appointment_specialist', self.text)
@@ -385,7 +403,7 @@ def setup(bot):
             text_to_user = await gather.to_group(user_id)
             comands = await CreateButton().comand_keyboard(user_id)
             user_details = await RedisStoreg().get_details_call(self.from_user.id)
-            django_data_time = DataTimeBot().django_date_string(user_details.get('appointment_time', ''))
+            django_data_time = DateTimeBot().django_date_string(user_details.get('appointment_time', ''))
             naive_datetime = datetime.strptime(django_data_time, '%Y-%m-%d %H:%M:%S')
             aware_datetime = timezone.make_aware(naive_datetime)
             appointments = await sync_to_async(Appointments.objects.create)(
@@ -411,6 +429,8 @@ def setup(bot):
             index = await bot.send_message(GROUP_APPOINTMENTS, f"{status_apmnt}\n{text_to_user}", reply_markup=comands, parse_mode="HTML", )
             r.hset(f"user{self.from_user.id}", 'index_message_appointment', index.id)
             r.hset(f"user{self.from_user.id}", 'chat_uuid', appointments.id)
+
+
 
 
 

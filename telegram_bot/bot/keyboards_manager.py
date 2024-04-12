@@ -1,4 +1,7 @@
 import json
+import calendar
+from datetime import datetime
+
 from loguru import logger
 
 from telebot.types import InlineKeyboardMarkup, InlineKeyboardButton
@@ -10,6 +13,69 @@ import telegram_bot.bot.buttons as buttons
 
 
 class CreateButton():
+    @logger.catch
+    async def calendar_keyboard_months(self, ):
+        months = {
+            1: "січень", 2: "лютий", 3: "березень", 4: "квітень", 5: "травень",
+            6: "червень", 7: "липень", 8: "серпень", 9: "вересень", 10: "жовтень",
+            11: "листопад", 12: "грудень"
+        }
+        inline_keyboard = InlineKeyboardMarkup(row_width=6)  # Set row width to 6
+
+        # Prepare buttons
+        buttons = []
+        for month_number, month_name in months.items():
+            buttons.append(InlineKeyboardButton(month_name, callback_data=month_number))
+
+        # Add buttons to the keyboard in sets of 6
+        for i in range(0, len(buttons), 3):
+            inline_keyboard.add(*buttons[i:i + 3])  # Add each slice of 6 buttons to the keyboard
+
+        return inline_keyboard
+    async def create_times_keyboard(self, ):
+        times_frame = ["8-10:00", "10-12:00", "12-14:00", "14-16:00", "16-18:00", "18-20:00"]
+        inline_keyboard = InlineKeyboardMarkup(row_width=6)  # Set row width to 6
+
+        # Prepare buttons
+        buttons = []
+        for time in times_frame:
+            buttons.append(InlineKeyboardButton(time, callback_data=time))
+
+        # Add buttons to the keyboard in sets of 6
+        for i in range(0, len(buttons), 3):
+            inline_keyboard.add(*buttons[i:i + 3])  # Add each slice of 6 buttons to the keyboard
+
+        inline_keyboard.add(InlineKeyboardButton(text="Назад", callback_data="back"))
+
+        return inline_keyboard
+    @logger.catch
+    async def create_days_keyboard(self, month_number):
+        today = datetime.now()
+        current_year = today.year
+        current_day = today.day if month_number == today.month else 0  # Only compare days if it's the current month
+
+        def get_days_in_current_year_month(month):
+            current_year = datetime.now().year
+            _, num_days = calendar.monthrange(current_year, month)
+            return num_days
+
+        num_days = get_days_in_current_year_month(month_number)
+        logger.info(f"Num_days is {num_days}")
+        inline_keyboard = InlineKeyboardMarkup(row_width=7)  # Assuming a week's row width for a calendar look
+        buttons = []
+        # Add a button for each day in the month
+        for day in range(1, num_days + 1):
+            if day > current_day:
+                buttons.append(InlineKeyboardButton(text=str(day), callback_data=day))
+
+        for i in range(0, len(buttons), 6):
+            inline_keyboard.add(*buttons[i:i + 6])
+        inline_keyboard.add(InlineKeyboardButton(text="Назад", callback_data="back"))
+            # Add each slice of 6 buttons to the keyboard
+        return inline_keyboard
+
+
+
 
     async def comand_keyboard(self, user_id,):
         r = RedisStoreg()
@@ -96,3 +162,4 @@ class CreateButton():
             return get_keyboard(status)
         else:
             logger.error(f"Status inline_keyboard Error")
+

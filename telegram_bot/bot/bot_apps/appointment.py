@@ -61,12 +61,11 @@ def setup(bot):
         else:
             keyboard = KB(resize_keyboard=True, row_width=1)
             btn_1 = RB(text=buttons.visit_clinic, request_contact=True)  # 'Візит у клініку'
-            # btn_2 = RB(text=buttons.online_consultation, )
-            btn_3 = RB(text=buttons.cancel)
+            btn_2 = RB(text=buttons.cancel)
 
             keyboard.row(btn_1, )
-            # keyboard.row(btn_2, )
-            keyboard.row(btn_3, )
+            keyboard.row(btn_2, )
+
             r.delete(f'user{self.from_user.id}')
             await bot.delete_state(self.from_user.id, self.chat.id)
             await bot.send_message(self.chat.id, text_of_messages.pg_5_select_type, parse_mode="Markdown",
@@ -85,13 +84,15 @@ def setup(bot):
             btn_2 = RB(text=buttons.addres_2, )
             btn_3 = RB(text=buttons.addres_3, )
             btn_4 = RB(text=buttons.addres_4, )
-            btn_5 = RB(text=buttons.previous_button_2)
+            btn_5 = RB(text=buttons.addres_5, )
+            btn_6 = RB(text=buttons.previous_button_2)
 
             keyboard.row(btn_1, )
             keyboard.row(btn_2, )
             keyboard.row(btn_3, )
             keyboard.row(btn_4, )
             keyboard.row(btn_5, )
+            keyboard.row(btn_6, )
 
         if self.text == buttons.appointment_address:
             r.hset(f"user{self.from_user.id}", 'previous step', 'edit_appointment')
@@ -322,11 +323,13 @@ def setup(bot):
             btn_5 = RB(text=buttons.appointment_phone)
             btn_7 = RB(text=buttons.appointment_coments)
             btn_6 = RB(text=buttons.аccept_the_appointment)
+            btn_8 = RB(text=buttons.cancel)
             keyboard.row(btn_1, btn_2)
             keyboard.row(btn_3, btn_4)
-            keyboard.row(btn_7, )
-            keyboard.row(btn_5, )
+            keyboard.row(btn_7, btn_5)
             keyboard.row(btn_6, )
+            keyboard.row(btn_8, )
+
             await bot.delete_message(self.chat.id, await RedisStoreg().get_message_to_dellet(self.from_user.id))
             await bot.delete_state(self.from_user.id, self.chat.id)
             message_to_delet = await bot.send_message(self.chat.id, f"{text_of_messages.pg_11_edit}{text_to_user}",

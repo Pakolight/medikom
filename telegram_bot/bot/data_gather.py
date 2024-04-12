@@ -145,7 +145,6 @@ class Gather_appointment():
         user_details = await RedisStoreg().get_details_call(user_id)
         text = f"<b>Номер запису</b>: {user_id}\n\n" \
                f"<b>Ваше П.І.П:</b> {user_details.get('last_name', '')} {user_details.get('first_name', '')} {user_details.get('middle_name', '')}\n\n" \
-               f"<b>Тип консультації</b>: {user_details.get('type_appointment', '')}\n\n" \
                f"<b>Візит за адресою:</b> {user_details.get('appointment_address', '')}\n\n" \
                f"<b>На дату та час:</b> {user_details.get('appointment_time','')}\n\n" \
                f"<b>Тема звернення:</b>\n{user_details.get('appointment_coments','')}\n\n" \

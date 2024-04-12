@@ -52,9 +52,12 @@ def setup(bot):
     @logger.catch
     async def contact_us(self):
         keyboard = await get_keyboard(self.text)
-        await bot.send_message(self.chat.id, f"{text_of_messages.pg_19_contact_1}\n\n{text_of_messages.pg_19_contact_4}"
-                                             f"\n\n{text_of_messages.pg_19_contact_2}\n"
-                                             f"\n{text_of_messages.pg_19_contact_6}", parse_mode="HTML",
+        await bot.send_message(self.chat.id, f"{text_of_messages.pg_19_contact_1}"
+                                             f"\n\n{text_of_messages.pg_19_contact_7}"
+                                             f"\n\n{text_of_messages.pg_19_contact_4}"
+                                             f"\n\n{text_of_messages.pg_19_contact_2}"
+                                             f"\n\n{text_of_messages.pg_19_contact_6}",
+                               parse_mode="HTML",
                                reply_markup=keyboard, )
 
     @bot.message_handler(func=lambda msg: msg.text in {'Про нас', })

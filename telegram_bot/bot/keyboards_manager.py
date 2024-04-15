@@ -2,30 +2,36 @@ import json
 import calendar
 from datetime import datetime
 
+
 from loguru import logger
 
 from telebot.types import InlineKeyboardMarkup, InlineKeyboardButton
 
 from telegram_bot.bot.redis_manager import RedisStoreg
 import telegram_bot.bot.buttons as buttons
+from telegram_bot.bot.data_time_bot import months_straight as months
 
 
 
 
 class CreateButton():
+
     @logger.catch
     async def calendar_keyboard_months(self, ):
-        months = {
-            1: "січень", 2: "лютий", 3: "березень", 4: "квітень", 5: "травень",
-            6: "червень", 7: "липень", 8: "серпень", 9: "вересень", 10: "жовтень",
-            11: "листопад", 12: "грудень"
-        }
+        corrent_month = datetime.now().month
         inline_keyboard = InlineKeyboardMarkup(row_width=6)  # Set row width to 6
 
         # Prepare buttons
         buttons = []
+        next_years_months = []
         for month_number, month_name in months.items():
-            buttons.append(InlineKeyboardButton(month_name, callback_data=month_number))
+            if corrent_month <= month_number:
+                buttons.append(InlineKeyboardButton(month_name, callback_data=month_number))
+            else:
+                next_years_months.append(month_number)
+        for month_number in next_years_months:
+                buttons.append(InlineKeyboardButton(months[month_number], callback_data=month_number))
+
 
         # Add buttons to the keyboard in sets of 6
         for i in range(0, len(buttons), 3):
@@ -50,16 +56,28 @@ class CreateButton():
         return inline_keyboard
     @logger.catch
     async def create_days_keyboard(self, month_number):
+        logger.debug(f'create_days_keyboard{month_number}')
+        next_year = False
         today = datetime.now()
-        current_year = today.year
-        current_day = today.day if month_number == today.month else 0  # Only compare days if it's the current month
+        current_year = datetime.now().year
+        try:
+            month_number = int(month_number)
+            current_day = today.day if month_number == today.month else 0
+        except ValueError as e:
+            next_year = True
+            month_number = int(float(month_number))
+            current_day = 0
 
-        def get_days_in_current_year_month(month):
-            current_year = datetime.now().year
-            _, num_days = calendar.monthrange(current_year, month)
+
+
+
+        def get_days_in_current_year_month(month, year):
+            _, num_days = calendar.monthrange(year, month)
             return num_days
 
-        num_days = get_days_in_current_year_month(month_number)
+        if next_year:
+            current_year += 1
+        num_days = get_days_in_current_year_month(month_number, current_year)
         logger.info(f"Num_days is {num_days}")
         inline_keyboard = InlineKeyboardMarkup(row_width=7)  # Assuming a week's row width for a calendar look
         buttons = []

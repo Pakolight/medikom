@@ -4,9 +4,9 @@ import redis
 
 from asgiref.sync import sync_to_async
 from django.utils import timezone
-from datetime import datetime
-import datetime as dt
+
 import json
+from datetime import datetime
 
 from telebot.types import ReplyKeyboardMarkup as KB
 from telebot.types import KeyboardButton as RB
@@ -106,9 +106,15 @@ def setup(bot):
         else:
             if self.text != '_':
                 r.hset(f'user{self.from_user.id}', 'appointment_coments', self.text)
+            calendar_message = await RedisStoreg().get_user_detail(self.from_user.id, "calendar_message")
+            if calendar_message != "":
+                await bot.delete_message(chat_id=self.chat.id, message_id=calendar_message)
+                r.hdel(f"user{self.from_user.id}", 'calendar_message')
+
             r.hset(f"user{self.from_user.id}", 'previous step', 'previous_contact')
             await bot.delete_state(self.from_user.id, self.chat.id)
             await bot.set_state(self.chat.id, MyStates.appointment_addres)
+
 
 
         await bot.send_message(self.chat.id, text_of_messages.pg_6_select_address, parse_mode="Markdown",
@@ -119,40 +125,42 @@ def setup(bot):
     @bot.message_handler(state=MyStates.appointment_addres)
     @bot.callback_query_handler(func=lambda call: True, state=MyStates.appointment_addres)
     @logger.catch
-    async def appointment_address(self, alart=''):
-        try:
-            if self.text == buttons.previous_button_2:
+    async def appointment_address(self,):
+        calendar_message = await RedisStoreg().get_user_detail(self.from_user.id, "calendar_message")
+        keyboard_previous = KB(resize_keyboard=True, row_width=1)
+        btn_1 = RB(text=buttons.previous_button_2)
+        keyboard_previous.row(btn_1, )
+        keyboard = await CreateButton().calendar_keyboard_months()
 
+        if calendar_message == "":
+            if self.text == buttons.previous_button_2:
                 return ContinueHandling()
             else:
-
-                # keyboard = KB(resize_keyboard=True, row_width=1)
-                # btn_1 = RB(text=buttons.previous_button_2)
-                # keyboard.row(btn_1, )
-                keyboard = await CreateButton().calendar_keyboard_months()
-
                 if self.text == buttons.appointment_time:
                     r.hset(f"user{self.from_user.id}", 'previous step', 'edit_appointment')
                     await bot.delete_state(self.from_user.id, self.chat.id)
-                    await bot.set_state(self.chat.id, MyStates.appointment_time_edit)
+                    await bot.set_state(self.chat.id, MyStates.appointment_time_setmonth)
                 else:
                     r.hset(f"user{self.from_user.id}", 'previous step', 'appointment_coments')
                     if self.text != '_':
                         r.hset(f"user{self.from_user.id}", 'appointment_address', self.text)
                     await bot.delete_state(self.from_user.id, self.chat.id)
                     await bot.set_state(self.chat.id, MyStates.appointment_time_setmonth)
-                calendar_message = await bot.send_message(self.chat.id, f"{alart}\n{text_of_messages.pg_7_data_time}", parse_mode="Markdown",
-                                       reply_markup=keyboard, )
-                r.hset(f"user{self.from_user.id}", 'calendar_message', calendar_message.id)
-        except:
-            keyboard = await CreateButton().calendar_keyboard_months()
-            r.hset(f"user{self.from_user.id}", 'previous step', 'appointment_coments')
+                monitor_deta_time = await DateTimeBot().get_monitor_deta_time([])
+                await bot.send_message(self.chat.id, f"{text_of_messages.pg_7_0_data_time}", parse_mode="Markdown",reply_markup=keyboard_previous)
+                calendar_message = await bot.send_message(self.chat.id, f"{text_of_messages.pg_7_data_time}\n\n{monitor_deta_time}", parse_mode="Markdown",
+                                       reply_markup=keyboard,)
 
+                r.hset(f"user{self.from_user.id}", 'calendar_message', calendar_message.id)
+        else:
+            r.hset(f"user{self.from_user.id}", 'previous step', 'appointment_coments')
+            calendar_message = await RedisStoreg().get_user_detail(self.from_user.id, "calendar_message")
+            appointment_time = json.loads(await RedisStoreg().get_user_detail(self.from_user.id, "appointment_time"))
+            monitor_deta_time = await DateTimeBot().get_monitor_deta_time(appointment_time)
             await bot.delete_state(self.from_user.id, self.message.chat.id)
             await bot.set_state(self.message.chat.id, MyStates.appointment_time_setmonth)
-            calendar_message = await RedisStoreg().get_user_detail(self.from_user.id, "calendar_message")
             await bot.edit_message_text(chat_id=self.message.chat.id, message_id=int(calendar_message),
-                                        text=text_of_messages.pg_7_1_data_time,
+                                        text=f"{text_of_messages.pg_7_data_time}\n\n{monitor_deta_time}",
                                         parse_mode="Markdown", reply_markup=keyboard)
 
     @logger.catch
@@ -161,13 +169,13 @@ def setup(bot):
         r.hset(f"user{call.from_user.id}", 'appointment_time', json.dumps([call.data]))
         calendar_message = await RedisStoreg().get_user_detail(call.from_user.id, "calendar_message")
         logger.info(f"calendar_message is {calendar_message}")
-        logger.info(f"call_data is {call.data}")
-        month_number = int(call.data)
-        keyboard = await CreateButton().create_days_keyboard(month_number)
+        keyboard = await CreateButton().create_days_keyboard(call.data)
+        appointment_time = json.loads(await RedisStoreg().get_user_detail(call.from_user.id, "appointment_time"))
+        monitor_deta_time = await DateTimeBot().get_monitor_deta_time(appointment_time)
         await bot.delete_state(call.from_user.id, call.message.chat.id)
         await bot.set_state(call.message.chat.id, MyStates.appointment_time_settime)
         await bot.edit_message_text(chat_id=call.message.chat.id, message_id=int(calendar_message),
-                                    text=text_of_messages.pg_7_1_data_time,
+                                    text=f"{text_of_messages.pg_7_1_data_time}\n\n{monitor_deta_time}",
                                     parse_mode="HTML", reply_markup=keyboard)
 
     @logger.catch
@@ -192,66 +200,58 @@ def setup(bot):
             logger.info(f"calendar_message is {calendar_message}")
             logger.info(f"call_data is {call.data}")
             keyboard = await CreateButton().create_times_keyboard()
+            appointment_time = json.loads(await RedisStoreg().get_user_detail(call.from_user.id, "appointment_time"))
+            monitor_deta_time = await DateTimeBot().get_monitor_deta_time(appointment_time)
             await bot.delete_state(call.from_user.id, call.message.chat.id)
             await bot.set_state(call.message.chat.id, MyStates.appointment_time)
             await bot.edit_message_text(chat_id=call.message.chat.id, message_id=int(calendar_message),
-                                        text=text_of_messages.pg_7_3_data_time,
+                                        text=f"{text_of_messages.pg_7_3_data_time}\n\n{monitor_deta_time}",
                                         parse_mode="HTML", reply_markup=keyboard)
-
-    @logger.catch
-    async def wrong_date_time(self):
-        logger.info("Data uncorrect")
-        keyboard = KB(resize_keyboard=True, row_width=1)
-        btn_1 = RB(text=buttons.previous_button_2)
-        keyboard.row(btn_1, )
-        await bot.send_message(self.chat.id,
-                               f"{text_of_messages.pg_7_2_data_time}\n \n {text_of_messages.pg_7_data_time}",
-                               parse_mode="Markdown",
-                               reply_markup=keyboard, )
-
 
     @bot.callback_query_handler(func=lambda call: True, state=MyStates.appointment_time)
     @logger.catch
-    async def appointment_time(self):
+    async def appointment_time(call):
         try:
-            if self.text == buttons.previous_button_2:
+            if call.text == buttons.previous_button_2:
                 return ContinueHandling()
         except:
-
-            if self.data != "back":
-                appointment_time = json.loads(
-                await RedisStoreg().get_user_detail(self.from_user.id, "appointment_time"))
-                current_year = datetime.now().year
-                month = int(appointment_time[0])
-                day = int(appointment_time[1])
-                logger.debug(f"{month}, {day}")
-                date = dt.date(current_year, month, day)
-                formatted_date = date.strftime("%d.%m.%Y")
-                date_time = f'{formatted_date} на час {self.data}'
-                r.hset(f"user{self.from_user.id}", 'previous step', 'appointment_address')
-                r.hset(f"user{self.from_user.id}", 'appointment_time', date_time)
-
-                keyboard = KB(resize_keyboard=True, row_width=1)
-                btn_1 = RB(text=buttons.choose_medical_direction)
-                btn_2 = RB(text=buttons.help_choose)
-                btn_3 = RB(text=buttons.previous_button_2)
-
-                keyboard.row(btn_1, )
-                keyboard.row(btn_2, )
-                keyboard.row(btn_3, )
-
-                calendar_message = await RedisStoreg().get_user_detail(self.from_user.id, "calendar_message")
-                await bot.delete_state(self.from_user.id, self.message.chat.id)
-                await bot.delete_message(chat_id=self.message.chat.id, message_id=int(calendar_message))
-                await bot.send_message(self.message.chat.id, text_of_messages.pg_8_direction_of_treatment, parse_mode="Markdown",
-                                       reply_markup=keyboard, )
+            message_to_dellet = await RedisStoreg().get_message_to_dellet(call.from_user.id)
+            logger.debug(f' message_to_dellet {message_to_dellet}')
+            if message_to_dellet and call.data != "back":
+                await bot.set_state(call.message.chat.id, MyStates.appointment_time_edit)
+                await edit_appointment(call)
             else:
-                appointment_time = json.loads(await RedisStoreg().get_user_detail(self.from_user.id, "appointment_time"))
-                self.data = int(appointment_time[0])
-                logger.warning("back to appointment_time_setmonth")
-                await bot.delete_state(self.from_user.id, self.message.chat.id)
-                await bot.set_state(self.message.chat.id, MyStates.appointment_time_setmonth)
-                await appointment_time_setmonth(self)
+                if call.data != "back":
+                    appointment_time = json.loads(
+                    await RedisStoreg().get_user_detail(call.from_user.id, "appointment_time"))
+                    formatted_date = DateTimeBot().calendars_date_time(int(appointment_time[0]), int(appointment_time[1]))
+                    date_time = f'{formatted_date} на час {call.data}'
+                    r.hset(f"user{call.from_user.id}", 'previous step', 'appointment_address')
+                    r.hset(f"user{call.from_user.id}", 'appointment_time', date_time)
+
+                    keyboard = KB(resize_keyboard=True, row_width=1)
+                    btn_1 = RB(text=buttons.choose_medical_direction)
+                    btn_2 = RB(text=buttons.help_choose)
+                    btn_3 = RB(text=buttons.previous_button_2)
+
+                    keyboard.row(btn_1, )
+                    keyboard.row(btn_2, )
+                    keyboard.row(btn_3, )
+
+                    calendar_message = await RedisStoreg().get_user_detail(call.from_user.id, "calendar_message")
+                    await bot.delete_state(call.from_user.id, call.message.chat.id)
+                    await bot.delete_message(chat_id=call.message.chat.id, message_id=int(calendar_message))
+                    await bot.send_message(call.message.chat.id, text_of_messages.pg_8_direction_of_treatment, parse_mode="Markdown",
+                                           reply_markup=keyboard, )
+                    r.hdel(f"user{call.from_user.id}", 'calendar_message')
+
+                else:
+                    appointment_time = json.loads(await RedisStoreg().get_user_detail(call.from_user.id, "appointment_time"))
+                    call.data = appointment_time[0]
+                    logger.warning("back to appointment_time_setmonth")
+                    await bot.delete_state(call.from_user.id, call.message.chat.id)
+                    await bot.set_state(call.message.chat.id, MyStates.appointment_time_setmonth)
+                    await appointment_time_setmonth(call)
 
 
     @bot.message_handler(func=lambda msg: msg.text in {buttons.choose_medical_direction, })
@@ -357,11 +357,17 @@ def setup(bot):
     @bot.message_handler(state=MyStates.appointment_coments_edit)
     @logger.catch
     async def edit_appointment(self):
+        if hasattr(self, 'message'):
+            message = self.message
+            self.text = False
+        else:
+            message = self
+
         if self.text == buttons.previous_button_2:
             return ContinueHandling()
         else:
             if self.text != "_":
-                current_state = await bot.get_state(self.from_user.id, chat_id=self.chat.id)
+                current_state = await bot.get_state(self.from_user.id, chat_id=message.chat.id)
                 if current_state == str(MyStates.appointment_user_name_edit):
                     name_split = self.text.split()
                     last_name = name_split[0]
@@ -375,11 +381,15 @@ def setup(bot):
                     r.hset(f"user{self.from_user.id}", 'appointment_address', self.text)
 
                 elif current_state == str(MyStates.appointment_time_edit):
-                    date_time = DateTimeBot().chat_date_string(self.text)
-                    if date_time:
-                        r.hset(f"user{self.from_user.id}", 'appointment_time', date_time)
-                    else:
-                        await wrong_date_time(self)
+                    appointment_time = json.loads(
+                    await RedisStoreg().get_user_detail(self.from_user.id, "appointment_time"))
+                    formatted_date = DateTimeBot().calendars_date_time(int(appointment_time[0]),
+                                                                       int(appointment_time[1]))
+                    date_time = f'{formatted_date} на час {self.data}'
+                    r.hset(f"user{self.from_user.id}", 'previous step', 'appointment_address')
+                    r.hset(f"user{self.from_user.id}", 'appointment_time', date_time)
+                    r.hdel(f"user{self.from_user.id}", 'calendar_message')
+
 
                 elif current_state == str(MyStates.appointment_specialist_edit):
                     r.hset(f"user{self.from_user.id}", 'appointment_specialist', self.text)
@@ -407,9 +417,10 @@ def setup(bot):
             keyboard.row(btn_6, )
             keyboard.row(btn_8, )
 
-            await bot.delete_message(self.chat.id, await RedisStoreg().get_message_to_dellet(self.from_user.id))
-            await bot.delete_state(self.from_user.id, self.chat.id)
-            message_to_delet = await bot.send_message(self.chat.id, f"{text_of_messages.pg_11_edit}{text_to_user}",
+
+            await bot.delete_message(message.chat.id, await RedisStoreg().get_message_to_dellet(self.from_user.id))
+            await bot.delete_state(self.from_user.id, message.chat.id)
+            message_to_delet = await bot.send_message(message.chat.id, f"{text_of_messages.pg_11_edit}{text_to_user}",
                                                       parse_mode="HTML",
                                                       reply_markup=keyboard, )
             await RedisStoreg().save_message_to_dellet(self.from_user.id, message_to_delet.id)
@@ -482,8 +493,13 @@ def setup(bot):
             status_apmnt = await gather.status(user_id)
             text_to_user = await gather.to_group(user_id)
             comands = await CreateButton().comand_keyboard(user_id)
+            #Should be changed in order to have a connection with API
             user_details = await RedisStoreg().get_details_call(self.from_user.id)
-            django_data_time = DateTimeBot().django_date_string(user_details.get('appointment_time', ''))
+            time_stamp = user_details.get('appointment_time', '')
+            deta = time_stamp.split(" ")[0]
+            time = time_stamp.split("-")[1]
+            appointment_time = f"{deta} {time}"
+            django_data_time = DateTimeBot().django_date_string(appointment_time)
             naive_datetime = datetime.strptime(django_data_time, '%Y-%m-%d %H:%M:%S')
             aware_datetime = timezone.make_aware(naive_datetime)
             appointments = await sync_to_async(Appointments.objects.create)(

@@ -2,19 +2,23 @@ from loguru import logger as log
 import django
 import psycopg2
 import os
+import environ
 
 os.environ.setdefault('DJANGO_SETTINGS_MODULE', 'Medikom.settings')
 django.setup()
 
 from django.db import IntegrityError
-from telegram_bot.models import AidCalls, Intervention, Appointments, UsersBot
+from telegram_bot.models import  UsersBot
+
+env = environ.Env()
+environ.Env.read_env()  # read .env file, if it exists
 
 # Параметры подключения
-hostname = "ec2-52-16-63-134.eu-west-1.compute.amazonaws.com"
-database = "dal8vkebsfi89j"
-username_db = "hbhevxnzqihabh"
-port = "5432"
-password = "d130a8bf9252007ff4d0f9ae7800a70c8d1dacb045e9c64aa2f5a8af12d27a54"
+hostname_prev_gem = env("HOSTNAME_PREV_GEM")
+database_prev_gem = env("DATABASE_PREV_GEM")
+username_db_prev_gem = env("USERNAME_DB_PREV_GEM")
+port_prev_gem = env("PORT_PREV_GEM", cast=int)  # Cast to int as ports are integers
+password_prev_gem = env("PASSWORD_PREV_GEM")
 
 
 
@@ -23,11 +27,11 @@ def save_data_from_list_user():
     # Попытка подключения
     try:
         conn = psycopg2.connect(
-            host=hostname,
-            dbname=database,
-            user=username_db,
-            password=password,
-            port=port
+            host=hostname_prev_gem,
+            dbname=database_prev_gem,
+            user=username_db_prev_gem,
+            password=password_prev_gem,
+            port=port_prev_gem
         )
         print("Подключение к базе данных успешно установлено")
 

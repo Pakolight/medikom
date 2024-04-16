@@ -302,6 +302,6 @@ pyrightconfig.json
 *.rdb
 
 info.txt
-.env
-.sqlite3
-.idea
+*.env
+*.sqlite3
+.idea/

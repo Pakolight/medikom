@@ -301,7 +301,6 @@ pyrightconfig.json
 
 *.rdb
 
-# End of https://www.toptal.com/developers/gitignore/api/django,python,macos,redis
 info.txt
 .env
 .sqlite3

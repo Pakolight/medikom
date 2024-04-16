@@ -11,13 +11,9 @@ from telegram_bot.bot.redis_manager import RedisStoreg
 import telegram_bot.bot.buttons as buttons
 from telegram_bot.bot.data_time_bot import months_straight as months
 
-
-
-
 class CreateButton():
-
     @logger.catch
-    async def calendar_keyboard_months(self, ):
+    async def create_calendars_keyboard(self, ):
         corrent_month = datetime.now().month
         inline_keyboard = InlineKeyboardMarkup(row_width=6)  # Set row width to 6
 

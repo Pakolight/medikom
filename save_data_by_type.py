@@ -127,7 +127,7 @@ def save_data_by_type():
                 log.error(f"type call ERROR")
 
 
-        # Закрытие курсора и соединения
+
         cursor.close()
         conn.close()
 

@@ -4,6 +4,7 @@ import redis
 
 from asgiref.sync import sync_to_async
 from django.utils import timezone
+import environ
 
 import json
 from datetime import datetime
@@ -19,14 +20,13 @@ import telegram_bot.bot.text_of_messages as text_of_messages
 import telegram_bot.bot.buttons as buttons
 from telegram_bot.bot.redis_manager import RedisStoreg
 import telegram_bot.bot.data_gather as data_gather
-from Medikom.settings import GROUP_APPOINTMENTS
 from telegram_bot.bot.keyboards_manager import CreateButton
 from telegram_bot.bot.data_time_bot import DateTimeBot
-
-
 from telegram_bot.bot.bot_apps.contacts import MyStates as MyStates_contacts
 
-import environ
+from Medikom.settings import GROUP_APPOINTMENTS
+
+
 
 
 env = environ.Env()
@@ -34,7 +34,6 @@ env = environ.Env()
 redis_url = env("REDIS_URL", default="redis://localhost:6379")
 
 r = redis.from_url(redis_url)
-
 
 
 class MyStates(StatesGroup):
@@ -50,8 +49,6 @@ class MyStates(StatesGroup):
     appointment_specialist_edit = State()
     appointment_user_name_edit = State()
     appointment_phone_edit = State()
-
-
 
 
 @logger.catch
@@ -130,7 +127,7 @@ def setup(bot):
         keyboard_previous = KB(resize_keyboard=True, row_width=1)
         btn_1 = RB(text=buttons.previous_button_2)
         keyboard_previous.row(btn_1, )
-        keyboard = await CreateButton().calendar_keyboard_months()
+        keyboard = await CreateButton().create_calendars_keyboard
 
         if calendar_message == "":
             if self.text == buttons.previous_button_2:

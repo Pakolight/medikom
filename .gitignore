@@ -303,5 +303,6 @@ pyrightconfig.json
 
 # End of https://www.toptal.com/developers/gitignore/api/django,python,macos,redis
 info.txt
-Medikom/.env
-db.sqlite3
+.env
+.sqlite3
+.idea

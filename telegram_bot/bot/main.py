@@ -31,8 +31,8 @@ async def setup_apps():
 
     # Be alerted on each error message
 
-    handler = NotificationHandler("telegram", defaults=params)
-    logger.add(handler, level="ERROR")
+    # handler = NotificationHandler("telegram", defaults=params)
+    # logger.add(handler, level="ERROR")
 
     for app in BOT_INSTALLED_APPS:
         module = importlib.import_module(app)

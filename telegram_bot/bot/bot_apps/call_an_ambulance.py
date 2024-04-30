@@ -169,8 +169,9 @@ def setup(bot):
 
         user_id = self.from_user.id
         gather = data_gather.Gather()
-
-        r.hset(f"user{user_id}", "phone", self.text)
+        if self.text not in {buttons.previous_button, buttons.previous_button_2, buttons.previous_button_3}:
+            r.hset(f"user{user_id}", "phone", self.text)
+        logger.debug(f"spare_phone{await RedisStoreg().get_user_detail('phone')}", )
 
         text = await gather.gather_data(await RedisStoreg().get_details_call(user_id, ))
         r.hset(f"user{self.from_user.id}", 'previous step', 'enter_address')
@@ -191,7 +192,7 @@ def setup(bot):
     @logger.catch()
     async def enter_address(self):
         user_id = self.from_user.id
-        r.hset(f"user{user_id}", 'type_location', 'Manual' )
+        r.hset(f"user{user_id}", 'type_location', 'Manual')
 
         keyboard = KB(resize_keyboard=True, row_width=1)
         btn_1 = RB(text=buttons.previous_menu, ) #Попереднє меню
@@ -206,7 +207,8 @@ def setup(bot):
                          )
     @logger.catch
     async def add_city(self):
-        r.hset(f"user{self.from_user.id}", 'city', self.text)
+        if self.text not in {buttons.previous_button, buttons.previous_button_2, buttons.previous_button_3}:
+            r.hset(f"user{self.from_user.id}", 'city', self.text)
         r.hset(f"user{self.from_user.id}", 'previous step', 'enter_address')
         keyboard = KB(resize_keyboard=True, row_width=1)
         btn_1 = RB(text=buttons.previous_button)
@@ -218,7 +220,8 @@ def setup(bot):
     @bot.message_handler(state=MyStates.temp_street, func=lambda msg: msg.text != buttons.previous_button, )
     @logger.catch
     async def add_street(self):
-        r.hset(f"user{self.from_user.id}", 'street', self.text)
+        if self.text not in {buttons.previous_button, buttons.previous_button_2, buttons.previous_button_3}:
+            r.hset(f"user{self.from_user.id}", 'street', self.text)
         r.hset(f"user{self.from_user.id}", 'previous step', 'add_city')
         keyboard = KB(resize_keyboard=True, row_width=1)
         btn_1 = RB(text=buttons.ask_by_phone)
@@ -234,7 +237,8 @@ def setup(bot):
     @bot.message_handler(state=MyStates.temp_house, func=lambda msg: msg.text != buttons.previous_button,)
     @logger.catch
     async def add_house(self):
-        r.hset(f"user{self.from_user.id}", 'house', self.text)
+        if self.text not in {buttons.previous_button, buttons.previous_button_2, buttons.previous_button_3}:
+            r.hset(f"user{self.from_user.id}", 'house', self.text)
         r.hset(f"user{self.from_user.id}", 'previous step', 'add_street')
         keyboard = KB(resize_keyboard=True, row_width=1)
         btn_1 = RB(text=buttons.ask_by_phone, )#Запитати по телефону
@@ -251,7 +255,8 @@ def setup(bot):
     @bot.message_handler(state=MyStates.temp_entrance, func=lambda msg: msg.text != buttons.previous_button,)
     @logger.catch
     async def add_entrance(self):
-        r.hset(f"user{self.from_user.id}", 'entrance', self.text)
+        if self.text not in {buttons.previous_button, buttons.previous_button_2, buttons.previous_button_3}:
+            r.hset(f"user{self.from_user.id}", 'entrance', self.text)
         r.hset(f"user{self.from_user.id}", 'previous step', 'add_house')
         keyboard = KB(resize_keyboard=True, row_width=1)
         btn_1 = RB(text=buttons.ask_by_phone)
@@ -266,7 +271,8 @@ def setup(bot):
     @bot.message_handler(state=MyStates.temp_room, func=lambda msg: msg.text != buttons.previous_button,)
     @logger.catch
     async def add_room(self):
-        r.hset(f"user{self.from_user.id}", 'room', self.text)
+        if self.text not in {buttons.previous_button, buttons.previous_button_2, buttons.previous_button_3}:
+            r.hset(f"user{self.from_user.id}", 'room', self.text)
         r.hset(f"user{self.from_user.id}", 'previous step', 'add_entrance')
         keyboard = KB(resize_keyboard=True, row_width=1)
         btn_1 = RB(text=buttons.ask_by_phone)
@@ -282,7 +288,8 @@ def setup(bot):
     @bot.message_handler(state=MyStates.temp_cod, func=lambda msg: msg.text != buttons.previous_button,)
     @logger.catch
     async def add_cod(self):
-        r.hset(f"user{self.from_user.id}", 'cod', self.text)
+        if self.text not in {buttons.previous_button, buttons.previous_button_2, buttons.previous_button_3}:
+            r.hset(f"user{self.from_user.id}", 'cod', self.text)
         r.hset(f"user{self.from_user.id}", 'previous step', 'add_room')
         keyboard = KB(resize_keyboard=True, row_width=1)
         btn_1 = RB(text=buttons.none_option)
@@ -297,6 +304,8 @@ def setup(bot):
     async def add_phone(self):
 
         user_id = self.from_user.id
+        if self.text not in {buttons.previous_button, buttons.previous_button_2, buttons.previous_button_3}:
+            r.hset(f"user{self.from_user.id}", 'phone', self.text)
         r.hset(f"user{user_id}", 'previous step', 'add_cod')
         gather = data_gather.Gather()
         text = await gather.gather_data(await RedisStoreg().get_details_call(user_id, ))
@@ -492,7 +501,7 @@ def setup(bot):
             edit_option = await RedisStoreg().get_user_detail(user_id,'edit_option')
             r.hset(f'user{user_id}', edit_option, self.text)
             gather = data_gather.Gather()
-            text = await gather.gather_data(await RedisStoreg().get_details_call(user_id, "None"))
+            text = await gather.gather_data(await RedisStoreg().get_details_call(user_id, ))
             await bot.send_message(self.chat.id, f"{text_of_messages.pg_3_8_1_edit_aid_call_add_phone}\n\n{text}", parse_mode="HTML")
 
         if await RedisStoreg().get_user_detail(user_id, "type_location") == "Auto":
@@ -506,10 +515,6 @@ def setup(bot):
             keyboard.row(btn_2, )
             keyboard.row(btn_3, )
             keyboard.row(btn_4, )
-
-            await bot.delete_state(self.from_user.id, self.chat.id)
-            await bot.send_message(self.chat.id, text_of_messages.pg_3_9_1aid_call_add_phone, reply_markup=keyboard, )
-            r.hset(f"user{self.from_user.id}", 'previous step', 'edit')
 
         else:
             keyboard = KB(resize_keyboard=True, row_width=2)
@@ -532,9 +537,9 @@ def setup(bot):
             keyboard.row(btn_8, )
             keyboard.row(btn_9, )
 
-            await bot.delete_state(self.from_user.id, self.chat.id)
-            await bot.send_message(self.chat.id, text_of_messages.pg_3_9_1aid_call_add_phone, reply_markup=keyboard, )
-            r.hset(f"user{self.from_user.id}", 'previous step', 'edit')
+        await bot.delete_state(self.from_user.id, self.chat.id)
+        await bot.send_message(self.chat.id, text_of_messages.pg_3_9_1aid_call_add_phone, reply_markup=keyboard, )
+        r.hset(f"user{self.from_user.id}", 'previous step', 'edit')
 
 
     function_map = {

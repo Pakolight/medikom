@@ -7,7 +7,6 @@ from asgiref.sync import sync_to_async
 
 from telebot.types import ReplyKeyboardMarkup as KB
 from telebot.types import KeyboardButton as RB
-from telebot.types import ReplyKeyboardRemove as KBRemove
 from telebot.asyncio_handler_backends import State, StatesGroup, ContinueHandling
 
 from telegram_bot.models import UsersBot
@@ -15,7 +14,7 @@ from telegram_bot.models import Intervention
 import telegram_bot.bot.text_of_messages as text_of_messages
 import telegram_bot.bot.buttons as buttons
 from telegram_bot.bot.redis_manager import RedisStoreg
-import telegram_bot.bot.data_gather as data_gather
+import telegram_bot.bot.services.data_gather as data_gather
 
 from Medikom.settings import GROUP_INTERVENTION
 from telegram_bot.bot.keyboards_manager import CreateButton

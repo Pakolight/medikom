@@ -8,7 +8,7 @@ from telebot.asyncio_handler_backends import State, StatesGroup
 
 import telegram_bot.bot.text_of_messages as text_of_messages
 import telegram_bot.bot.buttons as buttons
-import telegram_bot.bot.data_gather as data_gather
+import telegram_bot.bot.services.data_gather as data_gather
 from telegram_bot.bot.keyboards_manager import CreateButton
 from telegram_bot.bot.redis_manager import RedisStoreg
 from Medikom.settings import GROUP_AID_CALL

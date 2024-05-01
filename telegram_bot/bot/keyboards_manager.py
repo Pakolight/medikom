@@ -9,7 +9,7 @@ from telebot.types import InlineKeyboardMarkup, InlineKeyboardButton
 
 from telegram_bot.bot.redis_manager import RedisStoreg
 import telegram_bot.bot.buttons as buttons
-from telegram_bot.bot.data_time_bot import months_straight as months
+from telegram_bot.bot.services.data_time_bot import months_straight as months
 
 class CreateButton():
     @logger.catch

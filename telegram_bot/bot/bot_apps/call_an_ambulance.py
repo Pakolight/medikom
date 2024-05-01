@@ -5,7 +5,6 @@ from asgiref.sync import sync_to_async
 
 from telebot.types import ReplyKeyboardMarkup as KB
 from telebot.types import KeyboardButton as RB
-from telebot.types import ReplyKeyboardRemove as KBRemove
 from telebot.asyncio_handler_backends import State, StatesGroup
 
 from telegram_bot.models import UsersBot
@@ -13,7 +12,9 @@ from telegram_bot.models import AidCalls
 import telegram_bot.bot.text_of_messages as text_of_messages
 import telegram_bot.bot.buttons as buttons
 from telegram_bot.bot.redis_manager import RedisStoreg
-import telegram_bot.bot.data_gather as data_gather
+
+import telegram_bot.bot.services.data_gather as data_gather
+from telegram_bot.bot.services.phone_validator import validate_phone_number
 from Medikom.settings import GROUP_AID_CALL
 from telegram_bot.bot.keyboards_manager import CreateButton
 
@@ -166,27 +167,33 @@ def setup(bot):
     @bot.message_handler(state=MyStates.spare_phone)
     @logger.catch
     async def spare_phone(self):
-
         user_id = self.from_user.id
         gather = data_gather.Gather()
-        if self.text not in {buttons.previous_button, buttons.previous_button_2, buttons.previous_button_3}:
-            r.hset(f"user{user_id}", "phone", self.text)
-        logger.debug(f"spare_phone{await RedisStoreg().get_user_detail('phone')}", )
+        valid, message, number = await validate_phone_number(self.text)
+        logger.warning(message)
+        if valid:
+            if self.text not in {buttons.previous_button, buttons.previous_button_2, buttons.previous_button_3}:
+                r.hset(f"user{user_id}", "phone", number)
 
-        text = await gather.gather_data(await RedisStoreg().get_details_call(user_id, ))
-        r.hset(f"user{self.from_user.id}", 'previous step', 'enter_address')
-        keyboard = KB(resize_keyboard=True, row_width=2)
-        btn_1 = RB(text=buttons.verify ) #Підтвердити
-        btn_2 = RB(text=buttons.edit) #Редагувати
-        btn_3 = RB(text=buttons.cancel) #Відмінити
+            text = await gather.gather_data(await RedisStoreg().get_details_call(user_id, ))
+            r.hset(f"user{self.from_user.id}", 'previous step', 'enter_address')
+            keyboard = KB(resize_keyboard=True, row_width=2)
+            btn_1 = RB(text=buttons.verify)  # Підтвердити
+            btn_2 = RB(text=buttons.edit)  # Редагувати
+            btn_3 = RB(text=buttons.cancel)  # Відмінити
 
-        keyboard.row(btn_1, )
-        keyboard.row(btn_2, )
-        keyboard.row(btn_3, )
+            keyboard.row(btn_1, )
+            keyboard.row(btn_2, )
+            keyboard.row(btn_3, )
 
-        await bot.delete_state(self.from_user.id, self.chat.id)
-        await bot.send_message(self.chat.id, f"{text_of_messages.pg_3_8_aid_call_add_phone}\n\n{text}"
-                                             f"", reply_markup=keyboard, parse_mode="HTML")
+            await bot.delete_state(self.from_user.id, self.chat.id)
+            await bot.send_message(self.chat.id, f"{text_of_messages.pg_3_8_aid_call_add_phone}\n\n{text}"
+                                                 f"", reply_markup=keyboard, parse_mode="HTML")
+        else:
+            await bot.send_message(self.chat.id, text_of_messages.text_admin_14)
+            await add_additional_number(self)
+
+
 
     @bot.message_handler(func=lambda msg: msg.text in {buttons.enter_address, }) #Ввести адресу самостійно
     @logger.catch()
@@ -201,11 +208,11 @@ def setup(bot):
         await bot.set_state(self.from_user.id, MyStates.temp_city, self.chat.id)
         await bot.send_message(self.chat.id, text_of_messages.pg_3_1_aid_call_add_city, reply_markup=keyboard)
 
+    @logger.catch
     @bot.message_handler(state=MyStates.temp_city, func=lambda msg: msg.text not in {buttons.previous_button,
                                                                                  buttons.previous_menu
                                                                                  }
                          )
-    @logger.catch
     async def add_city(self):
         if self.text not in {buttons.previous_button, buttons.previous_button_2, buttons.previous_button_3}:
             r.hset(f"user{self.from_user.id}", 'city', self.text)

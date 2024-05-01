@@ -24,13 +24,16 @@ from telegram_bot.bot.services.data_time_bot import DateTimeBot
 from telegram_bot.bot.bot_apps.contacts import MyStates as MyStates_contacts
 
 from Medikom.settings import GROUP_APPOINTMENTS
-
+from Medikom.settings import DEBUG
 
 
 
 env = environ.Env()
 
-redis_url = env("REDIS_URL", default="redis://localhost:6379")
+if DEBUG:
+    redis_url = "redis://localhost:6379"
+else:
+    redis_url = env("REDIS_URL", default="redis://localhost:6379")
 
 r = redis.from_url(redis_url)
 

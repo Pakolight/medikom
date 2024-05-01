@@ -12,6 +12,7 @@ import telegram_bot.bot.services.data_gather as data_gather
 from telegram_bot.bot.keyboards_manager import CreateButton
 from telegram_bot.bot.redis_manager import RedisStoreg
 from Medikom.settings import GROUP_AID_CALL
+from Medikom.settings import DEBUG
 from telegram_bot.models import UsersBot
 from telegram_bot.models import AidCalls
 
@@ -20,7 +21,10 @@ import environ
 
 env = environ.Env()
 
-redis_url = env("REDIS_URL", default="redis://localhost:6379")
+if DEBUG:
+    redis_url = "redis://localhost:6379"
+else:
+    redis_url = env("REDIS_URL", default="redis://localhost:6379")
 
 r = redis.from_url(redis_url)
 

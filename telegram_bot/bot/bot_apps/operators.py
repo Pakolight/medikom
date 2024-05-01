@@ -14,13 +14,17 @@ from telegram_bot.models import UsersBot, Appointments, AidCalls, Intervention
 from telebot.types import ReplyKeyboardMarkup as KB
 from telebot.types import ReplyKeyboardRemove as KBRemove
 from telebot.types import KeyboardButton as RB
+from Medikom.settings import DEBUG
 
 import environ
 
 
 env = environ.Env()
 
-redis_url = env("REDIS_URL", default="redis://localhost:6379")
+if DEBUG:
+    redis_url = "redis://localhost:6379"
+else:
+    redis_url = env("REDIS_URL", default="redis://localhost:6379")
 
 r = redis.from_url(redis_url)
 

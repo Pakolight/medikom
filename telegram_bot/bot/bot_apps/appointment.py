@@ -19,6 +19,7 @@ import telegram_bot.bot.text_of_messages as text_of_messages
 import telegram_bot.bot.buttons as buttons
 from telegram_bot.bot.redis_manager import RedisStoreg
 import telegram_bot.bot.services.data_gather as data_gather
+from telegram_bot.bot.services.phone_validator import validate_phone_number
 from telegram_bot.bot.keyboards_manager import CreateButton
 from telegram_bot.bot.services.data_time_bot import DateTimeBot
 from telegram_bot.bot.bot_apps.contacts import MyStates as MyStates_contacts
@@ -129,7 +130,7 @@ def setup(bot):
         keyboard_previous = KB(resize_keyboard=True, row_width=1)
         btn_1 = RB(text=buttons.previous_button_2)
         keyboard_previous.row(btn_1, )
-        keyboard = await CreateButton().create_calendars_keyboard
+        keyboard = await CreateButton().create_calendars_keyboard()
 
         if calendar_message == "":
             if self.text == buttons.previous_button_2:
@@ -394,7 +395,13 @@ def setup(bot):
                     r.hset(f"user{self.from_user.id}", 'appointment_specialist', self.text)
 
                 elif current_state == str(MyStates.appointment_phone_edit):
-                    r.hset(f"user{self.from_user.id}", 'phone_telega', self.text)
+                    valid, number, info_country = await validate_phone_number(self.text)
+                    if valid:
+                        r.hset(f"user{self.from_user.id}", 'phone_telega', number)
+                    else:
+                        await bot.send_message(self.chat.id, text_of_messages.text_admin_14)
+                        return await edit_appointment_phone(self)
+
 
                 elif current_state == str(MyStates.appointment_coments_edit):
                     r.hset(f'user{self.from_user.id}', 'appointment_coments', self.text)
@@ -426,7 +433,7 @@ def setup(bot):
 
     @bot.message_handler(func=lambda msg: msg.text in {buttons.appointment_phone})
     @logger.catch
-    async def appointment_user_name(self):
+    async def edit_appointment_phone(self):
         r.hset(f"user{self.from_user.id}", 'previous step', 'edit_appointment')
         keyboard = KB(resize_keyboard=True, row_width=1)
         btn_1 = RB(text=buttons.previous_button_2)
@@ -439,7 +446,7 @@ def setup(bot):
 
     @bot.message_handler(func=lambda msg: msg.text in {buttons.appointment_user_name})
     @logger.catch
-    async def appointment_user_name(self):
+    async def edit_appointment_user_name(self):
         r.hset(f"user{self.from_user.id}", 'previous step', 'edit_appointment')
         keyboard = KB(resize_keyboard=True, row_width=1)
         btn_1 = RB(text=buttons.previous_button_2)

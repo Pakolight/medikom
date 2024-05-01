@@ -174,8 +174,7 @@ def setup(bot):
     async def spare_phone(self):
         user_id = self.from_user.id
         gather = data_gather.Gather()
-        valid, message, number = await validate_phone_number(self.text)
-        logger.warning(message)
+        valid, number, info_country = await validate_phone_number(self.text)
         if valid:
             if self.text not in {buttons.previous_button, buttons.previous_button_2, buttons.previous_button_3}:
                 r.hset(f"user{user_id}", "phone", number)
@@ -316,8 +315,16 @@ def setup(bot):
     async def add_phone(self):
 
         user_id = self.from_user.id
+        valid, number, info_country = await validate_phone_number(self.text)
         if self.text not in {buttons.previous_button, buttons.previous_button_2, buttons.previous_button_3}:
-            r.hset(f"user{self.from_user.id}", 'phone', self.text)
+            if valid:
+                r.hset(f"user{self.from_user.id}", 'phone',number)
+            elif self.text == buttons.none_option:
+                r.hset(f"user{self.from_user.id}", 'phone', buttons.none_option)
+            elif not valid and self.text != buttons.none_option:
+                await bot.send_message(self.chat.id, text_of_messages.text_admin_14)
+                return await add_cod(self)
+
         r.hset(f"user{user_id}", 'previous step', 'add_cod')
         gather = data_gather.Gather()
         text = await gather.gather_data(await RedisStoreg().get_details_call(user_id, ))
@@ -404,29 +411,7 @@ def setup(bot):
         await bot.send_message(self.chat.id, text_of_messages.pg_3_9_3_complaying, parse_mode="Markdown",
                                reply_markup=keyboard, )
 
-    @bot.message_handler(func=lambda msg: msg.text in {buttons.clarifying_data, })
-    @logger.catch
-    async def edit_short_list(self):
-        r.hset(f"user{self.from_user.id}",  'edit_option','short_list', )
-        keyboard = KB(resize_keyboard=True, row_width=1)
-        btn_1 = RB(text=buttons.previous_button)
-        keyboard.row(btn_1, )
-        await bot.delete_state(self.from_user.id, self.chat.id)
-        await bot.set_state(self.chat.id, MyStates.edit)
-        await bot.send_message(self.chat.id, text_of_messages.pg_3_9_2_short_list,
-                               reply_markup=keyboard)
 
-    @bot.message_handler(func=lambda msg: msg.text in {buttons.phone_number, })
-    @logger.catch
-    async def edit_phone_number(self):
-        r.hset(f"user{self.from_user.id}",  'edit_option','phone', )
-        keyboard = KB(resize_keyboard=True, row_width=1)
-        btn_1 = RB(text=buttons.previous_button)
-        keyboard.row(btn_1, )
-        await bot.delete_state(self.from_user.id, self.chat.id)
-        await bot.set_state(self.chat.id, MyStates.edit)
-        await bot.send_message(self.chat.id, text_of_messages.pg_3_7_aid_call_add_phone,
-                               reply_markup=keyboard)
 
     @bot.message_handler(func=lambda msg: msg.text in {buttons.city, })
     @logger.catch
@@ -441,6 +426,30 @@ def setup(bot):
                                reply_markup=keyboard)
 
     ############ BLOCK EDIT ############
+
+    @bot.message_handler(func=lambda msg: msg.text in {buttons.clarifying_data, })
+    @logger.catch
+    async def edit_short_list(self):
+        r.hset(f"user{self.from_user.id}", 'edit_option', 'short_list', )
+        keyboard = KB(resize_keyboard=True, row_width=1)
+        btn_1 = RB(text=buttons.previous_button)
+        keyboard.row(btn_1, )
+        await bot.delete_state(self.from_user.id, self.chat.id)
+        await bot.set_state(self.chat.id, MyStates.edit)
+        await bot.send_message(self.chat.id, text_of_messages.pg_3_9_2_short_list,
+                               reply_markup=keyboard)
+
+    @bot.message_handler(func=lambda msg: msg.text in {buttons.phone_number, })
+    @logger.catch
+    async def edit_phone_number(self):
+        r.hset(f"user{self.from_user.id}", 'edit_option', 'phone', )
+        keyboard = KB(resize_keyboard=True, row_width=1)
+        btn_1 = RB(text=buttons.previous_button)
+        keyboard.row(btn_1, )
+        await bot.delete_state(self.from_user.id, self.chat.id)
+        await bot.set_state(self.chat.id, MyStates.edit)
+        await bot.send_message(self.chat.id, text_of_messages.pg_3_7_aid_call_add_phone,
+                               reply_markup=keyboard)
 
     @bot.message_handler(func=lambda msg: msg.text in {buttons.street, })
     @logger.catch
@@ -511,7 +520,15 @@ def setup(bot):
         user_id = self.from_user.id
         if self.text != buttons.edit:
             edit_option = await RedisStoreg().get_user_detail(user_id,'edit_option')
-            r.hset(f'user{user_id}', edit_option, self.text)
+            if edit_option == "phone":
+                valid, number, info_country = await validate_phone_number(self.text)
+                if valid:
+                    r.hset(f'user{user_id}', edit_option, number)
+                else:
+                    await bot.send_message(self.chat.id, text_of_messages.text_admin_14)
+                    return await edit_phone_number(self)
+            else:
+                r.hset(f'user{user_id}', edit_option, self.text)
             gather = data_gather.Gather()
             text = await gather.gather_data(await RedisStoreg().get_details_call(user_id, ))
             await bot.send_message(self.chat.id, f"{text_of_messages.pg_3_8_1_edit_aid_call_add_phone}\n\n{text}", parse_mode="HTML")

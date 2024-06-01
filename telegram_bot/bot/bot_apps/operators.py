@@ -65,6 +65,7 @@ def setup(bot):
 
         if data.get('button') == 'аccept':
             if types_of_reference == "aid":
+                await close_chat_operator(call)
                 gather = data_gather.Gather()
                 r.hset(f'user{user_id}', 'status_coll', 'take')
                 r.hset(f'user{user_id}', 'status', 'take')
@@ -359,12 +360,13 @@ def setup(bot):
 
         remove_keyboard = KBRemove()
 
+        chat = self.chat.id if hasattr(self.chat, 'id') and self.chat.id else self.message.chat.id
         await bot.send_message(self.chat.id, f"<b>{text_of_messages.text_admin_9}</b>",
                                parse_mode="HTML",
                                reply_markup=remove_keyboard)
-        await bot.send_message(open_user_chat_id, f"<b>{text_of_messages.text_admin_10}</b>",
+        await bot.send_message(chat, f"<b>{text_of_messages.text_admin_10}</b>",
                                parse_mode="HTML", reply_markup=keyboard)
-        await bot.edit_message_text(chat_id=self.chat.id, message_id=message_id,
+        await bot.edit_message_text(chat_id=chat, message_id=message_id,
                                     text=f"{message_text}\n\n{chat}",
                                     parse_mode="HTML", reply_markup=comands)
         await bot.delete_state(self.from_user.id, self.chat.id)

@@ -86,6 +86,7 @@ class Gather():
                        f"Під'їзд:  <b>{details.get('entrance', '')}</b>\n" \
                        f"Код від домофону:  <b>{details.get('cod', '')}</b>\n" \
                        f"<b>Додаткові данні:</b>  {details.get('short_list', '')}\n\n" \
+                       f"<b>Telegram виклику:</b>  {details.get('username', '')}\n\n" \
                        f"<a href='{GetLink().create_link(details.get('phone_telega', ''), str(details.get('user_name', '')))}'>ТЕЛЕГРАМ ПАЦІЕНТА</a>\n\n"\
                        f"Номер телефону з Telegram {details.get('phone_telega', '')}\n\n" \
                        f"{'Номер телефону вказаний пацієнтом: ' + details['phone'] if details.get('phone') else ''}"\
@@ -164,6 +165,7 @@ class Gather_appointment():
                f"<b>Обраний фахівець</b>  {user_details.get('appointment_specialist', '')}\n\n" \
                f"<b>Номер телефону {user_details.get('first_name','')}:</b>  {user_details.get('phone_telega', '')}\n" \
                f"_______________\n\n" \
+               f"Ім'я в телеграм: @{str(user_details.get('username','Не вказано'))}\n" \
                f"<a href='{GetLink().create_link(user_details.get('phone_telega',''), str(user_details.get('username','')))}'>ТЕЛЕГРАМ ПАЦІЕНТА</a>\n"
 
         return text
@@ -235,6 +237,7 @@ class Gather_intervantion():
                f"<b>Обраний напрямок</b>  {user_details.get('intervention_specialist', '')}\n\n" \
                f"<b>Номер телефону {user_details.get('intervention_first_name', '')}:</b>{user_details.get('phone_telega', '')}\n\n" \
                f"_______________\n" \
+               f"Ім'я в телеграм: @{str(user_details.get('username', 'Не вказано'))}\n" \
                f"<a href='{GetLink().create_link(user_details.get('phone_telega', ''), str(user_details.get('username', '')))}'>ТЕЛЕГРАМ ПАЦІЕНТА</a>\n"
 
         return text
@@ -322,6 +325,7 @@ class Gather_sended():
                f"<b>Обраний напрямок</b>  {doctor_appointment}\n\n" \
                f"<b>Номер телефону {first_name}:</b>  {appointment_phone}\n\n" \
                f"_______________\n" \
+               f"Ім'я в телеграм: @{username}\n" \
                f"<a href='{GetLink().create_link(appointment_phone, str(username))}'>ТЕЛЕГРАМ ПАЦІЕНТА</a>\n"
 
         return text

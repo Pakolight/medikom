@@ -168,7 +168,6 @@ def setup(bot):
     async def appointment_time_setmonth(call):
         r.hset(f"user{call.from_user.id}", 'appointment_time', json.dumps([call.data]))
         calendar_message = await RedisStoreg().get_user_detail(call.from_user.id, "calendar_message")
-        logger.info(f"calendar_message is {calendar_message}")
         keyboard = await CreateButton().create_days_keyboard(call.data)
         appointment_time = json.loads(await RedisStoreg().get_user_detail(call.from_user.id, "appointment_time"))
         monitor_deta_time = await DateTimeBot().get_monitor_deta_time(appointment_time)
@@ -185,8 +184,6 @@ def setup(bot):
             appointment_time = json.loads(await RedisStoreg().get_user_detail(call.from_user.id, "appointment_time"))
 
             call.data = int(appointment_time[0])
-            logger.debug(f"This is call.data!!! {type(call.data)}")
-            logger.warning("back to appointment_address")
             await bot.delete_state(call.from_user.id, call.message.chat.id)
             await bot.set_state(call.message.chat.id, MyStates.appointment_addres)
             await appointment_address(call)
@@ -194,11 +191,8 @@ def setup(bot):
         else:
             appointment_time = json.loads(await RedisStoreg().get_user_detail(call.from_user.id, "appointment_time"))
             appointment_time.append(call.data)
-            logger.warning(f"ext_appointment_time {appointment_time}")
             r.hset(f"user{call.from_user.id}", 'appointment_time', json.dumps(appointment_time))
             calendar_message = await RedisStoreg().get_user_detail(call.from_user.id, "calendar_message")
-            logger.info(f"calendar_message is {calendar_message}")
-            logger.info(f"call_data is {call.data}")
             keyboard = await CreateButton().create_times_keyboard()
             appointment_time = json.loads(await RedisStoreg().get_user_detail(call.from_user.id, "appointment_time"))
             monitor_deta_time = await DateTimeBot().get_monitor_deta_time(appointment_time)
@@ -216,7 +210,6 @@ def setup(bot):
                 return ContinueHandling()
         except:
             message_to_dellet = await RedisStoreg().get_message_to_dellet(call.from_user.id)
-            logger.debug(f' message_to_dellet {message_to_dellet}')
             if message_to_dellet and call.data != "back":
                 await bot.set_state(call.message.chat.id, MyStates.appointment_time_edit)
                 await edit_appointment(call)
@@ -248,7 +241,6 @@ def setup(bot):
                 else:
                     appointment_time = json.loads(await RedisStoreg().get_user_detail(call.from_user.id, "appointment_time"))
                     call.data = appointment_time[0]
-                    logger.warning("back to appointment_time_setmonth")
                     await bot.delete_state(call.from_user.id, call.message.chat.id)
                     await bot.set_state(call.message.chat.id, MyStates.appointment_time_setmonth)
                     await appointment_time_setmonth(call)

@@ -25,6 +25,12 @@ else:
 r = redis.from_url(redis_url)
 
 def setup(bot):
+    @bot.message_handler(commands=["chatid", ], )
+    async def send_chat_id(self):
+        if DEBUG:
+            await bot.reply_to(self, f"ID этого чата: {self.chat.id}")
+        else:
+            await bot.send_message(self.chat.id, "Should be changed to DEBAG MODE")
     @bot.message_handler(func=lambda msg: msg.text in {"Відмінити", })
     @bot.message_handler(commands=["rest", ], )
     async def start(self):

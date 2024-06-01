@@ -74,7 +74,6 @@ class CreateButton():
         if next_year:
             current_year += 1
         num_days = await get_days_in_current_year_month(month_number, current_year)
-        logger.info(f"Num_days is {num_days}")
         inline_keyboard = InlineKeyboardMarkup(row_width=7)  # Assuming a week's row width for a calendar look
         buttons = []
         # Add a button for each day in the month

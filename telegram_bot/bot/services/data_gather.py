@@ -2,8 +2,8 @@
 from loguru import logger
 import re
 
-from link_to_user import GetLink
-from redis_manager import RedisStoreg
+from telegram_bot.bot.link_to_user import GetLink
+from telegram_bot.bot.redis_manager import RedisStoreg
 
 class Gather():
     @logger.catch
@@ -165,8 +165,7 @@ class Gather_appointment():
                f"<b>Обраний фахівець</b>  {user_details.get('appointment_specialist', '')}\n\n" \
                f"<b>Номер телефону {user_details.get('first_name','')}:</b>  {user_details.get('phone_telega', '')}\n" \
                f"_______________\n\n" \
-               f"Ім'я в телеграм: @{str(user_details.get('username','Не вказано'))}\n" \
-               f"<a href='{GetLink().create_link(user_details.get('phone_telega',''), str(user_details.get('username','')))}'>ТЕЛЕГРАМ ПАЦІЕНТА</a>\n"
+               f"Ім'я в телеграм: @{str(user_details.get('username','Не вказано'))}\n"
 
         return text
 
@@ -237,8 +236,7 @@ class Gather_intervantion():
                f"<b>Обраний напрямок</b>  {user_details.get('intervention_specialist', '')}\n\n" \
                f"<b>Номер телефону {user_details.get('intervention_first_name', '')}:</b>{user_details.get('phone_telega', '')}\n\n" \
                f"_______________\n" \
-               f"Ім'я в телеграм: @{str(user_details.get('username', 'Не вказано'))}\n" \
-               f"<a href='{GetLink().create_link(user_details.get('phone_telega', ''), str(user_details.get('username', '')))}'>ТЕЛЕГРАМ ПАЦІЕНТА</a>\n"
+               f"Ім'я в телеграм: @{str(user_details.get('username', 'Не вказано'))}\n"
 
         return text
 
@@ -325,8 +323,7 @@ class Gather_sended():
                f"<b>Обраний напрямок</b>  {doctor_appointment}\n\n" \
                f"<b>Номер телефону {first_name}:</b>  {appointment_phone}\n\n" \
                f"_______________\n" \
-               f"Ім'я в телеграм: @{username}\n" \
-               f"<a href='{GetLink().create_link(appointment_phone, str(username))}'>ТЕЛЕГРАМ ПАЦІЕНТА</a>\n"
+               f"Ім'я в телеграм: @{username}\n"
 
         return text
 

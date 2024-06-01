@@ -4,6 +4,7 @@ from telebot.asyncio_handler_backends import State, StatesGroup
 from loguru import logger
 import redis
 from asgiref.sync import sync_to_async
+from telegram_bot.bot.services.get_gift import get_random_gif
 
 import telegram_bot.bot.text_of_messages as text_of_messages
 import telegram_bot.bot.buttons as buttons
@@ -364,6 +365,7 @@ def setup(bot):
         await bot.send_message(self.chat.id, f"<b>{text_of_messages.text_admin_9}</b>",
                                parse_mode="HTML",
                                reply_markup=remove_keyboard)
+        await bot.send_animation(chat_id=self.chat.id, animation=get_random_gif())
         await bot.send_message(chat, f"<b>{text_of_messages.text_admin_10}</b>",
                                parse_mode="HTML", reply_markup=keyboard)
         await bot.edit_message_text(chat_id=chat, message_id=message_id,

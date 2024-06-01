@@ -11,6 +11,7 @@ import telegram_bot.bot.text_of_messages as text_of_messages
 import telegram_bot.bot.buttons as buttons
 from telegram_bot.bot.redis_manager import RedisStoreg
 from Medikom.settings import DEBUG
+from telegram_bot.bot.services.get_gift import get_random_gif
 
 import environ
 
@@ -25,6 +26,19 @@ else:
 r = redis.from_url(redis_url)
 
 def setup(bot):
+
+    if DEBUG:
+        @bot.message_handler(content_types=['animation'])
+        def handle_gif(message):
+                gif_file_id = message.animation.file_id
+                print(f"Received GIF file_id: {gif_file_id}")
+
+        @bot.message_handler(commands=["gif", ], )
+        async def gif(self):
+            await bot.send_animation(chat_id=self.chat.id, animation=get_random_gif())
+
+
+
     @bot.message_handler(commands=["chatid", ], )
     async def send_chat_id(self):
         if DEBUG:

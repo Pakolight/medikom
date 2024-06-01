@@ -1,6 +1,8 @@
 import json
 import calendar
 from datetime import datetime
+from telegram_bot.bot.link_to_user import GetLink
+
 
 
 from loguru import logger
@@ -64,9 +66,6 @@ class CreateButton():
             month_number = int(float(month_number))
             current_day = 0
 
-
-
-
         async def get_days_in_current_year_month(month, year):
             _, num_days = calendar.monthrange(year, month)
             return num_days
@@ -87,16 +86,16 @@ class CreateButton():
             # Add each slice of 6 buttons to the keyboard
         return inline_keyboard
 
-
-
-
     async def comand_keyboard(self, user_id,):
         r = RedisStoreg()
         call_data = await r.get_details_call(user_id, )
         types_of_reference = call_data.get("types_of_reference", "")
         chat_uuid = await RedisStoreg().get_user_detail(user_id, "chat_uuid")
+        user_details = await RedisStoreg().get_user_detail(user_id, "user_details")
+        link = GetLink().create_link(user_details.get('phone_telega', ''), str(user_details.get('username', '')))
 
-        def get_keyboard(status,):
+
+        async def get_keyboard(status,):
             connection_date = json.dumps({
                 "user_id": user_id,
                 "button": "in_chat",
@@ -135,12 +134,14 @@ class CreateButton():
                     btn_call_confirmed = buttons.call_confirmed
                     btn_call_rejected = buttons.call_rejected
 
+                # link = GetLink().create_link(user_details.get('phone_telega',''), str(user_details.get('username',''))
                 inline_keyboard = InlineKeyboardMarkup(row_width=1)
-                inline_button1 = InlineKeyboardButton(btn_call_confirmed , callback_data=confirmed)
+                inline_button0 = InlineKeyboardButton(buttons.contact_with_user_main, url=link)
+                inline_button1 = InlineKeyboardButton(btn_call_confirmed, callback_data=confirmed)
                 inline_button2 = InlineKeyboardButton(btn_call_rejected, callback_data=rejected)
                 inline_button3 = InlineKeyboardButton(buttons.contact_with_user, callback_data=connection_date)
                 inline_button4 = InlineKeyboardButton(buttons.block, callback_data=block)
-                inline_keyboard.add(inline_button1, inline_button2, inline_button3, inline_button4)
+                inline_keyboard.add(inline_button0, inline_button1, inline_button2, inline_button3, inline_button4)
                 return inline_keyboard
             elif status == "close" or status == "rejected":
                 close = json.dumps({
@@ -148,9 +149,10 @@ class CreateButton():
                     "button": "block",
                 })
                 inline_keyboard = InlineKeyboardMarkup(row_width=1)
+                inline_button0 = InlineKeyboardButton(buttons.contact_with_user_main, url=link)
                 inline_button1 = InlineKeyboardButton(buttons.contact_with_user, callback_data=connection_date)
                 inline_button2 = InlineKeyboardButton(buttons.block, callback_data=close)
-                inline_keyboard.add(inline_button1, inline_button2)
+                inline_keyboard.add(inline_button0, inline_button1, inline_button2)
                 return inline_keyboard
             elif "block" in {status, }:
 
@@ -159,9 +161,10 @@ class CreateButton():
                     "button": "unlok",
                 })
                 inline_keyboard = InlineKeyboardMarkup(row_width=1)
+                inline_button0 = InlineKeyboardButton(buttons.contact_with_user_main, url=link)
                 inline_button1 = InlineKeyboardButton(buttons.contact_with_user, callback_data=connection_date)
                 inline_button2 = InlineKeyboardButton(buttons.unlock, callback_data=unblock)
-                inline_keyboard.add(inline_button1, inline_button2)
+                inline_keyboard.add(inline_button0, inline_button1, inline_button2)
                 return inline_keyboard
 
         if types_of_reference == "aid":

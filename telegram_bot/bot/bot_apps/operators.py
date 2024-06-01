@@ -87,9 +87,11 @@ def setup(bot):
                 r.hset(f"user{user_id}", 'operator_appointment', f'@{call.from_user.username}')
                 await save_to_db(Appointments, user_id, "status", )
                 massage_user = await RedisStoreg().get_user_detail(user_id, "index_message_appointment")
+                phone = await RedisStoreg().get_user_detail(user_id, "phone_telega")
+                username = await RedisStoreg().get_user_detail(user_id, "username")
                 status = await gather.status(user_id)
                 card_user = await gather.to_group(user_id)
-                comands = await CreateButton().comand_keyboard(user_id, )
+                comands = await CreateButton().comand_keyboard(user_id)
                 await bot.edit_message_text(chat_id=call.message.chat.id, message_id=massage_user,
                                             text=f"{status}\n{card_user}",
                                             parse_mode="HTML", reply_markup=comands)
@@ -139,6 +141,7 @@ def setup(bot):
                 comands = await CreateButton().comand_keyboard(user_id, )
 
                 await save_to_db(Appointments, user_id, "chat")
+                await bot.send_animation(chat_id=call.message.chat.id, animation=get_random_gif())
                 await bot.edit_message_text(chat_id=call.message.chat.id, message_id=massage_user,
                                             text=f"{status}\n{card_user}",
                                             parse_mode="HTML", reply_markup=comands)
@@ -342,6 +345,7 @@ def setup(bot):
     @bot.message_handler(state=MyStates.operator_in_chat, func=lambda msg: msg.text in {buttons.close_chat, })
     @logger.catch
     async def close_chat_operator(self):
+
         chat = ""
         open_user_chat_id = await RedisStoreg().get_user_detail(self.from_user.id, 'open_user_chat_id')
         message_id = await RedisStoreg().get_user_detail(self.from_user.id, "message_id")

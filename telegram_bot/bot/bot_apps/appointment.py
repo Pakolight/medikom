@@ -490,9 +490,9 @@ def setup(bot):
 
             status_apmnt = await gather.status(user_id)
             text_to_user = await gather.to_group(user_id)
-            comands = await CreateButton().comand_keyboard(user_id)
             #Should be changed in order to have a connection with API
             user_details = await RedisStoreg().get_details_call(self.from_user.id)
+            comands = await CreateButton().comand_keyboard(user_id,)
             time_stamp = user_details.get('appointment_time', '')
             deta = time_stamp.split(" ")[0]
             time = time_stamp.split("-")[1]

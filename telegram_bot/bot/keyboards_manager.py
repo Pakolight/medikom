@@ -54,7 +54,6 @@ class CreateButton():
         return inline_keyboard
     @logger.catch
     async def create_days_keyboard(self, month_number):
-        logger.debug(f'create_days_keyboard{month_number}')
         next_year = False
         today = datetime.now()
         current_year = datetime.now().year
@@ -86,13 +85,14 @@ class CreateButton():
             # Add each slice of 6 buttons to the keyboard
         return inline_keyboard
 
-    async def comand_keyboard(self, user_id,):
+    async def comand_keyboard(self, user_id):
         r = RedisStoreg()
         call_data = await r.get_details_call(user_id, )
         types_of_reference = call_data.get("types_of_reference", "")
         chat_uuid = await RedisStoreg().get_user_detail(user_id, "chat_uuid")
-        user_details = await RedisStoreg().get_user_detail(user_id, "user_details")
-        link = GetLink().create_link(user_details.get('phone_telega', ''), str(user_details.get('username', '')))
+        phone = await RedisStoreg().get_user_detail(user_id, "phone_telega")
+        username = await RedisStoreg().get_user_detail(user_id, "username")
+        link = GetLink().create_link(phone, username)
 
 
         async def get_keyboard(status,):
@@ -134,7 +134,7 @@ class CreateButton():
                     btn_call_confirmed = buttons.call_confirmed
                     btn_call_rejected = buttons.call_rejected
 
-                # link = GetLink().create_link(user_details.get('phone_telega',''), str(user_details.get('username',''))
+
                 inline_keyboard = InlineKeyboardMarkup(row_width=1)
                 inline_button0 = InlineKeyboardButton(buttons.contact_with_user_main, url=link)
                 inline_button1 = InlineKeyboardButton(btn_call_confirmed, callback_data=confirmed)
@@ -169,13 +169,13 @@ class CreateButton():
 
         if types_of_reference == "aid":
             status = call_data.get("status_coll", "")
-            return get_keyboard(status)
+            return await get_keyboard(status)
         elif types_of_reference == "appointment":
             status = call_data.get("status_appointment", "")
-            return get_keyboard(status)
+            return await get_keyboard(status)
         elif types_of_reference == "intervention":
             status = call_data.get("status_intervention", "")
-            return get_keyboard(status)
+            return await get_keyboard(status)
         else:
             logger.error(f"Status inline_keyboard Error")
 

@@ -141,10 +141,10 @@ def setup(bot):
                 comands = await CreateButton().comand_keyboard(user_id, )
 
                 await save_to_db(Appointments, user_id, "chat")
-                await bot.send_animation(chat_id=call.message.chat.id, animation=get_random_gif())
                 await bot.edit_message_text(chat_id=call.message.chat.id, message_id=massage_user,
                                             text=f"{status}\n{card_user}",
                                             parse_mode="HTML", reply_markup=comands)
+                await bot.send_animation(chat_id=call.message.chat.id, animation=get_random_gif())
             elif types_of_reference == "intervention":
                 gather = data_gather.Gather_intervantion()
                 r.hset(f'user{user_id}', 'status_intervention', 'close')
@@ -369,7 +369,6 @@ def setup(bot):
         await bot.send_message(self.chat.id, f"<b>{text_of_messages.text_admin_9}</b>",
                                parse_mode="HTML",
                                reply_markup=remove_keyboard)
-        await bot.send_animation(chat_id=self.chat.id, animation=get_random_gif())
         await bot.send_message(chat, f"<b>{text_of_messages.text_admin_10}</b>",
                                parse_mode="HTML", reply_markup=keyboard)
         await bot.edit_message_text(chat_id=chat, message_id=message_id,
@@ -379,6 +378,7 @@ def setup(bot):
         await bot.delete_state(int(open_user_chat_id), int(open_user_chat_id))
         await bot.set_state(open_user_chat_id, MyStates.user_is_waiting, chat_id=open_user_chat_id)
         r.delete(f'chatuser{open_user_chat_id}')
+        await bot.send_animation(chat_id=self.chat.id, animation=get_random_gif())
 
     @bot.message_handler(state=MyStates.operator_in_chat)
     @logger.catch

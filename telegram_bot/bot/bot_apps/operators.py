@@ -9,12 +9,15 @@ from telegram_bot.bot.services.get_gift import get_random_gif
 import telegram_bot.bot.text_of_messages as text_of_messages
 import telegram_bot.bot.buttons as buttons
 import telegram_bot.bot.services.data_gather as data_gather
+from telegram_bot.bot.services.get_last_user_card import get_latest_record
 from telegram_bot.bot.keyboards_manager import CreateButton
 from telegram_bot.bot.redis_manager import RedisStoreg
 from telegram_bot.models import UsersBot, Appointments, AidCalls, Intervention
+
 from telebot.types import ReplyKeyboardMarkup as KB
 from telebot.types import ReplyKeyboardRemove as KBRemove
 from telebot.types import KeyboardButton as RB
+
 from Medikom.settings import DEBUG
 
 import environ
@@ -400,3 +403,10 @@ def setup(bot):
     @logger.catch
     async def user_is_waiting(self):
         await bot.send_message(self.chat.id, text_of_messages.text_admin_12)
+
+    # @bot.message_handler(func=lambda message: True)
+    # async def initialize_chat(self):
+    #     latest_record = await get_latest_record('some_user_id')
+
+
+

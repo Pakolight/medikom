@@ -27,12 +27,12 @@ r = redis.from_url(redis_url)
 
 def setup(bot):
 
-    @bot.message_handler(content_types=['animation'])
-    async def handle_gif(self):
-        gif_file_id = self.animation.file_id
-        print(f"Received GIF file_id: {gif_file_id}")
-        await bot.send_message(str(gif_file_id))
-
+    # @bot.message_handler(content_types=['animation'])
+    # async def handle_gif(self):
+    #     gif_file_id = self.animation.file_id
+    #     print(f"Received GIF file_id: {gif_file_id}")
+    #     await bot.send_message(str(gif_file_id))
+    #
 
     @bot.message_handler(commands=["gif", ], )
     async def gif(self):

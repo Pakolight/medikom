@@ -16,6 +16,7 @@ from telebot.types import ReplyKeyboardMarkup as KB
 from telebot.types import ReplyKeyboardRemove as KBRemove
 from telebot.types import KeyboardButton as RB
 from Medikom.settings import DEBUG
+from Medikom.settings import GROUP_INTERVENTION
 
 import environ
 
@@ -342,11 +343,13 @@ def setup(bot):
             await bot.send_message(user_id, f"<b>{text_of_messages.text_admin_11}</b>",
                                    parse_mode="HTML",
                                    reply_markup=remove_keyboard)
+        # elif data.get('button') == "forward":
+        #     await bot.forward_message(GROUP_INTERVENTION, message.chat.id, message.message_id)
+
 
     @bot.message_handler(state=MyStates.operator_in_chat, func=lambda msg: msg.text in {buttons.close_chat, })
     @logger.catch
     async def close_chat_operator(self):
-
         chat = ""
         open_user_chat_id = await RedisStoreg().get_user_detail(self.from_user.id, 'open_user_chat_id')
         message_id = await RedisStoreg().get_user_detail(self.from_user.id, "message_id")
@@ -379,7 +382,7 @@ def setup(bot):
         await bot.delete_state(int(open_user_chat_id), int(open_user_chat_id))
         await bot.set_state(open_user_chat_id, MyStates.user_is_waiting, chat_id=open_user_chat_id)
         r.delete(f'chatuser{open_user_chat_id}')
-        await bot.send_animation(chat_id=self.chat.id, animation=get_random_gif())
+        # await bot.send_animation(chat_id=self.chat.id, animation=get_random_gif())
 
     @bot.message_handler(state=MyStates.operator_in_chat)
     @logger.catch
@@ -393,7 +396,7 @@ def setup(bot):
     @logger.catch
     async def in_chat(self):
         open_operator_chat_id = await RedisStoreg().get_user_detail(self.from_user.id, 'open_operator_chat_id')
-        await bot.send_message(open_operator_chat_id, f"<b>{self.from_user.first_name}</b> \n\n{self.text}", parse_mode="HTML")
+        await bot.forward_message(open_operator_chat_id, self.chat.id, self.message_id)
         await RedisStoreg().save_chat(self.from_user.id, self.from_user.first_name, self.text)
 
     @bot.message_handler(state=MyStates.user_is_waiting)

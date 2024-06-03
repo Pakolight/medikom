@@ -113,6 +113,10 @@ class CreateButton():
                 inline_keyboard.add(inline_button1, )
                 return inline_keyboard
             elif "take" in {status, }:
+                forward = json.dumps({
+                    "user_id": user_id,
+                    "button": "forward",
+                })
                 confirmed = json.dumps({
                     "user_id": user_id,
                     "button": "confirmed",
@@ -136,6 +140,7 @@ class CreateButton():
 
 
                 inline_keyboard = InlineKeyboardMarkup(row_width=1)
+                inline_forward = InlineKeyboardButton(buttons.contact_with_user_main, callback_data=forward)
                 inline_button0 = InlineKeyboardButton(buttons.contact_with_user_main, url=link)
                 inline_button1 = InlineKeyboardButton(btn_call_confirmed, callback_data=confirmed)
                 inline_button2 = InlineKeyboardButton(btn_call_rejected, callback_data=rejected)

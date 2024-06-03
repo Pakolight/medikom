@@ -68,7 +68,6 @@ def setup(bot):
 
         if data.get('button') == 'аccept':
             if types_of_reference == "aid":
-                await close_chat_operator(call)
                 gather = data_gather.Gather()
                 r.hset(f'user{user_id}', 'status_coll', 'take')
                 r.hset(f'user{user_id}', 'status', 'take')

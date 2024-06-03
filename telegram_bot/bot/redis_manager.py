@@ -46,6 +46,39 @@ class RedisStoreg():
                 user_details[key] = decoded_value
         return user_details
 
+    async def save_chat(self, user_id, sender, message):
+        chat = r.hget(f'chatuser{user_id}', 'chat')
+        now = datetime.now()
+        date_time_str = now.strftime("%Y-%m-%d %H:%M:%S")
+        new_massage = {f"{sender}\n{date_time_str}": message}
+
+        if chat:
+            chat_dict = json.loads(chat)
+            chat_dict.update(new_massage)
+            r.hset(f'chatuser{user_id}', 'chat', json.dumps(chat_dict))
+        else:
+            r.hset(f'chatuser{user_id}', 'chat', json.dumps(new_massage))
+    async def save_chat_to_db(self, user_id, ):
+        chat = r.hget(f'user{user_id}', 'chat')
+        new_chat = r.hget(f'chatuser{user_id}', 'chat')
+
+        if chat:
+            chat_dict = json.loads(chat)
+            chat_dict.update(json.loads(new_chat))
+            r.hset(f'user{user_id}', 'chat', json.dumps(chat_dict))
+        else:
+            r.hset(f'user{user_id}', 'chat', new_chat)
+
+    async def save_chat_msgid_for_delete(self, user_id, msg_index):
+        indexes_list_json = r.hget(f'user{user_id}', 'idex_delete')
+        new_index = [msg_index, ]
+        if indexes_list_json:
+            indexes_list = json.loads(indexes_list_json)
+            indexes_list.append(new_index)
+            r.hset(f'user{user_id}', 'idex_delete', json.dumps(indexes_list))
+        else:
+            r.hset(f'user{user_id}', 'idex_delete', json.dumps(new_index))
+
 
     @logger.catch
     async def get_user_detail(self, user_id, key: str, prefix=""):

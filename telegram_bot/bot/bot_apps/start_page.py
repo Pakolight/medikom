@@ -34,14 +34,15 @@ def setup(bot):
     #     await bot.send_message(str(gif_file_id))
     #
 
-    @bot.message_handler(commands=["gif", ], )
-    async def gif(self):
-        try:
-            await bot.send_animation(chat_id=self.chat.id, animation=get_random_gif())
-        except:
-            logger.error("Failed to send GIF")
-
-
+    # @bot.message_handler(commands=["gif", ], )
+    # async def gif(self):
+    #     try:
+    #         await bot.send_animation(chat_id=self.chat.id, animation=get_random_gif())
+    #     except:
+    #         logger.error("Failed to send GIF")
+    @bot.message_handler(commands=['get_chat_id'])
+    async def send_chat_id(message):
+        await bot.reply_to(message, f"ID этого чата: {message.chat.id}")
 
     @bot.message_handler(commands=["chatid", ], )
     async def send_chat_id(self):

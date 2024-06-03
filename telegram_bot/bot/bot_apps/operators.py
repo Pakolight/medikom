@@ -348,5 +348,5 @@ def setup(bot):
     async def in_chat(self):
         open_operator_chat_id = await RedisStoreg().get_user_detail(self.from_user.id, 'open_operator_chat_id')
         await bot.forward_message(open_operator_chat_id, self.chat.id, self.message_id)
-        # await bot.delete_state(int(open_user_chat_id), int(open_user_chat_id))
+        await bot.delete_state(self.from_user.id, self.chat.id)
 

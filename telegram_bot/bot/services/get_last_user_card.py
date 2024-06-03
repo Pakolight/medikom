@@ -20,11 +20,11 @@ def get_latest_record(from_user_id):
         latest_time = max(filter(None, latest_times.values()))
 
         if latest_time == latest_appointment:
-            return Appointments.objects.filter(user=user, created_at=latest_time).first()
+            return Appointments.objects.filter(user=user, created_at=latest_time).first(), "appointment"
         elif latest_time == latest_aidcall:
-            return AidCalls.objects.filter(user=user, created_at=latest_time).first()
+            return AidCalls.objects.filter(user=user, created_at=latest_time).first(), "aidcall"
         elif latest_time == latest_intervention:
-            return Intervention.objects.filter(user=user, created_at=latest_time).first()
+            return Intervention.objects.filter(user=user, created_at=latest_time).first(), "intervention"
         else:
             return None
     except UsersBot.DoesNotExist:

@@ -500,6 +500,20 @@ def setup(bot):
             django_data_time = DateTimeBot().django_date_string(appointment_time)
             naive_datetime = datetime.strptime(django_data_time, '%Y-%m-%d %H:%M:%S')
             aware_datetime = timezone.make_aware(naive_datetime)
+
+            # remove_keyboard = KBRemove()
+
+            keyboard = KB(resize_keyboard=True, row_width=1)
+            btn_1 = RB(text=buttons.main_menu)
+            keyboard.row(btn_1, )
+
+            await bot.delete_state(self.from_user.id, self.chat.id)
+            await bot.send_message(self.chat.id, f"{text_of_messages.pg_14_DONE}", reply_markup=keyboard)
+            index = await bot.send_message(GROUP_APPOINTMENTS, f"{status_apmnt}\n{text_to_user}",
+                                           reply_markup=comands,
+                                           parse_mode="HTML",
+                                           )
+
             appointments = await sync_to_async(Appointments.objects.create)(
                 first_name=user_details.get('first_name', ''),
                 last_name=user_details.get('last_name', ''),
@@ -510,17 +524,10 @@ def setup(bot):
                 appointment_coments=user_details.get('appointment_coments', ''),
                 appointment_specialist=user_details.get('appointment_specialist', ''),
                 phone=user_details.get('phone_telega', ''),
+                index_message=index.id,
                 user=user
             )
-            # remove_keyboard = KBRemove()
 
-            keyboard = KB(resize_keyboard=True, row_width=1)
-            btn_1 = RB(text=buttons.main_menu)
-            keyboard.row(btn_1, )
-
-            await bot.delete_state(self.from_user.id, self.chat.id)
-            await bot.send_message(self.chat.id, f"{text_of_messages.pg_14_DONE}", reply_markup=keyboard)
-            index = await bot.send_message(GROUP_APPOINTMENTS, f"{status_apmnt}\n{text_to_user}", reply_markup=comands, parse_mode="HTML", )
             r.hset(f"user{self.from_user.id}", 'index_message_appointment', index.id)
             r.hset(f"user{self.from_user.id}", 'chat_uuid', appointments.id)
 

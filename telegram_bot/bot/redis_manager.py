@@ -26,8 +26,8 @@ class RedisStoreg():
                 'short_list', 'discription', 'index_message', 'type_location' 'status',
 
                 'type_appointment', "status_appointment", 'operator_appointment',
-                'first_name', 'last_name', 'middle_name', 'appointment_coments', 'appointment_address', 'appointment_time',
-                'appointment_specialist', 'index_message_appointment',
+                'first_name', 'last_name', 'middle_name', 'appointment_coments', 'appointment_address',
+                'appointment_time', 'appointment_specialist', 'index_message_appointment',
 
                 'status_intervention', 'intervention_specialist', 'intervention_coments', 'intervention_first_name',
                 'intervention_last_name', 'intervention_middle_name', 'intervention_username', 'operator_intervention',

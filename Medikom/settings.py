@@ -19,7 +19,7 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 SECRET_KEY = 'django-insecure-$r0htoqbh*rx0b-(@x%@$ec8i%76i*m274$t#hb0f@sggzynm('
 
 # SECURITY WARNING: don't run with debug turned on in production!
-DEBUG = False
+DEBUG = True
 
 ALLOWED_HOSTS = ['medikom-app-600e0dc29eee.herokuapp.com']
 
@@ -152,6 +152,7 @@ DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
 GROUP_AID_CALL: int = env('GROUP_LOG', ) if DEBUG else env('GROUP_AID_CALL', )
 GROUP_APPOINTMENTS = env('GROUP_LOG', ) if DEBUG else env('GROUP_APPOINTMENTS', )
 GROUP_INTERVENTION = env('GROUP_LOG', ) if DEBUG else env('GROUP_INTERVENTION', )
+GROUP_HOSPITALIZATION = env('GROUP_LOG', ) if DEBUG else env('GROUP_HOSPITALIZATIONher', )
 GROUP_LOG = env('GROUP_LOG', )
 TG_BOT_API_TOKEN: str = env('DEBUG_TG_BOT_API_TOKEN', ) if DEBUG else env('TG_BOT_API_TOKEN', )
 

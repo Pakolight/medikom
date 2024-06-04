@@ -16,7 +16,7 @@ from telebot.types import ReplyKeyboardMarkup as KB
 from telebot.types import ReplyKeyboardRemove as KBRemove
 from telebot.types import KeyboardButton as RB
 from Medikom.settings import DEBUG
-from Medikom.settings import GROUP_INTERVENTION
+from Medikom.settings import GROUP_HOSPITALIZATION
 
 import environ
 
@@ -334,6 +334,14 @@ def setup(bot):
             remove_keyboard = KBRemove()
             await bot.set_state(call.from_user.id, MyStates.operator_in_chat, chat_id=call.message.chat.id, )
             await bot.send_message(call.message.chat.id, text_of_messages.text_admin_8, reply_markup=remove_keyboard, )
+        elif data.get('button') == "forward":
+            massage_user = await RedisStoreg().get_user_detail(user_id, "index_message_appointment")
+            comands = await CreateButton().comand_keyboard(user_id, )
+
+            await bot.send_message(GROUP_HOSPITALIZATION, call.message.html_text, parse_mode="HTML")
+            await bot.edit_message_text(chat_id=call.message.chat.id, message_id=massage_user,
+                                        text=f"⬆️ПЕРЕСЛАНО⬆️\n\n{call.message.html_text}",
+                                        parse_mode="HTML", reply_markup=comands)
 
     @bot.message_handler(state=MyStates.operator_in_chat)
     @logger.catch

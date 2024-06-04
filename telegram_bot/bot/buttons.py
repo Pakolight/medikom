@@ -63,6 +63,7 @@ call_rejected_intervention = "Заявкя відхилена"
 call_rejected = "Запис відхилено"
 contact_with_user = "Зв'язатися (запасний варіант)"
 contact_with_user_main = "Зв'язатися з пацієнтом"
+forward_to_hospitalization = "Переслати"
 block = "Заблокувати"
 unlock = "Розблокувати"
 

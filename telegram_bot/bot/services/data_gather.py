@@ -29,10 +29,10 @@ class Gather():
             return text
 
         elif status == "close" or status == "confirmed":
-            text = f"✅ ВИКОНАНО ✅\n"
+            text = f"✅<b>ЗАПИС СТВОРЕНО</b>✅\n"
             return text
         elif status == "rejected":
-            text = f"✅ВІДХИЛЕНО ПАЦІЄНТОМ ✅\n"
+            text = f"❎<b>ЗАПИС НЕ ВІДБУВСЯ</b> ❎\n"
             return text
         elif status == "block":
             text = f"🤬🤬<b>ЗАБЛОКОВАНО</b>🤬🤬\n"
@@ -129,10 +129,10 @@ class Gather_appointment():
             return text
 
         elif status == "close":
-            text = f"✅<b>ВИКОНАНО</b> ✅\n"
+            text = f"✅<b>ЗАПИС СТВОРЕНО</b>✅\n"
             return text
         elif status == "rejected":
-            text = f"✅ВІДХИЛЕНО ПАЦІЄНТОМ ✅\n"
+            text = f"❎<b>ЗАПИС НЕ ВІДБУВСЯ</b> ❎\n"
             return text
 
         elif status == "block":

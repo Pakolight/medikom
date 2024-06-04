@@ -205,10 +205,10 @@ class Gather_intervantion():
             text = f"⏳<b>В ОБРОБЦІ</b>⏳\n"
             return text
         elif status == "rejected":
-            text = f"✅ВІДХИЛЕНО ПАЦІЄНТОМ ✅\n"
+            text = f"✅<b>ЗАПИС СТВОРЕНО</b>✅\n"
             return text
         elif status == "close":
-            text = f"✅<b>ПРЕРЕДАНО</b> ✅\n"
+            text = f"❎<b>ЗАПИС НЕ ВІДБУВСЯ</b> ❎\n"
             return text
 
         elif status == "block":

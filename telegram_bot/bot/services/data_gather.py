@@ -204,10 +204,10 @@ class Gather_intervantion():
         elif status == "take":
             text = f"⏳<b>В ОБРОБЦІ</b>⏳\n"
             return text
-        elif status == "rejected":
+        elif status == "close":
             text = f"✅<b>ЗАПИС СТВОРЕНО</b>✅\n"
             return text
-        elif status == "close":
+        elif status == "rejected":
             text = f"❎<b>ЗАПИС НЕ ВІДБУВСЯ</b> ❎\n"
             return text
 
@@ -236,7 +236,7 @@ class Gather_intervantion():
                f"<b>Обраний напрямок</b>  {user_details.get('intervention_specialist', '')}\n\n" \
                f"<b>Номер телефону {user_details.get('intervention_first_name', '')}:</b>{user_details.get('phone_telega', '')}\n\n" \
                f"_______________\n" \
-               f"Ім'я в телеграм: @{str(user_details.get('username', 'Не вказано'))}\n"
+               f"Ім'я в телеграм: @{str(user_details.get('username','Не вказано'))}\n"
 
         return text
 

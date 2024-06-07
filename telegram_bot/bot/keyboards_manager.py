@@ -113,6 +113,10 @@ class CreateButton():
                 inline_keyboard.add(inline_button1, )
                 return inline_keyboard
             elif "take" in {status, }:
+                forward = json.dumps({
+                    "user_id": user_id,
+                    "button": "forward",
+                })
                 confirmed = json.dumps({
                     "user_id": user_id,
                     "button": "confirmed",
@@ -130,19 +134,29 @@ class CreateButton():
                 if types_of_reference == "intervention":
                     btn_call_confirmed = buttons.call_confirmed_intervention
                     btn_call_rejected = buttons.call_rejected_intervention
+
+                    inline_keyboard = InlineKeyboardMarkup(row_width=1)
+                    inline_forward = InlineKeyboardButton(buttons.forward_to_hospitalization, callback_data=forward)
+                    inline_button0 = InlineKeyboardButton(buttons.contact_with_user_main, url=link)
+                    inline_button1 = InlineKeyboardButton(btn_call_confirmed, callback_data=confirmed)
+                    inline_button2 = InlineKeyboardButton(btn_call_rejected, callback_data=rejected)
+                    inline_button3 = InlineKeyboardButton(buttons.contact_with_user, callback_data=connection_date)
+                    inline_button4 = InlineKeyboardButton(buttons.block, callback_data=block)
+                    inline_keyboard.add( inline_button0, inline_forward, inline_button1, inline_button2, inline_button3, inline_button4)
+                    return inline_keyboard
                 else:
                     btn_call_confirmed = buttons.call_confirmed
                     btn_call_rejected = buttons.call_rejected
 
 
-                inline_keyboard = InlineKeyboardMarkup(row_width=1)
-                inline_button0 = InlineKeyboardButton(buttons.contact_with_user_main, url=link)
-                inline_button1 = InlineKeyboardButton(btn_call_confirmed, callback_data=confirmed)
-                inline_button2 = InlineKeyboardButton(btn_call_rejected, callback_data=rejected)
-                inline_button3 = InlineKeyboardButton(buttons.contact_with_user, callback_data=connection_date)
-                inline_button4 = InlineKeyboardButton(buttons.block, callback_data=block)
-                inline_keyboard.add(inline_button0, inline_button1, inline_button2, inline_button3, inline_button4)
-                return inline_keyboard
+                    inline_keyboard = InlineKeyboardMarkup(row_width=1)
+                    inline_button0 = InlineKeyboardButton(buttons.contact_with_user_main, url=link)
+                    inline_button1 = InlineKeyboardButton(btn_call_confirmed, callback_data=confirmed)
+                    inline_button2 = InlineKeyboardButton(btn_call_rejected, callback_data=rejected)
+                    inline_button3 = InlineKeyboardButton(buttons.contact_with_user, callback_data=connection_date)
+                    inline_button4 = InlineKeyboardButton(buttons.block, callback_data=block)
+                    inline_keyboard.add(inline_button0, inline_button1, inline_button2, inline_button3, inline_button4)
+                    return inline_keyboard
             elif status == "close" or status == "rejected":
                 close = json.dumps({
                     "user_id": user_id,

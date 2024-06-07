@@ -19,6 +19,7 @@ from telebot.types import ReplyKeyboardRemove as KBRemove
 from telebot.types import KeyboardButton as RB
 
 from Medikom.settings import DEBUG
+from Medikom.settings import GROUP_HOSPITALIZATION
 
 import environ
 
@@ -56,7 +57,6 @@ def setup(bot):
             user = await sync_to_async(corent_model.objects.get)(id=int(chat_uuid))
             setattr(user, option, data_for_save)
             await sync_to_async(user.save)()
-            user = await sync_to_async(corent_model.objects.get)(id=int(chat_uuid))
 
             if option == "chat":
                 await bot.delete_state(int(user_id), int(user_id))
@@ -70,7 +70,6 @@ def setup(bot):
 
         if data.get('button') == 'аccept':
             if types_of_reference == "aid":
-                await close_chat_operator(call)
                 gather = data_gather.Gather()
                 r.hset(f'user{user_id}', 'status_coll', 'take')
                 r.hset(f'user{user_id}', 'status', 'take')
@@ -91,8 +90,7 @@ def setup(bot):
                 r.hset(f"user{user_id}", 'operator_appointment', f'@{call.from_user.username}')
                 await save_to_db(Appointments, user_id, "status", )
                 massage_user = await RedisStoreg().get_user_detail(user_id, "index_message_appointment")
-                phone = await RedisStoreg().get_user_detail(user_id, "phone_telega")
-                username = await RedisStoreg().get_user_detail(user_id, "username")
+
                 status = await gather.status(user_id)
                 card_user = await gather.to_group(user_id)
                 comands = await CreateButton().comand_keyboard(user_id)
@@ -236,6 +234,7 @@ def setup(bot):
                 await bot.edit_message_text(chat_id=call.message.chat.id, message_id=massage_user, text=f"{card_user}",
                                             parse_mode="HTML", reply_markup=comands)
             elif types_of_reference == "appointment":
+
                 massage_user = await RedisStoreg().get_user_detail(user_id, "index_message_appointment")
                 user.ban = True
                 user.ban_id = int(massage_user)
@@ -333,56 +332,18 @@ def setup(bot):
         elif data.get('button') == "in_chat":
             r.hset(f"user{user_id}", 'open_operator_chat_id', call.message.chat.id)
             r.hset(f"user{call.from_user.id}", 'open_user_chat_id', user_id)
-            r.hset(f"user{call.from_user.id}", 'message_text', call.message.html_text)
             r.hset(f"user{call.from_user.id}", 'message_id', call.message.message_id)
             remove_keyboard = KBRemove()
-            keyboard = KB(resize_keyboard=True, row_width=1)
-            btn_1 = RB(text=buttons.close_chat)
-            keyboard.row(btn_1, )
+            await bot.set_state(call.from_user.id, MyStates.operator_in_chat, chat_id=call.message.chat.id, )
+            await bot.send_message(call.message.chat.id, text_of_messages.text_admin_8, reply_markup=remove_keyboard, )
+        elif data.get('button') == "forward":
+            massage_user = await RedisStoreg().get_user_detail(user_id, "index_message_appointment")
+            comands = await CreateButton().comand_keyboard(user_id, )
 
-            await bot.set_state(call.from_user.id, MyStates.operator_in_chat, chat_id=call.message.chat.id)
-            await bot.send_message(call.message.chat.id, text_of_messages.text_admin_8, reply_markup=keyboard, )
-            await bot.send_message(user_id, f"<b>{text_of_messages.text_admin_11}</b>",
-                                   parse_mode="HTML",
-                                   reply_markup=remove_keyboard)
-
-    @bot.message_handler(state=MyStates.operator_in_chat, func=lambda msg: msg.text in {buttons.close_chat, })
-    @logger.catch
-    async def close_chat_operator(self):
-
-        chat = ""
-        open_user_chat_id = await RedisStoreg().get_user_detail(self.from_user.id, 'open_user_chat_id')
-        message_id = await RedisStoreg().get_user_detail(self.from_user.id, "message_id")
-        comands = await CreateButton().comand_keyboard(open_user_chat_id)
-        message_text = await RedisStoreg().get_user_detail(self.from_user.id, 'message_text')
-        chat_dict_json = await RedisStoreg().get_user_detail(open_user_chat_id, "chat", "chat")
-        if chat_dict_json:
-            chat_dict = json.loads(chat_dict_json)
-            for sender, message in chat_dict.items():
-                 chat += f"<b>{sender}</b>\n{message}\n"
-
-        keyboard = KB(resize_keyboard=True, row_width=1)
-        btn_1 = RB(text=buttons.main_menu)
-        keyboard.row(btn_1, )
-
-        await RedisStoreg().save_chat_to_db(open_user_chat_id)
-
-        remove_keyboard = KBRemove()
-
-        chat = self.chat.id if hasattr(self.chat, 'id') and self.chat.id else self.message.chat.id
-        await bot.send_message(self.chat.id, f"<b>{text_of_messages.text_admin_9}</b>",
-                               parse_mode="HTML",
-                               reply_markup=remove_keyboard)
-        await bot.send_message(chat, f"<b>{text_of_messages.text_admin_10}</b>",
-                               parse_mode="HTML", reply_markup=keyboard)
-        await bot.edit_message_text(chat_id=chat, message_id=message_id,
-                                    text=f"{message_text}\n\n{chat}",
-                                    parse_mode="HTML", reply_markup=comands)
-        await bot.delete_state(self.from_user.id, self.chat.id)
-        await bot.delete_state(int(open_user_chat_id), int(open_user_chat_id))
-        await bot.set_state(open_user_chat_id, MyStates.user_is_waiting, chat_id=open_user_chat_id)
-        r.delete(f'chatuser{open_user_chat_id}')
-        await bot.send_animation(chat_id=self.chat.id, animation=get_random_gif())
+            await bot.send_message(GROUP_HOSPITALIZATION, call.message.html_text, parse_mode="HTML")
+            await bot.edit_message_text(chat_id=call.message.chat.id, message_id=massage_user,
+                                        text=f"⬆️ПЕРЕСЛАНО⬆️\n\n{call.message.html_text}",
+                                        parse_mode="HTML", reply_markup=comands)
 
     @bot.message_handler(state=MyStates.operator_in_chat)
     @logger.catch
@@ -390,12 +351,13 @@ def setup(bot):
         open_user_chat_id = int(await RedisStoreg().get_user_detail(self.from_user.id, 'open_user_chat_id'))
         await bot.send_message(open_user_chat_id, self.text, )
         await bot.set_state(open_user_chat_id, MyStates.user_in_chat, chat_id=open_user_chat_id)
-        await RedisStoreg().save_chat(open_user_chat_id, "Operator", self.text)
+        await bot.delete_state(self.from_user.id, self.chat.id)
 
     @bot.message_handler(state=MyStates.user_in_chat)
     @logger.catch
     async def in_chat(self):
         open_operator_chat_id = await RedisStoreg().get_user_detail(self.from_user.id, 'open_operator_chat_id')
+<<<<<<< HEAD
         index_message = await RedisStoreg().get_user_detail(self.from_user.id, "index_message") if not "" else await RedisStoreg().get_user_detail(self.from_user.id, "index_message_appointment")
         await bot.send_message(open_operator_chat_id, f"<b>{self.from_user.first_name}</b> \n\n{self.text}", parse_mode="HTML", reply_to_message_id=index_message)
         await RedisStoreg().save_chat(self.from_user.id, self.from_user.first_name, self.text)
@@ -415,3 +377,8 @@ def setup(bot):
 
 
 
+=======
+        await bot.forward_message(open_operator_chat_id, self.chat.id, self.message_id, )
+        await bot.delete_state(self.from_user.id, self.chat.id)
+
+>>>>>>> main

@@ -356,29 +356,9 @@ def setup(bot):
     @bot.message_handler(state=MyStates.user_in_chat)
     @logger.catch
     async def in_chat(self):
-        open_operator_chat_id = await RedisStoreg().get_user_detail(self.from_user.id, 'open_operator_chat_id')
-<<<<<<< HEAD
-        index_message = await RedisStoreg().get_user_detail(self.from_user.id, "index_message") if not "" else await RedisStoreg().get_user_detail(self.from_user.id, "index_message_appointment")
-        await bot.send_message(open_operator_chat_id, f"<b>{self.from_user.first_name}</b> \n\n{self.text}", parse_mode="HTML", reply_to_message_id=index_message)
-        await RedisStoreg().save_chat(self.from_user.id, self.from_user.first_name, self.text)
-
-    @bot.message_handler(state=MyStates.user_is_waiting)
-    @logger.catch
-    async def user_is_waiting(self):
-        await bot.send_message(self.chat.id, text_of_messages.text_admin_12)
-
-    @bot.message_handler(func=lambda message: True)
-    async def initialize_chat(self):
         latest_record = await get_latest_record('some_user_id')
-        if latest_record[1] == "appointment":
-
-
-
-
-
-
-=======
+        # if latest_record[1] == "appointment":
+        open_operator_chat_id = await RedisStoreg().get_user_detail(self.from_user.id, 'open_operator_chat_id')
         await bot.forward_message(open_operator_chat_id, self.chat.id, self.message_id, )
         await bot.delete_state(self.from_user.id, self.chat.id)
 
->>>>>>> main

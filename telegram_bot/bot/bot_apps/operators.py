@@ -54,7 +54,6 @@ def setup(bot):
             user = await sync_to_async(corent_model.objects.get)(id=int(chat_uuid))
             setattr(user, option, data_for_save)
             await sync_to_async(user.save)()
-            user = await sync_to_async(corent_model.objects.get)(id=int(chat_uuid))
 
             if option == "chat":
                 await bot.delete_state(int(user_id), int(user_id))
@@ -88,8 +87,7 @@ def setup(bot):
                 r.hset(f"user{user_id}", 'operator_appointment', f'@{call.from_user.username}')
                 await save_to_db(Appointments, user_id, "status", )
                 massage_user = await RedisStoreg().get_user_detail(user_id, "index_message_appointment")
-                phone = await RedisStoreg().get_user_detail(user_id, "phone_telega")
-                username = await RedisStoreg().get_user_detail(user_id, "username")
+
                 status = await gather.status(user_id)
                 card_user = await gather.to_group(user_id)
                 comands = await CreateButton().comand_keyboard(user_id)
@@ -233,6 +231,7 @@ def setup(bot):
                 await bot.edit_message_text(chat_id=call.message.chat.id, message_id=massage_user, text=f"{card_user}",
                                             parse_mode="HTML", reply_markup=comands)
             elif types_of_reference == "appointment":
+
                 massage_user = await RedisStoreg().get_user_detail(user_id, "index_message_appointment")
                 user.ban = True
                 user.ban_id = int(massage_user)
@@ -355,6 +354,6 @@ def setup(bot):
     @logger.catch
     async def in_chat(self):
         open_operator_chat_id = await RedisStoreg().get_user_detail(self.from_user.id, 'open_operator_chat_id')
-        await bot.forward_message(open_operator_chat_id, self.chat.id, self.message_id)
+        await bot.forward_message(open_operator_chat_id, self.chat.id, self.message_id, )
         await bot.delete_state(self.from_user.id, self.chat.id)
 

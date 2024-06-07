@@ -19,7 +19,7 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 SECRET_KEY = 'django-insecure-$r0htoqbh*rx0b-(@x%@$ec8i%76i*m274$t#hb0f@sggzynm('
 
 # SECURITY WARNING: don't run with debug turned on in production!
-DEBUG = False
+DEBUG = True
 
 
 ALLOWED_HOSTS = ['medikom-app-600e0dc29eee.herokuapp.com']

@@ -1,6 +1,6 @@
 import json
 
-from telebot.asyncio_handler_backends import State, StatesGroup
+from telebot.asyncio_handler_backends import State, StatesGroup, ContinueHandling
 from loguru import logger
 import redis
 from asgiref.sync import sync_to_async
@@ -12,14 +12,17 @@ import telegram_bot.bot.services.data_gather as data_gather
 from telegram_bot.bot.services.get_last_user_card import get_latest_record
 from telegram_bot.bot.keyboards_manager import CreateButton
 from telegram_bot.bot.redis_manager import RedisStoreg
+from telegram_bot.bot.buttons import all_buttons
 from telegram_bot.models import UsersBot, Appointments, AidCalls, Intervention
 
 from telebot.types import ReplyKeyboardMarkup as KB
 from telebot.types import ReplyKeyboardRemove as KBRemove
 from telebot.types import KeyboardButton as RB
+from telebot.asyncio_helper import ApiTelegramException
+
 
 from Medikom.settings import DEBUG
-from Medikom.settings import GROUP_HOSPITALIZATION
+from Medikom.settings import GROUP_HOSPITALIZATION, GROUP_APPOINTMENTS, GROUP_AID_CALL
 
 import environ
 
@@ -335,7 +338,10 @@ def setup(bot):
             r.hset(f"user{call.from_user.id}", 'message_id', call.message.message_id)
             remove_keyboard = KBRemove()
             await bot.set_state(call.from_user.id, MyStates.operator_in_chat, chat_id=call.message.chat.id, )
-            await bot.send_message(call.message.chat.id, text_of_messages.text_admin_8, reply_markup=remove_keyboard, )
+            await bot.send_message(call.message.chat.id,
+                                   text_of_messages.text_admin_8,
+                                   reply_markup=remove_keyboard,
+                                   parse_mode="HTML")
         elif data.get('button') == "forward":
             massage_user = await RedisStoreg().get_user_detail(user_id, "index_message_appointment")
             comands = await CreateButton().comand_keyboard(user_id, )
@@ -350,15 +356,75 @@ def setup(bot):
     async def in_chat(self):
         open_user_chat_id = int(await RedisStoreg().get_user_detail(self.from_user.id, 'open_user_chat_id'))
         await bot.send_message(open_user_chat_id, self.text, )
-        await bot.set_state(open_user_chat_id, MyStates.user_in_chat, chat_id=open_user_chat_id)
         await bot.delete_state(self.from_user.id, self.chat.id)
+        await bot.delete_state(int(open_user_chat_id), str(open_user_chat_id))
 
     @bot.message_handler(state=MyStates.user_in_chat)
     @logger.catch
     async def in_chat(self):
-        latest_record = await get_latest_record('some_user_id')
-        # if latest_record[1] == "appointment":
+
+        comands = await CreateButton().comand_keyboard_chating(self.from_user.id, )
+        latest_record = await get_latest_record(self.from_user.id)
         open_operator_chat_id = await RedisStoreg().get_user_detail(self.from_user.id, 'open_operator_chat_id')
-        await bot.forward_message(open_operator_chat_id, self.chat.id, self.message_id, )
-        await bot.delete_state(self.from_user.id, self.chat.id)
+        try:
+            message_to_delete = await RedisStoreg().get_message_to_dellet(self.from_user.id)
+            await bot.delete_message(open_operator_chat_id, int(message_to_delete))
+        except ApiTelegramException as e:
+            pass
+        if open_operator_chat_id:
+            try:
+                message_to_delete = await RedisStoreg().get_message_to_dellet(self.from_user.id)
+                await bot.delete_message(open_operator_chat_id, int(message_to_delete))
+            except ApiTelegramException as e:
+                pass
+        message_to_delete = await bot.send_message(chat_id=open_operator_chat_id,
+                               text=text_of_messages.text_admin_15,
+                               reply_to_message_id=str(latest_record[0].index_message), reply_markup=comands)
+        await RedisStoreg().save_message_to_dellet(self.from_user.id, message_to_delete.id)
+
+
+        # Обработка различных типов содержимого
+        if self.content_type == 'text':
+            await bot.forward_message(open_operator_chat_id, self.chat.id, self.message_id)
+        elif self.content_type == 'photo':
+            await bot.send_photo(open_operator_chat_id, self.photo[-1].file_id, caption=self.caption, reply_to_message_id=str(latest_record[0].index_message))
+        elif self.content_type == 'video':
+            await bot.send_video(open_operator_chat_id, self.video.file_id, caption=self.caption, reply_to_message_id=str(latest_record[0].index_message))
+        elif self.content_type == 'document':
+            await bot.send_document(open_operator_chat_id, self.document.file_id, caption=self.caption, reply_to_message_id=str(latest_record[0].index_message))
+        elif self.content_type == 'audio':
+            await bot.send_audio(open_operator_chat_id, self.audio.file_id, caption=self.caption, reply_to_message_id=str(latest_record[0].index_message))
+        elif self.content_type == 'voice':
+            await bot.send_voice(open_operator_chat_id, self.voice.file_id, caption=self.caption, reply_to_message_id=str(latest_record[0].index_message))
+        elif self.content_type == 'sticker':
+            await bot.send_sticker(open_operator_chat_id, self.sticker.file_id, reply_to_message_id=str(latest_record[0].index_message))
+        else:
+            await bot.send_message(open_operator_chat_id, f"Unsupported message type: {self.content_type}")
+            # await bot.delete_state(self.from_user.id, self.chat.id)
+
+    @bot.message_handler(func=lambda msg: msg.text not in all_buttons )
+    @bot.message_handler(content_types=['photo'])
+    @bot.message_handler(content_types=['video'])
+    @bot.message_handler(content_types=['document'])
+    @bot.message_handler(content_types=['audio'])
+    @bot.message_handler(content_types=['voice'])
+    @bot.message_handler(content_types=['sticker'])
+    async def contact_with_operator(self):
+        chat = {"intervention": int(GROUP_HOSPITALIZATION), "appointment": int(GROUP_APPOINTMENTS), "aidcall": int(GROUP_AID_CALL)}
+        state = await bot.get_state(self.from_user.id, self.chat.id)
+        if self.chat.id in chat.values():
+            return ContinueHandling()
+        if state is None:
+            latest_record = await get_latest_record(self.from_user.id)
+            if latest_record:
+                chat = {"intervention": GROUP_HOSPITALIZATION, "appointment": GROUP_APPOINTMENTS, "aidcall": GROUP_AID_CALL}
+                r.hset(f"user{self.from_user.id}", 'open_operator_chat_id', chat[f"{latest_record[1]}"])
+                r.hset(f"user{self.from_user.id}", 'open_user_chat_id', self.from_user.id)
+                r.hset(f"user{self.from_user.id}", 'message_id', latest_record[0].index_message)
+                await bot.set_state(self.chat.id, MyStates.user_in_chat, chat_id=self.chat.id)
+                await in_chat(self)
+        else:
+            return ContinueHandling()
+        # else:
+        #     await bot.delete_message(self.chat.id, "")
 

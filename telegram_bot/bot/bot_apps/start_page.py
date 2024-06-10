@@ -60,7 +60,6 @@ def setup(bot):
             key = KB(resize_keyboard=True, row_width=1)
             status = await RedisStoreg().get_user_detail(user_id, "status")
             if status not in {"take", "open"}:
-                logger.debug(status)
                 btn_1 = RB(text=buttons.call_an_ambulance)  # 'Викликати невідкладну допомогу'
                 btn_2 = RB(text=buttons.make_an_appointment)  # 'Записатися на прийом до лікаря'
                 btn_3 = RB(text=buttons.surgery)  # 'Оперативне втручання'

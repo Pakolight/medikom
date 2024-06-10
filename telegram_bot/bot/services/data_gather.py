@@ -97,7 +97,6 @@ class Gather():
 
 
 class Gather_appointment():
-
     async def comands(self, status, id):
         if status == "open":
             text = f"\n/Take{id}\n\n/Block{id}\n"
@@ -223,7 +222,7 @@ class Gather_intervantion():
                f"<b>Ваше П.І.П:</b> {user_details.get('intervention_last_name', '')} {user_details.get('intervention_first_name', '')} {user_details.get('intervention_middle_name', '')}\n\n" \
                f"<b>Ви описали ваш стан як:</b>\n{user_details.get('intervention_coments', '')}\n\n" \
                f"<b>Обраний напрямок:</b>\n{user_details.get('intervention_specialist','')}\n\n" \
-               f"<b>Номер телефону</b> {user_details.get('intervention_first_name', '')}:\n{user_details.get('phone_telega','')}"
+               f"<b>Номер телефону</b> {user_details.get('phone_telega','')}"
 
         return text
 
@@ -231,10 +230,10 @@ class Gather_intervantion():
         user_details = await RedisStoreg().get_details_call(user_id)
         intervention_coments =await RedisStoreg().get_user_detail(user_id, "intervention_coments")
         text = f"<b>Номер запису</b>: {user_id}\n" \
-               f"<b>Консультація потрібна</b> {user_details.get('intervention_last_name', '')} {user_details.get('intervention_first_name', '')} {user_details.get('intervention_middle_name', '')}\n\n" \
-               f"<b>Тема звернення</b>  {user_details.get('intervention_first_name', '')} написала що:\n {user_details.get('intervention_coments', '')}\n" \
+               f"<b>Консультація потрібна</b> {user_details.get('last_name', '')} {user_details.get('first_name', '')} {user_details.get('intervention_middle_name', '')}\n\n" \
+               f"<b>Тема звернення</b>  {user_details.get('first_name', '')} написала що:\n {user_details.get('intervention_coments', '')}\n" \
                f"<b>Обраний напрямок</b>  {user_details.get('intervention_specialist', '')}\n\n" \
-               f"<b>Номер телефону {user_details.get('intervention_first_name', '')}:</b>{user_details.get('phone_telega', '')}\n\n" \
+               f"<b>Номер телефону {user_details.get('first_name', '')}:</b>{user_details.get('phone_telega', '')}\n\n" \
                f"_______________\n" \
                f"Ім'я в телеграм: @{str(user_details.get('username','Не вказано'))}\n"
 

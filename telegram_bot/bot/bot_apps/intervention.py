@@ -267,6 +267,7 @@ def setup(bot):
                                    text_of_messages.pg_1_2_ban)  # "Вибачте ваш акаунт було заблоковано Адміністрацією"
         else:
             r.hset(f"user{self.from_user.id}", 'status_intervention', "open")
+            r.hset(f"user{self.from_user.id}", 'status', "open")
             r.hset(f'user{self.from_user.id}', 'types_of_reference', "intervention")
             gather = data_gather.Gather_intervantion()
 
@@ -274,6 +275,15 @@ def setup(bot):
             text_to_user = await gather.to_group(user_id)
             comands = await CreateButton().comand_keyboard(user_id)
             user_details = await RedisStoreg().get_details_call(self.from_user.id)
+
+            keyboard = KB(resize_keyboard=True, row_width=1)
+            btn_1 = RB(text=buttons.main_menu)
+            keyboard.row(btn_1, )
+
+            await bot.delete_state(self.from_user.id, self.chat.id)
+            await bot.send_message(self.chat.id, f"{text_of_messages.pg_14_DONE}", reply_markup=keyboard)
+            index = await bot.send_message(GROUP_INTERVENTION, f"{status_apmnt}\n{text_to_user}", reply_markup=comands,
+                                           parse_mode="HTML", )
             intervention = await sync_to_async(Intervention.objects.create)(
                 first_name=user_details.get('intervention_first_name', ''),
                 last_name=user_details.get('intervention_last_name', ''),
@@ -282,15 +292,10 @@ def setup(bot):
                 intervention_coments=user_details.get('intervention_coments', ''),
                 intervention_specialist=user_details.get('appointment_specialist', ''),
                 phone=user_details.get('phone_telega', ''),
+                index_message=index.id,
                 user=user
             )
-            keyboard = KB(resize_keyboard=True, row_width=1)
-            btn_1 = RB(text=buttons.main_menu)
-            keyboard.row(btn_1, )
 
-            await bot.delete_state(self.from_user.id, self.chat.id)
-            await bot.send_message(self.chat.id, f"{text_of_messages.pg_14_DONE}", reply_markup=keyboard)
-            index = await bot.send_message(GROUP_INTERVENTION, f"{status_apmnt}\n{text_to_user}", reply_markup=comands, parse_mode="HTML", )
             r.hset(f"user{self.from_user.id}", 'index_message_appointment', index.id)
             r.hset(f"user{self.from_user.id}", 'chat_uuid', intervention.id)
 

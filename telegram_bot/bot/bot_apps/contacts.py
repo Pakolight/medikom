@@ -52,6 +52,17 @@ def setup(bot):
                 r.hset(f'user{self.from_user.id}', 'username', self.from_user.username or "")
                 r.hset(f'user{self.from_user.id}', 'phone_telega', self.contact.phone_number)
                 r.hset(f'user{self.from_user.id}', 'types_of_reference', 'aid')
+
+                gather = data_gather.Gather()
+                user_id = self.from_user.id
+
+                status = await gather.status(await RedisStoreg().get_user_detail(user_id, "status_coll"),
+                                             await RedisStoreg().get_user_detail(user_id, "operator"))
+                card_user = await gather.gather_data_for_group(await RedisStoreg().get_details_call(user_id, ), status)
+                # comands = await gather.comands(await RedisStoreg().get_user_detail(user_id, "status_coll"), self.from_user.id)
+                comands = await CreateButton().comand_keyboard(user_id)
+                index = await bot.send_message(GROUP_AID_CALL, f"{card_user}", reply_markup=comands, parse_mode="HTML")
+
                 aid_calls = await sync_to_async(AidCalls.objects.create)(
                     description=user_details.get('discription', ''),
                     phone=user_details.get('phone', ''),
@@ -64,18 +75,11 @@ def setup(bot):
                     city=user_details.get('city', ''),
                     short_list=user_details.get('short_list', ''),
                     location=user_details.get('location', ''),
+                    index_message=index.id,
                     user=user
                 )
 
-                gather = data_gather.Gather()
-                user_id = self.from_user.id
 
-                status = await gather.status(await RedisStoreg().get_user_detail(user_id, "status_coll"),
-                                             await RedisStoreg().get_user_detail(user_id, "operator"))
-                card_user = await gather.gather_data_for_group(await RedisStoreg().get_details_call(user_id, ), status)
-                # comands = await gather.comands(await RedisStoreg().get_user_detail(user_id, "status_coll"), self.from_user.id)
-                comands = await CreateButton().comand_keyboard(user_id)
-                index = await bot.send_message(GROUP_AID_CALL, f"{card_user}", reply_markup=comands, parse_mode="HTML")
                 r.hset(f'user{self.from_user.id}', 'index_message', index.id)
                 r.hset(f"user{self.from_user.id}", 'chat_uuid', aid_calls.id)
 
@@ -117,9 +121,9 @@ def setup(bot):
 
 
                 r.hset(f'user{self.from_user.id}', 'status_intervention', "open")
-                r.hset(f'user{self.from_user.id}', 'intervention_username', self.from_user.username or "")
-                r.hset(f'user{self.from_user.id}', 'intervention_first_name', self.from_user.first_name or self.from_user.username)
-                r.hset(f'user{self.from_user.id}', 'intervention_last_name', self.from_user.last_name or "")
+                r.hset(f'user{self.from_user.id}', 'username', self.from_user.username or "")
+                r.hset(f'user{self.from_user.id}', 'first_name', self.from_user.first_name or self.from_user.username)
+                r.hset(f'user{self.from_user.id}', 'last_name', self.from_user.last_name or "")
                 r.hset(f'user{self.from_user.id}', 'phone_telega', self.contact.phone_number)
 
             keyboard = KB(resize_keyboard=True, row_width=1)

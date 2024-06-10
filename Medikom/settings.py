@@ -20,10 +20,6 @@ SECRET_KEY = 'django-insecure-$r0htoqbh*rx0b-(@x%@$ec8i%76i*m274$t#hb0f@sggzynm(
 
 # SECURITY WARNING: don't run with debug turned on in production!
 DEBUG = True
-<<<<<<< HEAD
-=======
-
->>>>>>> main
 
 ALLOWED_HOSTS = ['medikom-app-600e0dc29eee.herokuapp.com']
 
@@ -90,17 +86,17 @@ TEMPLATES = [
 WSGI_APPLICATION = 'Medikom.wsgi.application'
 
 
-# if DEBUG:
-#     DATABASES = {
-#         'default': {
-#             'ENGINE': 'django.db.backends.sqlite3',
-#             'NAME': BASE_DIR / 'db.sqlite3',
-#         }
-#     }
-# else:
-DATABASES = {
-    'default': env.db(),
-}
+if DEBUG:
+    DATABASES = {
+        'default': {
+            'ENGINE': 'django.db.backends.sqlite3',
+            'NAME': BASE_DIR / 'db.sqlite3',
+        }
+    }
+else:
+    DATABASES = {
+        'default': env.db(),
+    }
 
 
 # Password validation

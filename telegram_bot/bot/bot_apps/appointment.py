@@ -533,11 +533,6 @@ def setup(bot):
 
 
 
-
-
-
-
-
     function_map = {
         'appointment': appointment,
         'previous_contact': previous_contact,

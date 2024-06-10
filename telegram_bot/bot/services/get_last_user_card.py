@@ -16,8 +16,11 @@ def get_latest_record(from_user_id):
             'aidcall': latest_aidcall,
             'intervention': latest_intervention
         }
+        try:
+            latest_time = max(filter(None, latest_times.values()))
+        except ValueError:
+            return False
 
-        latest_time = max(filter(None, latest_times.values()))
 
         if latest_time == latest_appointment:
             return Appointments.objects.filter(user=user, created_at=latest_time).first(), "appointment"

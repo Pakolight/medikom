@@ -68,7 +68,7 @@ class RedisStoreg():
             r.hset(f'user{user_id}', 'chat', json.dumps(chat_dict))
         else:
             r.hset(f'user{user_id}', 'chat', new_chat)
-
+    @logger.catch
     async def save_chat_msgid_for_delete(self, user_id, msg_index):
         indexes_list_json = r.hget(f'user{user_id}', 'idex_delete')
         new_index = [msg_index, ]

@@ -1,6 +1,4 @@
 from django.db import models
-from asgiref.sync import sync_to_async
-
 
 
 class UsersBot(models.Model):
@@ -54,6 +52,7 @@ class Appointments(models.Model):
     index_message = models.CharField(max_length=64, verbose_name="phone from users massage of calls", null=True)
     chat = models.JSONField(null=True)
     user = models.ForeignKey(to=UsersBot, on_delete=models.PROTECT)
+
 
     def __str__(self):
         return f"{self.first_name} {self.last_name}"

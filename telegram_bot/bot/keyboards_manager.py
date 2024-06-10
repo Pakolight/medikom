@@ -193,3 +193,18 @@ class CreateButton():
         else:
             logger.error(f"Status inline_keyboard Error")
 
+    async def comand_keyboard_chating(self, user_id):
+        chat_uuid = await RedisStoreg().get_user_detail(user_id, "chat_uuid")
+
+        connection_date = json.dumps({
+                                        "user_id": user_id,
+                                        "button": "in_chat",
+                                        "chat_id": chat_uuid
+        })
+
+        inline_keyboard = InlineKeyboardMarkup(row_width=1)
+        inline_button3 = InlineKeyboardButton(buttons.contact_with_user, callback_data=connection_date)
+        inline_keyboard.add(inline_button3, )
+        return inline_keyboard
+
+

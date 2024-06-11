@@ -46,6 +46,8 @@ class MyStates(StatesGroup):
 
 
 def setup(bot):
+
+
     @bot.callback_query_handler(func=lambda call: True)
     @logger.catch
     async def callback_query(call):
@@ -351,9 +353,17 @@ def setup(bot):
                                         text=f"⬆️ПЕРЕСЛАНО⬆️\n\n{call.message.html_text}",
                                         parse_mode="HTML", reply_markup=comands)
 
+    async def get_chat(open_user_chat_id, ):
+        chat = ""
+        chat_dict_json = await RedisStoreg().get_user_detail(open_user_chat_id, "chat", "chat")
+        if chat_dict_json:
+            chat_dict = json.loads(chat_dict_json)
+            for sender, message in chat_dict.items():
+                chat += f"<b>{sender}</b>\n{message}\n"
+        await RedisStoreg().save_chat_to_redis(open_user_chat_id)
     @bot.message_handler(state=MyStates.operator_in_chat)
     @logger.catch
-    async def in_chat(self):
+    async def operator_in_chat(self):
         open_user_chat_id = int(await RedisStoreg().get_user_detail(self.from_user.id, 'open_user_chat_id'))
         await bot.send_message(open_user_chat_id, self.text, )
         await bot.delete_state(self.from_user.id, self.chat.id)
@@ -361,8 +371,7 @@ def setup(bot):
 
     @bot.message_handler(state=MyStates.user_in_chat)
     @logger.catch
-    async def in_chat(self):
-
+    async def user_in_chat(self):
         comands = await CreateButton().comand_keyboard_chating(self.from_user.id, )
         latest_record = await get_latest_record(self.from_user.id)
         open_operator_chat_id = await RedisStoreg().get_user_detail(self.from_user.id, 'open_operator_chat_id')
@@ -377,9 +386,14 @@ def setup(bot):
                 await bot.delete_message(open_operator_chat_id, int(message_to_delete))
             except ApiTelegramException as e:
                 pass
+        message_text = self.html_text
+        chat = get_chat(self.chat.id)
         message_to_delete = await bot.send_message(chat_id=open_operator_chat_id,
                                text=text_of_messages.text_admin_15,
                                reply_to_message_id=str(latest_record[0].index_message), reply_markup=comands)
+        await bot.edit_message_text(chat_id=self.chat.id, message_id=message_id,
+                                    text=f"{message_text}\n\n{chat}",
+                                    parse_mode="HTML", reply_markup=comands)
         await RedisStoreg().save_message_to_dellet(self.from_user.id, message_to_delete.id)
 
 
@@ -402,6 +416,9 @@ def setup(bot):
             await bot.send_message(open_operator_chat_id, f"Unsupported message type: {self.content_type}")
             # await bot.delete_state(self.from_user.id, self.chat.id)
 
+
+
+
     @bot.message_handler(func=lambda msg: msg.text not in all_buttons )
     @bot.message_handler(content_types=['photo'])
     @bot.message_handler(content_types=['video'])
@@ -422,7 +439,7 @@ def setup(bot):
                 r.hset(f"user{self.from_user.id}", 'open_user_chat_id', self.from_user.id)
                 r.hset(f"user{self.from_user.id}", 'message_id', latest_record[0].index_message)
                 await bot.set_state(self.chat.id, MyStates.user_in_chat, chat_id=self.chat.id)
-                await in_chat(self)
+                await user_in_chat(self)
         else:
             return ContinueHandling()
         # else:

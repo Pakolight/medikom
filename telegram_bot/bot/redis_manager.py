@@ -58,7 +58,7 @@ class RedisStoreg():
             r.hset(f'chatuser{user_id}', 'chat', json.dumps(chat_dict))
         else:
             r.hset(f'chatuser{user_id}', 'chat', json.dumps(new_massage))
-    async def save_chat_to_db(self, user_id, ):
+    async def save_chat_to_redis(self, user_id, ):
         chat = r.hget(f'user{user_id}', 'chat')
         new_chat = r.hget(f'chatuser{user_id}', 'chat')
 

@@ -93,6 +93,7 @@ class CreateButton():
         phone = await RedisStoreg().get_user_detail(user_id, "phone_telega")
         username = await RedisStoreg().get_user_detail(user_id, "username")
         link = GetLink().create_link(phone, username)
+        chat_history = f"https://medikom-app-600e0dc29eee.herokuapp.com/chats/?model={types_of_reference}&id={chat_uuid}"
 
 
         async def get_keyboard(status,):
@@ -137,12 +138,13 @@ class CreateButton():
 
                     inline_keyboard = InlineKeyboardMarkup(row_width=1)
                     inline_forward = InlineKeyboardButton(buttons.forward_to_hospitalization, callback_data=forward)
+                    inline_button_chat = InlineKeyboardButton(buttons.chat_history, url=chat_history)
                     inline_button0 = InlineKeyboardButton(buttons.contact_with_user_main, url=link)
                     inline_button1 = InlineKeyboardButton(btn_call_confirmed, callback_data=confirmed)
                     inline_button2 = InlineKeyboardButton(btn_call_rejected, callback_data=rejected)
                     inline_button3 = InlineKeyboardButton(buttons.contact_with_user, callback_data=connection_date)
                     inline_button4 = InlineKeyboardButton(buttons.block, callback_data=block)
-                    inline_keyboard.add( inline_button0, inline_forward, inline_button1, inline_button2, inline_button3, inline_button4)
+                    inline_keyboard.add( inline_button0, inline_forward, inline_button1, inline_button2, inline_button3, inline_button_chat, inline_button4)
                     return inline_keyboard
                 else:
                     btn_call_confirmed = buttons.call_confirmed
@@ -150,12 +152,13 @@ class CreateButton():
 
 
                     inline_keyboard = InlineKeyboardMarkup(row_width=1)
+                    inline_button_chat = InlineKeyboardButton(buttons.chat_history, url=chat_history)
                     inline_button0 = InlineKeyboardButton(buttons.contact_with_user_main, url=link)
                     inline_button1 = InlineKeyboardButton(btn_call_confirmed, callback_data=confirmed)
                     inline_button2 = InlineKeyboardButton(btn_call_rejected, callback_data=rejected)
                     inline_button3 = InlineKeyboardButton(buttons.contact_with_user, callback_data=connection_date)
                     inline_button4 = InlineKeyboardButton(buttons.block, callback_data=block)
-                    inline_keyboard.add(inline_button0, inline_button1, inline_button2, inline_button3, inline_button4)
+                    inline_keyboard.add(inline_button0, inline_button1, inline_button2, inline_button3, inline_button_chat, inline_button4)
                     return inline_keyboard
             elif status == "close" or status == "rejected":
                 close = json.dumps({
@@ -163,10 +166,11 @@ class CreateButton():
                     "button": "block",
                 })
                 inline_keyboard = InlineKeyboardMarkup(row_width=1)
+                inline_button_chat = InlineKeyboardButton(buttons.chat_history, url=chat_history)
                 inline_button0 = InlineKeyboardButton(buttons.contact_with_user_main, url=link)
                 inline_button1 = InlineKeyboardButton(buttons.contact_with_user, callback_data=connection_date)
                 inline_button2 = InlineKeyboardButton(buttons.block, callback_data=close)
-                inline_keyboard.add(inline_button0, inline_button1, inline_button2)
+                inline_keyboard.add(inline_button0, inline_button1, inline_button_chat, inline_button2)
                 return inline_keyboard
             elif "block" in {status, }:
 
@@ -175,10 +179,11 @@ class CreateButton():
                     "button": "unlok",
                 })
                 inline_keyboard = InlineKeyboardMarkup(row_width=1)
+                inline_button_chat = InlineKeyboardButton(buttons.chat_history, url=chat_history)
                 inline_button0 = InlineKeyboardButton(buttons.contact_with_user_main, url=link)
                 inline_button1 = InlineKeyboardButton(buttons.contact_with_user, callback_data=connection_date)
                 inline_button2 = InlineKeyboardButton(buttons.unlock, callback_data=unblock)
-                inline_keyboard.add(inline_button0, inline_button1, inline_button2)
+                inline_keyboard.add(inline_button0, inline_button1, inline_button_chat, inline_button2)
                 return inline_keyboard
 
         if types_of_reference == "aid":

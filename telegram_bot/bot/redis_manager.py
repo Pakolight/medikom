@@ -32,7 +32,7 @@ class RedisStoreg():
                 'status_intervention', 'intervention_specialist', 'intervention_coments', 'intervention_first_name',
                 'intervention_last_name', 'intervention_middle_name', 'intervention_username', 'operator_intervention',
 
-                'chat_id', 'chat'
+                'chat_id', 'chat', "html_text"
 
                 ]
 
@@ -46,7 +46,7 @@ class RedisStoreg():
                 user_details[key] = decoded_value
         return user_details
 
-    async def save_chat(self, user_id, sender, message):
+    async def save_chat(self, user_id: int, sender: str, message: str):
         chat = r.hget(f'chatuser{user_id}', 'chat')
         now = datetime.now()
         date_time_str = now.strftime("%Y-%m-%d %H:%M:%S")
@@ -78,7 +78,6 @@ class RedisStoreg():
             r.hset(f'user{user_id}', 'idex_delete', json.dumps(indexes_list))
         else:
             r.hset(f'user{user_id}', 'idex_delete', json.dumps(new_index))
-
 
     @logger.catch
     async def get_user_detail(self, user_id, key: str, prefix=""):

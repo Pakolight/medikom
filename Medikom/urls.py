@@ -20,7 +20,7 @@ from rest_framework import routers
 from django.shortcuts import redirect
 
 from api.views import UsersBotModelSetView, UsersBotMonitorsData
-from telegram_bot.views import index
+from telegram_bot.views import index, chat
 
 router = routers.DefaultRouter()
 router.register(r'api', UsersBotModelSetView)
@@ -28,6 +28,7 @@ router.register(r'api', UsersBotModelSetView)
 urlpatterns = [
     path('admin/', admin.site.urls),
     path('users/', include(router.urls)),
+    path('chats/', chat),
     path('', lambda request: redirect('/admin/', permanent=False)),
     path('medikom/tableDta/', UsersBotMonitorsData.as_view(), name='tableDta'),
     path('medikom/tableDta/', UsersBotMonitorsData.as_view(), name='filterDta')

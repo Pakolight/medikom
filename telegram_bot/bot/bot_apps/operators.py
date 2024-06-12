@@ -20,7 +20,7 @@ from telebot.types import ReplyKeyboardRemove as KBRemove
 from telebot.types import KeyboardButton as RB
 from telebot.asyncio_helper import ApiTelegramException
 
-
+from datetime import datetime
 from Medikom.settings import DEBUG
 from Medikom.settings import GROUP_HOSPITALIZATION, GROUP_APPOINTMENTS, GROUP_AID_CALL
 
@@ -46,7 +46,12 @@ class MyStates(StatesGroup):
 
 
 def setup(bot):
-
+    async def save_to_db(corent_model, user_id, option, data=False):
+        chat_uuid = await RedisStoreg().get_user_detail(user_id, "chat_uuid")
+        user = await sync_to_async(corent_model.objects.get)(id=int(chat_uuid))
+        data_for_save = await RedisStoreg().get_user_detail(user_id, option)
+        setattr(user, option, data_for_save)
+        await sync_to_async(user.save)()
 
     @bot.callback_query_handler(func=lambda call: True)
     @logger.catch
@@ -55,23 +60,6 @@ def setup(bot):
         user_id = data['user_id']
         user = await sync_to_async(UsersBot.objects.get)(from_user_id=user_id)
         types_of_reference = await RedisStoreg().get_user_detail(user_id, 'types_of_reference')
-
-        async def save_to_db(corent_model, user_id, option, ):
-            data_for_save = await RedisStoreg().get_user_detail(user_id, option)
-            chat_uuid = await RedisStoreg().get_user_detail(user_id, "chat_uuid")
-            user = await sync_to_async(corent_model.objects.get)(id=int(chat_uuid))
-            setattr(user, option, data_for_save)
-            await sync_to_async(user.save)()
-
-            if option == "chat":
-                await bot.delete_state(int(user_id), int(user_id))
-                keyboard = KB(resize_keyboard=True, row_width=1)
-                btn_1 = RB(text=buttons.main_menu)
-                keyboard.row(btn_1, )
-
-                await bot.send_message(int(user_id), f"<b>{text_of_messages.text_admin_13}</b>",
-                                       parse_mode="HTML",
-                                       reply_markup=keyboard)
 
         if data.get('button') == 'аccept':
             if types_of_reference == "aid":
@@ -85,6 +73,7 @@ def setup(bot):
                                              await RedisStoreg().get_user_detail(user_id, "operator"))
                 card_user = await gather.gather_data_for_group(await RedisStoreg().get_details_call(user_id,), status)
                 comands = await CreateButton().comand_keyboard(user_id, )
+                r.hset(f"user{user_id}", 'html_text', f"{status}\n\n{card_user}")
 
                 await bot.edit_message_text(chat_id=call.message.chat.id, message_id=massage_user, text=f"{card_user}",
                                             parse_mode="HTML", reply_markup=comands)
@@ -93,6 +82,7 @@ def setup(bot):
                 r.hset(f'user{user_id}', 'status_appointment', 'take')
                 r.hset(f'user{user_id}', 'status', 'take')
                 r.hset(f"user{user_id}", 'operator_appointment', f'@{call.from_user.username}')
+                r.hset(f"user{user_id}", 'html_text', call.message.html_text)
                 await save_to_db(Appointments, user_id, "status", )
                 massage_user = await RedisStoreg().get_user_detail(user_id, "index_message_appointment")
 
@@ -107,6 +97,7 @@ def setup(bot):
                 r.hset(f'user{user_id}', 'status_intervention', 'take')
                 r.hset(f'user{user_id}', 'status', 'take')
                 r.hset(f"user{user_id}", 'operator_intervention', f'@{call.from_user.username}')
+                r.hset(f"user{user_id}", 'html_text', call.message.html_text)
                 await save_to_db(Intervention, user_id, "status", )
 
                 massage_user = await RedisStoreg().get_user_detail(user_id, "index_message_appointment")
@@ -132,7 +123,14 @@ def setup(bot):
                                              await RedisStoreg().get_user_detail(user_id, "operator"))
                 card_user = (call.message.html_text).replace("⏳<b>В ОБРОБЦІ</b>⏳\n\n", "")
                 comands = await CreateButton().comand_keyboard(user_id, )
-                await save_to_db(AidCalls, user_id, "chat")
+                await bot.delete_state(int(user_id), int(user_id))
+                keyboard = KB(resize_keyboard=True, row_width=1)
+                btn_1 = RB(text=buttons.main_menu)
+                keyboard.row(btn_1, )
+
+                await bot.send_message(int(user_id), f"<b>{text_of_messages.text_admin_13}</b>",
+                                       parse_mode="HTML",
+                                       reply_markup=keyboard)
                 await bot.edit_message_text(chat_id=call.message.chat.id, message_id=massage_user, text=f"{status}\n{card_user}",
                                             parse_mode="HTML", reply_markup=comands)
             elif types_of_reference == "appointment":
@@ -147,7 +145,14 @@ def setup(bot):
                 card_user = (call.message.html_text).replace("⏳<b>В ОБРОБЦІ</b>⏳\n\n", "")
                 comands = await CreateButton().comand_keyboard(user_id, )
 
-                await save_to_db(Appointments, user_id, "chat")
+                await bot.delete_state(int(user_id), int(user_id))
+                keyboard = KB(resize_keyboard=True, row_width=1)
+                btn_1 = RB(text=buttons.main_menu)
+                keyboard.row(btn_1, )
+
+                await bot.send_message(int(user_id), f"<b>{text_of_messages.text_admin_13}</b>",
+                                       parse_mode="HTML",
+                                       reply_markup=keyboard)
                 await bot.edit_message_text(chat_id=call.message.chat.id, message_id=massage_user,
                                             text=f"{status}\n{card_user}",
                                             parse_mode="HTML", reply_markup=comands)
@@ -163,8 +168,14 @@ def setup(bot):
                 status = await gather.status(user_id)
                 card_user = (call.message.html_text).replace("⏳<b>В ОБРОБЦІ</b>⏳\n\n", "")
                 comands = await CreateButton().comand_keyboard(user_id, )
-                await save_to_db(Intervention, user_id, 'chat')
+                await bot.delete_state(int(user_id), int(user_id))
+                keyboard = KB(resize_keyboard=True, row_width=1)
+                btn_1 = RB(text=buttons.main_menu)
+                keyboard.row(btn_1, )
 
+                await bot.send_message(int(user_id), f"<b>{text_of_messages.text_admin_13}</b>",
+                                       parse_mode="HTML",
+                                       reply_markup=keyboard)
                 await bot.edit_message_text(chat_id=call.message.chat.id, message_id=massage_user,
                                             text=f"{status}\n{card_user}",
                                             parse_mode="HTML", reply_markup=comands)
@@ -182,7 +193,14 @@ def setup(bot):
                                              await RedisStoreg().get_user_detail(user_id, "operator"))
                 card_user = (call.message.html_text).replace("⏳<b>В ОБРОБЦІ</b>⏳\n\n", "")
                 comands = await CreateButton().comand_keyboard(user_id, )
-                await save_to_db(AidCalls, user_id, "chat")
+                await bot.delete_state(int(user_id), int(user_id))
+                keyboard = KB(resize_keyboard=True, row_width=1)
+                btn_1 = RB(text=buttons.main_menu)
+                keyboard.row(btn_1, )
+
+                await bot.send_message(int(user_id), f"<b>{text_of_messages.text_admin_13}</b>",
+                                       parse_mode="HTML",
+                                       reply_markup=keyboard)
                 await bot.edit_message_text(chat_id=call.message.chat.id, message_id=massage_user, text=f"{status}\n{card_user}",
                                             parse_mode="HTML", reply_markup=comands)
             elif types_of_reference == "appointment":
@@ -198,7 +216,14 @@ def setup(bot):
                 card_user = (call.message.html_text).replace("⏳<b>В ОБРОБЦІ</b>⏳\n\n", "")
                 comands = await CreateButton().comand_keyboard(user_id, )
 
-                await save_to_db(Appointments, user_id, "chat")
+                await bot.delete_state(int(user_id), int(user_id))
+                keyboard = KB(resize_keyboard=True, row_width=1)
+                btn_1 = RB(text=buttons.main_menu)
+                keyboard.row(btn_1, )
+
+                await bot.send_message(int(user_id), f"<b>{text_of_messages.text_admin_13}</b>",
+                                       parse_mode="HTML",
+                                       reply_markup=keyboard)
                 await bot.edit_message_text(chat_id=call.message.chat.id, message_id=massage_user,
                                             text=f"{status}\n{card_user}",
                                             parse_mode="HTML", reply_markup=comands)
@@ -213,8 +238,14 @@ def setup(bot):
                 status = await gather.status(user_id)
                 card_user = (call.message.html_text).replace("⏳<b>В ОБРОБЦІ</b>⏳\n\n", "")
                 comands = await CreateButton().comand_keyboard(user_id, )
-                await save_to_db(Intervention, user_id, "chat")
+                await bot.delete_state(int(user_id), int(user_id))
+                keyboard = KB(resize_keyboard=True, row_width=1)
+                btn_1 = RB(text=buttons.main_menu)
+                keyboard.row(btn_1, )
 
+                await bot.send_message(int(user_id), f"<b>{text_of_messages.text_admin_13}</b>",
+                                       parse_mode="HTML",
+                                       reply_markup=keyboard)
                 await bot.edit_message_text(chat_id=call.message.chat.id, message_id=massage_user,
                                             text=f"{status}\n{card_user}",
                                             parse_mode="HTML", reply_markup=comands)
@@ -353,26 +384,79 @@ def setup(bot):
                                         text=f"⬆️ПЕРЕСЛАНО⬆️\n\n{call.message.html_text}",
                                         parse_mode="HTML", reply_markup=comands)
 
-    async def get_chat(open_user_chat_id, ):
-        chat = ""
-        chat_dict_json = await RedisStoreg().get_user_detail(open_user_chat_id, "chat", "chat")
-        if chat_dict_json:
-            chat_dict = json.loads(chat_dict_json)
-            for sender, message in chat_dict.items():
-                chat += f"<b>{sender}</b>\n{message}\n"
-        await RedisStoreg().save_chat_to_redis(open_user_chat_id)
+    async def save_chat(open_user_chat_id, sender, message, latest_record):
+        chat = {}
+        chat_db = latest_record[0].chat
+        now = datetime.now()
+        date_time_str = now.strftime("%d-%m-%Y %H:%M:%S")
+        new_massage = {f"{sender}\n{date_time_str}": message}
+        if chat_db:
+            chat = chat_db
+            chat.update(new_massage)
+        else:
+            chat = new_massage
+        # await save_to_db(latest_record[2], open_user_chat_id, "chat", chat)
+        latest_record[0].chat = chat
+        await sync_to_async(latest_record[0].save)()
+        return chat
     @bot.message_handler(state=MyStates.operator_in_chat)
     @logger.catch
     async def operator_in_chat(self):
         open_user_chat_id = int(await RedisStoreg().get_user_detail(self.from_user.id, 'open_user_chat_id'))
-        await bot.send_message(open_user_chat_id, self.text, )
+        latest_record = await get_latest_record(open_user_chat_id)
         await bot.delete_state(self.from_user.id, self.chat.id)
         await bot.delete_state(int(open_user_chat_id), str(open_user_chat_id))
 
+        if self.content_type == 'text':
+            await bot.send_message(open_user_chat_id, self.text)
+            await save_chat(open_user_chat_id, "Оператор", self.text, latest_record)
+        elif self.content_type == 'photo':
+            file_id = self.photo[-1].file_id
+            file_info = await bot.get_file(file_id)
+            file_url = f'https://api.telegram.org/file/bot{bot.token}/{file_info.file_path}'
+            await save_chat(open_user_chat_id, "Оператор", file_url, latest_record)
+            await bot.send_photo(open_user_chat_id, file_id, caption=self.caption,
+                                 reply_to_message_id=str(latest_record[0].index_message))
+        elif self.content_type == 'video':
+            file_id = self.video.file_id
+            file_info = await bot.get_file(file_id)
+            file_url = f'https://api.telegram.org/file/bot{bot.token}/{file_info.file_path}'
+            await save_chat(open_user_chat_id, "Оператор", file_url, latest_record)
+            await bot.send_video(open_user_chat_id, file_id, caption=self.caption,
+                                 reply_to_message_id=str(latest_record[0].index_message))
+        elif self.content_type == 'document':
+            file_id = self.document.file_id
+            file_info = await bot.get_file(file_id)
+            file_url = f'https://api.telegram.org/file/bot{bot.token}/{file_info.file_path}'
+            await save_chat(open_user_chat_id, "Оператор", file_url, latest_record)
+            await bot.send_document(open_user_chat_id, file_id, caption=self.caption,
+                                    reply_to_message_id=str(latest_record[0].index_message))
+        elif self.content_type == 'audio':
+            file_id = self.audio.file_id
+            file_info = await bot.get_file(file_id)
+            file_url = f'https://api.telegram.org/file/bot{bot.token}/{file_info.file_path}'
+            await save_chat(open_user_chat_id, "Оператор", file_url, latest_record)
+            await bot.send_audio(open_user_chat_id, file_id, caption=self.caption,
+                                 reply_to_message_id=str(latest_record[0].index_message))
+        elif self.content_type == 'voice':
+            file_id = self.voice.file_id
+            file_info = await bot.get_file(file_id)
+            file_url = f'https://api.telegram.org/file/bot{bot.token}/{file_info.file_path}'
+            await save_chat(open_user_chat_id, "Оператор", file_url, latest_record)
+            await bot.send_voice(open_user_chat_id, file_id, caption=self.caption,
+                                 reply_to_message_id=str(latest_record[0].index_message))
+        elif self.content_type == 'sticker':
+            file_id = self.sticker.file_id
+            file_info = await bot.get_file(file_id)
+            file_url = f'https://api.telegram.org/file/bot{bot.token}/{file_info.file_path}'
+            await save_chat(open_user_chat_id, "Оператор", file_url, latest_record)
+            await bot.send_sticker(open_user_chat_id, file_id, reply_to_message_id=str(latest_record[0].index_message))
+        else:
+            await bot.send_message(open_user_chat_id, f"Unsupported message type: {self.content_type}")
     @bot.message_handler(state=MyStates.user_in_chat)
     @logger.catch
     async def user_in_chat(self):
-        comands = await CreateButton().comand_keyboard_chating(self.from_user.id, )
+        comands_chat = await CreateButton().comand_keyboard_chating(self.from_user.id, )
         latest_record = await get_latest_record(self.from_user.id)
         open_operator_chat_id = await RedisStoreg().get_user_detail(self.from_user.id, 'open_operator_chat_id')
         try:
@@ -386,35 +470,66 @@ def setup(bot):
                 await bot.delete_message(open_operator_chat_id, int(message_to_delete))
             except ApiTelegramException as e:
                 pass
-        message_text = self.html_text
-        chat = get_chat(self.chat.id)
+        # saving new message and geting cat for edit maessage
+
+
         message_to_delete = await bot.send_message(chat_id=open_operator_chat_id,
                                text=text_of_messages.text_admin_15,
-                               reply_to_message_id=str(latest_record[0].index_message), reply_markup=comands)
-        await bot.edit_message_text(chat_id=self.chat.id, message_id=message_id,
-                                    text=f"{message_text}\n\n{chat}",
-                                    parse_mode="HTML", reply_markup=comands)
+                               reply_to_message_id=str(latest_record[0].index_message), reply_markup=comands_chat)
+
         await RedisStoreg().save_message_to_dellet(self.from_user.id, message_to_delete.id)
 
 
         # Обработка различных типов содержимого
         if self.content_type == 'text':
             await bot.forward_message(open_operator_chat_id, self.chat.id, self.message_id)
+            await save_chat(self.chat.id, self.from_user.username, self.text, latest_record)
         elif self.content_type == 'photo':
-            await bot.send_photo(open_operator_chat_id, self.photo[-1].file_id, caption=self.caption, reply_to_message_id=str(latest_record[0].index_message))
+            file_id = self.photo[-1].file_id
+            file_info = await bot.get_file(file_id)
+            file_url = f'https://api.telegram.org/file/bot{bot.token}/{file_info.file_path}'
+            await save_chat(self.chat.id, self.from_user.username, file_url, latest_record)
+            await bot.send_photo(open_operator_chat_id, file_id, caption=self.caption,
+                                 reply_to_message_id=str(latest_record[0].index_message))
+
         elif self.content_type == 'video':
-            await bot.send_video(open_operator_chat_id, self.video.file_id, caption=self.caption, reply_to_message_id=str(latest_record[0].index_message))
+            file_id = self.video.file_id
+            file_info = await bot.get_file(file_id)
+            file_url = f'https://api.telegram.org/file/bot{bot.token}/{file_info.file_path}'
+            await save_chat(self.chat.id, self.from_user.username, file_url, latest_record)
+            await bot.send_video(open_operator_chat_id, file_id, caption=self.caption,
+                                 reply_to_message_id=str(latest_record[0].index_message))
+
         elif self.content_type == 'document':
-            await bot.send_document(open_operator_chat_id, self.document.file_id, caption=self.caption, reply_to_message_id=str(latest_record[0].index_message))
+            file_id = self.document.file_id
+            file_info = await bot.get_file(file_id)
+            file_url = f'https://api.telegram.org/file/bot{bot.token}/{file_info.file_path}'
+            await save_chat(self.chat.id, self.from_user.username, file_url, latest_record)
+            await bot.send_document(open_operator_chat_id, file_id, caption=self.caption,
+                                    reply_to_message_id=str(latest_record[0].index_message))
         elif self.content_type == 'audio':
-            await bot.send_audio(open_operator_chat_id, self.audio.file_id, caption=self.caption, reply_to_message_id=str(latest_record[0].index_message))
+            file_id = self.audio.file_id
+            file_info = await bot.get_file(file_id)
+            file_url = f'https://api.telegram.org/file/bot{bot.token}/{file_info.file_path}'
+            await save_chat(self.chat.id, self.from_user.username, file_url, latest_record)
+            await bot.send_audio(open_operator_chat_id, file_id, caption=self.caption,
+                                 reply_to_message_id=str(latest_record[0].index_message))
         elif self.content_type == 'voice':
-            await bot.send_voice(open_operator_chat_id, self.voice.file_id, caption=self.caption, reply_to_message_id=str(latest_record[0].index_message))
+            file_id = self.voice.file_id
+            file_info = await bot.get_file(file_id)
+            file_url = f'https://api.telegram.org/file/bot{bot.token}/{file_info.file_path}'
+            await save_chat(self.chat.id, self.from_user.username, file_url, latest_record)
+            await bot.send_voice(open_operator_chat_id, file_id, caption=self.caption,
+                                 reply_to_message_id=str(latest_record[0].index_message))
         elif self.content_type == 'sticker':
-            await bot.send_sticker(open_operator_chat_id, self.sticker.file_id, reply_to_message_id=str(latest_record[0].index_message))
+            file_id = self.sticker.file_id
+            file_info = await bot.get_file(file_id)
+            file_url = f'https://api.telegram.org/file/bot{bot.token}/{file_info.file_path}'
+            await save_chat(self.chat.id, self.from_user.username, file_url, latest_record)
+            await bot.send_sticker(open_operator_chat_id, file_id,
+                                   reply_to_message_id=str(latest_record[0].index_message))
         else:
             await bot.send_message(open_operator_chat_id, f"Unsupported message type: {self.content_type}")
-            # await bot.delete_state(self.from_user.id, self.chat.id)
 
 
 

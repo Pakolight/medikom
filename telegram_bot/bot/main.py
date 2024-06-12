@@ -8,6 +8,7 @@ from telebot.async_telebot import AsyncTeleBot
 from telebot import asyncio_filters
 from telebot.asyncio_storage import StateMemoryStorage
 from notifiers.logging import NotificationHandler
+from Medikom.settings import DEBUG
 
 os.environ.setdefault('DJANGO_SETTINGS_MODULE', 'Medikom.settings')
 django.setup()
@@ -30,9 +31,11 @@ async def setup_apps():
     # notifier.notify(message="The application is running!", **params)
 
     # Be alerted on each error message
-
-    handler = NotificationHandler("telegram", defaults=params)
-    logger.add(handler, level="ERROR")
+    if DEBUG:
+        pass
+    else:
+        handler = NotificationHandler("telegram", defaults=params)
+        logger.add(handler, level="ERROR")
 
     for app in BOT_INSTALLED_APPS:
         module = importlib.import_module(app)

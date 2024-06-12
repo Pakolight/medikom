@@ -23,7 +23,7 @@ DEBUG = False
 if DEBUG:
     ALLOWED_HOSTS = ['127.0.0.1', 'localhost']
 else:
-    ALLOWED_HOSTS = ['medikom-app-600e0dc29eee.herokuapp.com', 'medikom-app-600e0dc29eee.herokuapp.com']
+    ALLOWED_HOSTS = ['medikom-app-600e0dc29eee.herokuapp.com']
 
 
 # Application definition

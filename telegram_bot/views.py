@@ -18,11 +18,11 @@ def chat(request):
 
 
     model_type = request.GET.get('model', None)
-    index_message = request.GET.get('index', None)
+    id = request.GET.get('id', None)
 
-    records = get_records_based_on_model_type(model_type, index_message)
+    records = get_records_based_on_model_type(model_type, id)
     context = {"user": records}
 
 
-    return render(request, './chats.html', context)  # replace 'your_template.html' with your actual template name
+    return render(request, './chats.html', context)
 

@@ -11,6 +11,7 @@ import telegram_bot.bot.text_of_messages as text_of_messages
 import telegram_bot.bot.buttons as buttons
 from telegram_bot.bot.redis_manager import RedisStoreg
 from Medikom.settings import DEBUG
+from telebot.types import ReplyKeyboardRemove
 from telegram_bot.bot.services.get_gift import get_random_gif
 
 import environ
@@ -40,6 +41,13 @@ def setup(bot):
     #         await bot.send_animation(chat_id=self.chat.id, animation=get_random_gif())
     #     except:
     #         logger.error("Failed to send GIF")
+    @bot.message_handler(commands=['clearbtn'])
+    async def clear_button_handler(message):
+        try:
+            await bot.send_message(message.chat.id, "Клавиатура удалена", reply_markup=ReplyKeyboardRemove())
+            logger.info(f"Removed keyboard for chat id: {message.chat.id}")
+        except Exception as e:
+            logger.error(f"Error removing keyboard: {e}")
     @bot.message_handler(commands=['get_chat_id'])
     async def send_chat_id(message):
         await bot.reply_to(message, f"ID этого чата: {message.chat.id}")

@@ -51,7 +51,7 @@ def setup(bot):
             inline_button2 = InlineKeyboardButton(buttons.admin_link_1, url="https://medikom-web-2b5bff6d5279.herokuapp.com/")
             inline_keyboard.add(inline_button1, inline_button2)
             await bot.delete_state(self.from_user.id, self.chat.id)
-            await bot.send_message(self.chat.id, text_of_messages.admin, parse_mode="Markdown",
+            await bot.send_message(self.chat.id, text_of_messages.admin, parse_mode="HTML",
                                    reply_markup=inline_keyboard, )
 
     @bot.message_handler(commands=['clearbtn'])

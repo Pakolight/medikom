@@ -5,12 +5,14 @@ from asgiref.sync import sync_to_async
 
 from telebot.types import ReplyKeyboardMarkup as KB
 from telebot.types import KeyboardButton as RB
+from telebot.types import InlineKeyboardMarkup
+from telebot.types import InlineKeyboardButton
 
 from telegram_bot.models import UsersBot
 import telegram_bot.bot.text_of_messages as text_of_messages
 import telegram_bot.bot.buttons as buttons
 from telegram_bot.bot.redis_manager import RedisStoreg
-from Medikom.settings import DEBUG
+from Medikom.settings import DEBUG, admins
 from telebot.types import ReplyKeyboardRemove
 from telegram_bot.bot.services.get_gift import get_random_gif
 
@@ -41,6 +43,17 @@ def setup(bot):
     #         await bot.send_animation(chat_id=self.chat.id, animation=get_random_gif())
     #     except:
     #         logger.error("Failed to send GIF")
+    @bot.message_handler(commands=['admin'])
+    async def admin(self):
+        if self.from_user.id in admins:
+            inline_keyboard = InlineKeyboardMarkup(row_width=1)
+            inline_button1 = InlineKeyboardButton(buttons.admin_link_2, url="https://medikom-app-600e0dc29eee.herokuapp.com/admin/")
+            inline_button2 = InlineKeyboardButton(buttons.admin_link_1, url="https://medikom-web-2b5bff6d5279.herokuapp.com/")
+            inline_keyboard.add(inline_button1, inline_button2)
+            await bot.delete_state(self.from_user.id, self.chat.id)
+            await bot.send_message(self.chat.id, text_of_messages.admin, parse_mode="Markdown",
+                                   reply_markup=inline_keyboard, )
+
     @bot.message_handler(commands=['clearbtn'])
     async def clear_button_handler(message):
         try:

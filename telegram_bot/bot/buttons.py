@@ -138,6 +138,9 @@ intervention_specialist = "Змінити напрямок"
 intervention_phone = "Змінити номер телефону"
 аccept_the_intervention = "Так, все вірно"
 
+admin_link_1 = "Статичная панель"
+admin_link_2 = "Расширена панель"
+
 #operator
 
 close_chat = "Закрити чат"
@@ -241,5 +244,7 @@ all_buttons = {
     intervention_specialist,
     intervention_phone,
     аccept_the_intervention,
-    close_chat
+    close_chat,
+    admin_link_1,
+    admin_link_2,
 }

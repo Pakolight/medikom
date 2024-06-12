@@ -138,8 +138,8 @@ intervention_specialist = "Змінити напрямок"
 intervention_phone = "Змінити номер телефону"
 аccept_the_intervention = "Так, все вірно"
 
-admin_link_1 = "Статичная панель"
-admin_link_2 = "Расширена панель"
+admin_link_1 = "Статична панель"
+admin_link_2 = "Повне адміністрування"
 
 #operator
 

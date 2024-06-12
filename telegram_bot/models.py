@@ -10,7 +10,9 @@ class UsersBot(models.Model):
     is_bot = models.BooleanField(default=False)
     ban = models.BooleanField(default=False)
     ban_id = models.CharField(max_length=128, verbose_name="user id_message from telegram",)
-
+    class Meta:
+        verbose_name = "_ Усі користувачі _"
+        verbose_name_plural = "_ Усі користувачі _"
     def __str__(self):
         return f"{self.first_name} {self.last_name}"
 
@@ -33,6 +35,9 @@ class AidCalls(models.Model):
     chat = models.JSONField(null=True)
     user = models.ForeignKey(to=UsersBot, on_delete=models.PROTECT)
 
+    class Meta:
+        verbose_name = "Швидка"
+        verbose_name_plural = "Швидка"
     def __str__(self):
         return f"{self.user.first_name} {self.user.last_name}"
 
@@ -53,7 +58,9 @@ class Appointments(models.Model):
     chat = models.JSONField(null=True)
     user = models.ForeignKey(to=UsersBot, on_delete=models.PROTECT)
 
-
+    class Meta:
+        verbose_name = "Консультації"
+        verbose_name_plural = "Консультації"
     def __str__(self):
         return f"{self.first_name} {self.last_name}"
 
@@ -71,7 +78,9 @@ class Intervention(models.Model):
     index_message = models.CharField(max_length=64, verbose_name="phone from users massage of calls", null=True)
     chat = models.JSONField(null=True)
     user = models.ForeignKey(to=UsersBot, on_delete=models.PROTECT)
-
+    class Meta:
+        verbose_name = "Операції"
+        verbose_name_plural = "Операції"
     def __str__(self):
         return f"{self.first_name} {self.last_name}"
 

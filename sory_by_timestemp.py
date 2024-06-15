@@ -10,6 +10,14 @@ django.setup()
 
 from telegram_bot.models import Appointments
 
+def parse_timestamp(timestamp):
+    for fmt in ("%Y-%m-%d %H:%M:%S", "%d-%m-%Y %H:%M:%S"):
+        try:
+            return datetime.strptime(timestamp, fmt)
+        except ValueError:
+            continue
+    raise ValueError(f"Timestamp {timestamp} does not match any known formats")
+
 def sort():
     appointments = Appointments.objects.all()
     for appointment in appointments:
@@ -27,7 +35,7 @@ def sort():
                 sender_name = sender.split("\n")[0]
                 logger.info(f"{sender_name}: {timestamp}")
                 chat_list = [{"sender": k.split('\n')[0], "timestamp": k.split('\n')[1], "message": v} for k, v in appointment.chat.items()]
-                chat_list.sort(key=lambda x: datetime.strptime(x["timestamp"], "%Y-%m-%d %H:%M:%S"))  # Изменен формат даты
+                chat_list.sort(key=lambda x: parse_timestamp(x["timestamp"]))
 
                 # Преобразование обратно в словарь
                 sorted_chat = {f"{entry['sender']}\n{entry['timestamp']}": entry["message"] for entry in chat_list}

@@ -1,0 +1,23 @@
+from telegram_bot.models import Appointments, AidCalls, Intervention, UsersBot
+from datetime import datetime
+from loguru import logger
+
+def sort():
+    appointments = Appointments.objects.all()
+    for appointment in appointments:
+        if appointment.chat:
+            for sender, message in appointment.chat.items():
+                timestamp = sender.split("\n")[1]
+                sender_name = sender.split("\n")[0]
+                logger.info(f"{sender_name}: {timestamp}")
+                chat_list = [{"sender": k.split('\n')[0], "timestamp": k.split('\n')[1], "message": v} for k, v in
+                             appointment.chat.items()]
+                chat_list.sort(key=lambda x: datetime.strptime(x["timestamp"], "%d-%m-%Y %H:%M:%S"))
+
+                # Преобразование обратно в словарь
+                sorted_chat = {f"{entry['sender']}\n{entry['timestamp']}": entry["message"] for entry in chat_list}
+                appointment.chat.clear()
+                appointment.chat.update(sorted_chat)
+                appointment.save()
+
+

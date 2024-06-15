@@ -49,7 +49,7 @@
                         <div class="card text-dark bg-light mb-3" >
                               <div class="card-header">{{ sender }}</div>
                               <div class="card-body">
-    {#                            <h5 class="card-title">Light card title</h5>#}
+{#                                <h5 class="card-title">{{ timestamp }}</h5>#}
                                 {% if "https:" in message %}
                                     <a href="{{ message }}" class="link-dark">Завантажити документ</a>
                                 {% else %}    
@@ -65,7 +65,7 @@
                         <div class="card text-dark bg-light mb-3" >
                               <div class="card-header">{{ sender }}</div>
                               <div class="card-body">
-    {#                            <h5 class="card-title">Light card title</h5>#}
+{#                                  <h5 class="card-title">{{ timestamp }}</h5>#}
                                 {% if "https:" in message %}
                                     <a href="{{ message }}" class="link-dark">Завантажити документ</a>
                                 {% else %}    

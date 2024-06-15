@@ -21,3 +21,4 @@ def sort():
                 appointment.save()
 
 
+sort()

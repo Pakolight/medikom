@@ -1,12 +1,13 @@
 import os
 import django
-from telegram_bot.models import Appointments
 from datetime import datetime
 from loguru import logger
 
 # Установите переменную окружения для настроек Django
 os.environ.setdefault('DJANGO_SETTINGS_MODULE', 'Medikom.settings')
 django.setup()
+
+from telegram_bot.models import Appointments
 
 def sort():
     appointments = Appointments.objects.all()

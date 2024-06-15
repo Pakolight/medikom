@@ -27,7 +27,7 @@ def sort():
                 sender_name = sender.split("\n")[0]
                 logger.info(f"{sender_name}: {timestamp}")
                 chat_list = [{"sender": k.split('\n')[0], "timestamp": k.split('\n')[1], "message": v} for k, v in appointment.chat.items()]
-                chat_list.sort(key=lambda x: datetime.strptime(x["timestamp"], "%d-%m-%Y %H:%M:%S"))
+                chat_list.sort(key=lambda x: datetime.strptime(x["timestamp"], "%Y-%m-%d %H:%M:%S"))  # Изменен формат даты
 
                 # Преобразование обратно в словарь
                 sorted_chat = {f"{entry['sender']}\n{entry['timestamp']}": entry["message"] for entry in chat_list}

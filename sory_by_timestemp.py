@@ -1,6 +1,11 @@
-from telegram_bot.models import Appointments, AidCalls, Intervention, UsersBot
+import os
+import django
+from telegram_bot.models import Appointments
 from datetime import datetime
 from loguru import logger
+
+os.environ.setdefault('DJANGO_SETTINGS_MODULE', 'Medikom.settings')
+django.setup()
 
 def sort():
     appointments = Appointments.objects.all()

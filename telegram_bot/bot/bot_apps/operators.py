@@ -383,32 +383,22 @@ def setup(bot):
             await bot.edit_message_text(chat_id=call.message.chat.id, message_id=massage_user,
                                         text=f"⬆️ПЕРЕСЛАНО⬆️\n\n{call.message.html_text}",
                                         parse_mode="HTML", reply_markup=comands)
+
     async def save_chat(open_user_chat_id, sender, message, latest_record):
         chat = {}
         chat_db = latest_record[0].chat
         now = datetime.now()
-        timestamp = now.strftime("%d-%m-%Y %H:%M:%S")
-        chat_entry = {
-            "sender": sender,
-            "timestamp": timestamp,
-            "message": message
-        }
+        date_time_str = now.strftime("%d-%m-%Y %H:%M:%S")
+        new_massage = {f"{sender}\n{date_time_str}": message}
         if chat_db:
-            chat_list = [{"sender": k.split('\n')[0], "timestamp": k.split('\n')[1], "message": v} for k, v in
-                         chat.items()]
-            chat_list.append(chat_entry)
-            chat_list.sort(key=lambda x: datetime.strptime(x["timestamp"], "%d-%m-%Y %H:%M:%S"))
-
-            # Преобразование обратно в словарь
-            sorted_chat = {f"{entry['sender']}\n{entry['timestamp']}": entry["message"] for entry in chat_list}
-            chat.clear()
-            chat.update(sorted_chat)
-
+            chat = chat_db
+            chat.update(new_massage)
         else:
-                chat = chat_entry
+            chat = new_massage
+        # await save_to_db(latest_record[2], open_user_chat_id, "chat", chat)
         latest_record[0].chat = chat
         await sync_to_async(latest_record[0].save)()
-        # return chat
+        return chat
     @bot.message_handler(state=MyStates.operator_in_chat)
     @logger.catch
     async def operator_in_chat(self):

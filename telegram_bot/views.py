@@ -1,5 +1,6 @@
 from django.shortcuts import render
 from telegram_bot.models import Appointments, AidCalls, Intervention, UsersBot
+from datetime import datetime
 from loguru import logger
 import json
 
@@ -17,12 +18,22 @@ def chat(request):
             return AidCalls.objects.get(id=id)
 
 
+
+
     model_type = request.GET.get('model', None)
     id = request.GET.get('id', None)
 
     records = get_records_based_on_model_type(model_type, id)
-    context = {"user": records}
+
+    def get_content(records):
+        chat = records.chat
+        chat_list = [{"sender": k.split('\n')[0], "timestamp": k.split('\n')[1], "message": v} for k, v in chat.items()]
+        chat_list.sort(key=lambda x: datetime.strptime(x["timestamp"], "%d-%m-%Y %H:%M:%S"))
+        return chat_list
 
 
+    context = {"user": records, "chats": get_content(records)}
+
+    logger.info(context)
     return render(request, './chats.html', context)
 

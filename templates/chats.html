@@ -1,4 +1,5 @@
 {% load static %}
+{% load l10n %}
 <!doctype html>
 <html class="no-js" lang="">
 
@@ -38,22 +39,46 @@
         </div>
       </nav>
       <article class="section-main__article">
-          <div class="section-main__title title">
-              <h1 class="fs-4 mb-4">Історія листування з {{ user.first_name }} {{ user.last_name }}</h1>
+        <div class="row mb-5 d-flex justify-content-center">
+          <div class="col-8 card" >
+          <div class="card-body">
+            <h5 class="card-title">Картка #{{ user.id }} {{ user.first_name }} {{ user.last_name }}</h5>
+            <p class="card-text">
+                                        {% if user.appointment_coments %}
+                                            {{ user.appointment_coments }}
+                                        {% else %}
+                                            {{ user.intervention_coments }}
+                                        {% endif %}</p>
           </div>
-          {% if user %}
-            {% for sender, message in user.chat.items %}
-                {% if "Оператор" in sender %}
+          <ul class="list-group list-group-flush">
+            {% if user.appointment_time %}
+                <li class="list-group-item">
+                    На дату: {{ user.appointment_time|date:"d E Y " }}
+                </li>
+            {% endif %}
+            {% if user.appointment_address %}
+                <li class="list-group-item">
+                    За адресою: {{ user.appointment_address }}
+                </li>
+            {% endif %}
+            <li class="list-group-item">Номер телефону: {{ user.phone }}</li>
+          </ul>
+        </div>    
+        </div>
+        
+          {% if chats %}
+            {% for chat in chats %}
+                {% if "Оператор" in chat.sender %}
                     <div class="row operator me-5">
                       <div class="col ">
                         <div class="card text-dark bg-light mb-3" >
-                              <div class="card-header">{{ sender }}</div>
+                              <div class="card-header">{{ chat.sender }}</div>
                               <div class="card-body">
-{#                                <h5 class="card-title">{{ timestamp }}</h5>#}
-                                {% if "https:" in message %}
-                                    <a href="{{ message }}" class="link-dark">Завантажити документ</a>
+                                <h5 class="card-title">{{ chat.timestamp }}</h5>
+                                {% if "https:" in chat.message %}
+                                    <a href="{{ chat.message }}" class="link-dark">Завантажити документ</a>
                                 {% else %}    
-                                    <p class="card-text">{{ message }}</p>
+                                    <p class="card-text">{{ chat.message }}</p>
                                 {% endif %}    
                               </div>
                           </div>
@@ -63,13 +88,13 @@
                     <div class="row operator ms-5 ">
                       <div class="col ">
                         <div class="card text-dark bg-light mb-3" >
-                              <div class="card-header">{{ sender }}</div>
+                              <div class="card-header">{{ chat.sender }}</div>
                               <div class="card-body">
-{#                                  <h5 class="card-title">{{ timestamp }}</h5>#}
-                                {% if "https:" in message %}
-                                    <a href="{{ message }}" class="link-dark">Завантажити документ</a>
+                                  <h5 class="card-title">{{ chat.timestamp }}</h5>
+                                {% if "https:" in chat.message %}
+                                    <a href="{{ chat.message }}" class="link-dark">Завантажити документ</a>
                                 {% else %}    
-                                    <p class="card-text">{{ message }}</p>
+                                    <p class="card-text">{{ chat.message }}</p>
                                 {% endif %}    
                               </div>
                           </div>

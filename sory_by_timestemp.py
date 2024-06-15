@@ -4,6 +4,7 @@ from telegram_bot.models import Appointments
 from datetime import datetime
 from loguru import logger
 
+# Установите переменную окружения для настроек Django
 os.environ.setdefault('DJANGO_SETTINGS_MODULE', 'Medikom.settings')
 django.setup()
 
@@ -24,6 +25,5 @@ def sort():
                 appointment.chat.clear()
                 appointment.chat.update(sorted_chat)
                 appointment.save()
-
 
 sort()

@@ -72,9 +72,15 @@
                     <div class="row operator me-5">
                       <div class="col ">
                         <div class="card text-dark bg-light mb-3" >
-                              <div class="card-header">{{ chat.sender }}</div>
+                              <div class="card-header">{{ chat.timestamp }}</div>
                               <div class="card-body">
-                                <h5 class="card-title">{{ chat.timestamp }}</h5>
+                                <h5 class="card-title">
+                                    {% if "None" in chat.sender %}
+                                        Оператор
+                                     {% else %}
+                                        {{ chat.sender }}
+                                     {% endif %}   
+                                </h5>
                                 {% if "https:" in chat.message %}
                                     <a href="{{ chat.message }}" class="link-dark">Завантажити документ</a>
                                 {% else %}    
@@ -88,9 +94,15 @@
                     <div class="row operator ms-5 ">
                       <div class="col ">
                         <div class="card text-dark bg-light mb-3" >
-                              <div class="card-header">{{ chat.sender }}</div>
+                              <div class="card-header">{{ chat.timestamp }}</div>
                               <div class="card-body">
-                                  <h5 class="card-title">{{ chat.timestamp }}</h5>
+                                  <h5 class="card-title">
+                                      {% if "None" in chat.sender %}
+                                        Пацієнт
+                                     {% else %}
+                                        {{ chat.sender }}
+                                     {% endif %}   
+                                  </h5>
                                 {% if "https:" in chat.message %}
                                     <a href="{{ chat.message }}" class="link-dark">Завантажити документ</a>
                                 {% else %}    

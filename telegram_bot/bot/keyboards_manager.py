@@ -2,6 +2,7 @@ import json
 import calendar
 from datetime import datetime
 from telegram_bot.bot.link_to_user import GetLink
+from telegram_bot.bot.services.get_last_user_card import get_latest_record
 
 
 
@@ -199,7 +200,10 @@ class CreateButton():
             logger.error(f"Status inline_keyboard Error")
 
     async def comand_keyboard_chating(self, user_id):
-        chat_uuid = await RedisStoreg().get_user_detail(user_id, "chat_uuid")
+        latest_record = await get_latest_record(user_id)
+        types_of_reference = latest_record[2]
+        chat_uuid = latest_record[0].id
+        chat_history = f"https://medikom-app-600e0dc29eee.herokuapp.com/chats/?model={types_of_reference}&id={chat_uuid}"
 
         connection_date = json.dumps({
                                         "user_id": user_id,
@@ -208,8 +212,9 @@ class CreateButton():
         })
 
         inline_keyboard = InlineKeyboardMarkup(row_width=1)
+        inline_button_chat = InlineKeyboardButton(buttons.chat_history, url=chat_history)
         inline_button3 = InlineKeyboardButton(buttons.contact_with_user, callback_data=connection_date)
-        inline_keyboard.add(inline_button3, )
+        inline_keyboard.add(inline_button3, inline_button_chat)
         return inline_keyboard
 
 

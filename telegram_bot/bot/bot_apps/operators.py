@@ -472,10 +472,20 @@ def setup(bot):
                 pass
         # saving new message and geting cat for edit maessage
 
+        #
+        # message_to_delete = await bot.send_message(chat_id=open_operator_chat_id,
+        #                        text=text_of_messages.text_admin_15,
+        #                        reply_to_message_id=str(latest_record[0].index_message), reply_markup=comands_chat)
 
-        message_to_delete = await bot.send_message(chat_id=open_operator_chat_id,
-                               text=text_of_messages.text_admin_15,
-                               reply_to_message_id=str(latest_record[0].index_message), reply_markup=comands_chat)
+        user_id = self.from_user.id
+        gather = data_gather.Gather_appointment()
+        status_apmnt = await gather.status(user_id)
+        text_to_user = await gather.to_group(user_id)
+        comands = await CreateButton().comand_keyboard(user_id, )
+        message_to_delete = await bot.send_message(GROUP_APPOINTMENTS, f"{status_apmnt}\n{text_to_user}",
+                                       reply_markup=comands,
+                                       parse_mode="HTML",
+                                       )
 
         await RedisStoreg().save_message_to_dellet(self.from_user.id, message_to_delete.id)
 
@@ -484,36 +494,37 @@ def setup(bot):
         if self.content_type == 'text':
             await bot.forward_message(open_operator_chat_id, self.chat.id, self.message_id)
             await save_chat(self.chat.id, self.from_user.username, self.text, latest_record)
+
         elif self.content_type == 'photo':
             file_id = self.photo[-1].file_id
             file_info = await bot.get_file(file_id)
             file_url = f'https://api.telegram.org/file/bot{bot.token}/{file_info.file_path}'
             await save_chat(self.chat.id, self.from_user.username, file_url, latest_record)
-            await bot.send_photo(open_operator_chat_id, file_id, caption=self.caption,
-                                 reply_to_message_id=str(latest_record[0].index_message))
+            # await bot.send_photo(open_operator_chat_id, file_id, caption=self.caption, reply_to_message_id=str(latest_record[0].index_message))
+            await bot.send_photo(open_operator_chat_id, file_id, caption=self.caption, )
 
         elif self.content_type == 'video':
             file_id = self.video.file_id
             file_info = await bot.get_file(file_id)
             file_url = f'https://api.telegram.org/file/bot{bot.token}/{file_info.file_path}'
             await save_chat(self.chat.id, self.from_user.username, file_url, latest_record)
-            await bot.send_video(open_operator_chat_id, file_id, caption=self.caption,
-                                 reply_to_message_id=str(latest_record[0].index_message))
+            await bot.send_video(open_operator_chat_id, file_id, caption=self.caption, )
+            # await bot.send_video(open_operator_chat_id, file_id, caption=self.caption,reply_to_message_id=str(latest_record[0].index_message))
 
         elif self.content_type == 'document':
             file_id = self.document.file_id
             file_info = await bot.get_file(file_id)
             file_url = f'https://api.telegram.org/file/bot{bot.token}/{file_info.file_path}'
             await save_chat(self.chat.id, self.from_user.username, file_url, latest_record)
-            await bot.send_document(open_operator_chat_id, file_id, caption=self.caption,
-                                    reply_to_message_id=str(latest_record[0].index_message))
+            await bot.send_document(open_operator_chat_id, file_id, caption=self.caption, reply_to_message_id=str(latest_record[0].index_message))
+            # await bot.send_document(open_operator_chat_id, file_id, caption=self.caption, reply_to_message_id=str(latest_record[0].index_message))
         elif self.content_type == 'audio':
             file_id = self.audio.file_id
             file_info = await bot.get_file(file_id)
             file_url = f'https://api.telegram.org/file/bot{bot.token}/{file_info.file_path}'
             await save_chat(self.chat.id, self.from_user.username, file_url, latest_record)
-            await bot.send_audio(open_operator_chat_id, file_id, caption=self.caption,
-                                 reply_to_message_id=str(latest_record[0].index_message))
+            # await bot.send_audio(open_operator_chat_id, file_id, caption=self.caption, reply_to_message_id=str(latest_record[0].index_message))
+            await bot.send_audio(open_operator_chat_id, file_id, caption=self.caption, reply_to_message_id=str(latest_record[0].index_message))
         elif self.content_type == 'voice':
             file_id = self.voice.file_id
             file_info = await bot.get_file(file_id)

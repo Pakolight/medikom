@@ -25,7 +25,7 @@ def get_latest_record(from_user_id):
         if latest_time == latest_appointment:
             return Appointments.objects.filter(user=user, created_at=latest_time).first(), "appointment", Appointments
         elif latest_time == latest_aidcall:
-            return AidCalls.objects.filter(user=user, created_at=latest_time).first(), "aidcall", AidCalls
+            return AidCalls.objects.filter(user=user, created_at=latest_time).first(), "aid", AidCalls
         elif latest_time == latest_intervention:
             return Intervention.objects.filter(user=user, created_at=latest_time).first(), "intervention", Intervention
         else:

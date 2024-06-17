@@ -402,6 +402,7 @@ def setup(bot):
     @bot.message_handler(state=MyStates.operator_in_chat)
     @logger.catch
     async def operator_in_chat(self):
+        print(self)
         open_user_chat_id = int(await RedisStoreg().get_user_detail(self.from_user.id, 'open_user_chat_id'))
         latest_record = await get_latest_record(open_user_chat_id)
         await bot.delete_state(self.from_user.id, self.chat.id)
@@ -456,6 +457,7 @@ def setup(bot):
     @bot.message_handler(state=MyStates.user_in_chat)
     @logger.catch
     async def user_in_chat(self):
+        logger.debug(self.content_type)
         comands_chat = await CreateButton().comand_keyboard_chating(self.from_user.id, )
         latest_record = await get_latest_record(self.from_user.id)
         open_operator_chat_id = await RedisStoreg().get_user_detail(self.from_user.id, 'open_operator_chat_id')

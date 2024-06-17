@@ -34,6 +34,6 @@ def chat(request):
 
     context = {"user": records, "chats": get_content(records)}
 
-    logger.info(context)
+
     return render(request, './chats.html', context)
 

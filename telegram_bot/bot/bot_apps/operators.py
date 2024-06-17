@@ -399,10 +399,9 @@ def setup(bot):
         latest_record[0].chat = chat
         await sync_to_async(latest_record[0].save)()
         return chat
-    @bot.message_handler(state=MyStates.operator_in_chat)
+    @bot.message_handler(state=MyStates.operator_in_chat, content_types=['text','photo', 'video', 'document', 'audio', 'voice', 'sticker'])
     @logger.catch
     async def operator_in_chat(self):
-        print(self)
         open_user_chat_id = int(await RedisStoreg().get_user_detail(self.from_user.id, 'open_user_chat_id'))
         latest_record = await get_latest_record(open_user_chat_id)
         await bot.delete_state(self.from_user.id, self.chat.id)
@@ -415,50 +414,44 @@ def setup(bot):
             file_id = self.photo[-1].file_id
             file_info = await bot.get_file(file_id)
             file_url = f'https://api.telegram.org/file/bot{bot.token}/{file_info.file_path}'
+            await bot.send_photo(open_user_chat_id, file_id, caption=self.caption)
             await save_chat(open_user_chat_id, "Оператор", file_url, latest_record)
-            await bot.send_photo(open_user_chat_id, file_id, caption=self.caption,
-                                 reply_to_message_id=str(latest_record[0].index_message))
         elif self.content_type == 'video':
             file_id = self.video.file_id
             file_info = await bot.get_file(file_id)
             file_url = f'https://api.telegram.org/file/bot{bot.token}/{file_info.file_path}'
             await save_chat(open_user_chat_id, "Оператор", file_url, latest_record)
-            await bot.send_video(open_user_chat_id, file_id, caption=self.caption,
-                                 reply_to_message_id=str(latest_record[0].index_message))
+            await bot.send_video(open_user_chat_id, file_id, caption=self.caption )
         elif self.content_type == 'document':
             file_id = self.document.file_id
             file_info = await bot.get_file(file_id)
             file_url = f'https://api.telegram.org/file/bot{bot.token}/{file_info.file_path}'
             await save_chat(open_user_chat_id, "Оператор", file_url, latest_record)
-            await bot.send_document(open_user_chat_id, file_id, caption=self.caption,
-                                    reply_to_message_id=str(latest_record[0].index_message))
+            await bot.send_document(open_user_chat_id, file_id, caption=self.caption, )
         elif self.content_type == 'audio':
             file_id = self.audio.file_id
             file_info = await bot.get_file(file_id)
             file_url = f'https://api.telegram.org/file/bot{bot.token}/{file_info.file_path}'
             await save_chat(open_user_chat_id, "Оператор", file_url, latest_record)
-            await bot.send_audio(open_user_chat_id, file_id, caption=self.caption,
-                                 reply_to_message_id=str(latest_record[0].index_message))
+            await bot.send_audio(open_user_chat_id, file_id, caption=self.caption, )
         elif self.content_type == 'voice':
             file_id = self.voice.file_id
             file_info = await bot.get_file(file_id)
             file_url = f'https://api.telegram.org/file/bot{bot.token}/{file_info.file_path}'
             await save_chat(open_user_chat_id, "Оператор", file_url, latest_record)
-            await bot.send_voice(open_user_chat_id, file_id, caption=self.caption,
-                                 reply_to_message_id=str(latest_record[0].index_message))
+            await bot.send_voice(open_user_chat_id, file_id, )
         elif self.content_type == 'sticker':
             file_id = self.sticker.file_id
             file_info = await bot.get_file(file_id)
             file_url = f'https://api.telegram.org/file/bot{bot.token}/{file_info.file_path}'
             await save_chat(open_user_chat_id, "Оператор", file_url, latest_record)
-            await bot.send_sticker(open_user_chat_id, file_id, reply_to_message_id=str(latest_record[0].index_message))
+            await bot.send_sticker(open_user_chat_id, file_id, )
         else:
             await bot.send_message(open_user_chat_id, f"Unsupported message type: {self.content_type}")
-    @bot.message_handler(state=MyStates.user_in_chat)
+
+    @bot.message_handler(state=MyStates.user_in_chat, content_types=["text", 'photo', 'video', 'document', 'audio', 'voice', 'sticker'])
     @logger.catch
     async def user_in_chat(self):
-        logger.debug(self.content_type)
-        comands_chat = await CreateButton().comand_keyboard_chating(self.from_user.id, )
         latest_record = await get_latest_record(self.from_user.id)
         open_operator_chat_id = await RedisStoreg().get_user_detail(self.from_user.id, 'open_operator_chat_id')
         try:
@@ -491,8 +484,6 @@ def setup(bot):
 
         await RedisStoreg().save_message_to_dellet(self.from_user.id, message_to_delete.id)
 
-
-        # Обработка различных типов содержимого
         if self.content_type == 'text':
             await bot.forward_message(open_operator_chat_id, self.chat.id, self.message_id)
             await save_chat(self.chat.id, self.from_user.username, self.text, latest_record)
@@ -501,46 +492,45 @@ def setup(bot):
             file_id = self.photo[-1].file_id
             file_info = await bot.get_file(file_id)
             file_url = f'https://api.telegram.org/file/bot{bot.token}/{file_info.file_path}'
+            await bot.send_photo(open_operator_chat_id, file_id, caption=self.caption,
+                                 reply_to_message_id=message_to_delete.id)
             await save_chat(self.chat.id, self.from_user.username, file_url, latest_record)
-            # await bot.send_photo(open_operator_chat_id, file_id, caption=self.caption, reply_to_message_id=str(latest_record[0].index_message))
-            await bot.send_photo(open_operator_chat_id, file_id, caption=self.caption, )
 
         elif self.content_type == 'video':
             file_id = self.video.file_id
             file_info = await bot.get_file(file_id)
             file_url = f'https://api.telegram.org/file/bot{bot.token}/{file_info.file_path}'
             await save_chat(self.chat.id, self.from_user.username, file_url, latest_record)
-            await bot.send_video(open_operator_chat_id, file_id, caption=self.caption, )
-            # await bot.send_video(open_operator_chat_id, file_id, caption=self.caption,reply_to_message_id=str(latest_record[0].index_message))
+            await bot.send_video(open_operator_chat_id, file_id, caption=self.caption,
+                                 reply_to_message_id=message_to_delete.id)
 
         elif self.content_type == 'document':
             file_id = self.document.file_id
             file_info = await bot.get_file(file_id)
             file_url = f'https://api.telegram.org/file/bot{bot.token}/{file_info.file_path}'
             await save_chat(self.chat.id, self.from_user.username, file_url, latest_record)
-            await bot.send_document(open_operator_chat_id, file_id, caption=self.caption, reply_to_message_id=str(latest_record[0].index_message))
-            # await bot.send_document(open_operator_chat_id, file_id, caption=self.caption, reply_to_message_id=str(latest_record[0].index_message))
+            await bot.send_document(open_operator_chat_id, file_id, caption=self.caption,
+                                    reply_to_message_id=message_to_delete.id)
         elif self.content_type == 'audio':
             file_id = self.audio.file_id
             file_info = await bot.get_file(file_id)
             file_url = f'https://api.telegram.org/file/bot{bot.token}/{file_info.file_path}'
             await save_chat(self.chat.id, self.from_user.username, file_url, latest_record)
-            # await bot.send_audio(open_operator_chat_id, file_id, caption=self.caption, reply_to_message_id=str(latest_record[0].index_message))
-            await bot.send_audio(open_operator_chat_id, file_id, caption=self.caption, reply_to_message_id=str(latest_record[0].index_message))
+            await bot.send_audio(open_operator_chat_id, file_id, caption=self.caption,
+                                 reply_to_message_id=message_to_delete.id)
         elif self.content_type == 'voice':
             file_id = self.voice.file_id
             file_info = await bot.get_file(file_id)
             file_url = f'https://api.telegram.org/file/bot{bot.token}/{file_info.file_path}'
             await save_chat(self.chat.id, self.from_user.username, file_url, latest_record)
-            await bot.send_voice(open_operator_chat_id, file_id, caption=self.caption,
-                                 reply_to_message_id=str(latest_record[0].index_message))
+            await bot.send_voice(open_operator_chat_id, file_id, reply_to_message_id=message_to_delete.id)
         elif self.content_type == 'sticker':
             file_id = self.sticker.file_id
             file_info = await bot.get_file(file_id)
             file_url = f'https://api.telegram.org/file/bot{bot.token}/{file_info.file_path}'
             await save_chat(self.chat.id, self.from_user.username, file_url, latest_record)
             await bot.send_sticker(open_operator_chat_id, file_id,
-                                   reply_to_message_id=str(latest_record[0].index_message))
+                                   reply_to_message_id=message_to_delete.id)
         else:
             await bot.send_message(open_operator_chat_id, f"Unsupported message type: {self.content_type}")
 
@@ -548,12 +538,7 @@ def setup(bot):
 
 
     @bot.message_handler(func=lambda msg: msg.text not in all_buttons )
-    @bot.message_handler(content_types=['photo'])
-    @bot.message_handler(content_types=['video'])
-    @bot.message_handler(content_types=['document'])
-    @bot.message_handler(content_types=['audio'])
-    @bot.message_handler(content_types=['voice'])
-    @bot.message_handler(content_types=['sticker'])
+    @bot.message_handler(content_types=['photo', 'video', 'document', 'audio', 'voice', 'sticker'])
     async def contact_with_operator(self):
         chat = {"intervention": int(GROUP_HOSPITALIZATION), "appointment": int(GROUP_APPOINTMENTS), "aidcall": int(GROUP_AID_CALL)}
         state = await bot.get_state(self.from_user.id, self.chat.id)

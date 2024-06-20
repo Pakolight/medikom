@@ -22,7 +22,7 @@ from telebot.asyncio_helper import ApiTelegramException
 
 from datetime import datetime
 from Medikom.settings import DEBUG
-from Medikom.settings import GROUP_HOSPITALIZATION, GROUP_APPOINTMENTS, GROUP_AID_CALL
+from Medikom.settings import GROUP_HOSPITALIZATION, GROUP_APPOINTMENTS, GROUP_AID_CALL, GROUP_INTERVENTION
 
 import environ
 
@@ -477,7 +477,7 @@ def setup(bot):
         status_apmnt = await gather.status(user_id)
         text_to_user = await gather.to_group(user_id)
         comands = await CreateButton().comand_keyboard(user_id, )
-        message_to_delete = await bot.send_message(GROUP_APPOINTMENTS, f"{status_apmnt}\n{text_to_user}",
+        message_to_delete = await bot.send_message(open_operator_chat_id, f"{status_apmnt}\n{text_to_user}",
                                        reply_markup=comands,
                                        parse_mode="HTML",
                                        )
@@ -540,14 +540,14 @@ def setup(bot):
     @bot.message_handler(func=lambda msg: msg.text not in all_buttons )
     @bot.message_handler(content_types=['photo', 'video', 'document', 'audio', 'voice', 'sticker'])
     async def contact_with_operator(self):
-        chat = {"intervention": int(GROUP_HOSPITALIZATION), "appointment": int(GROUP_APPOINTMENTS), "aidcall": int(GROUP_AID_CALL)}
+        chat = {"intervention": int(GROUP_INTERVENTION), "appointment": int(GROUP_APPOINTMENTS), "aidcall": int(GROUP_AID_CALL)}
         state = await bot.get_state(self.from_user.id, self.chat.id)
         if self.chat.id in chat.values():
             return ContinueHandling()
         if state is None:
             latest_record = await get_latest_record(self.from_user.id)
             if latest_record:
-                chat = {"intervention": GROUP_HOSPITALIZATION, "appointment": GROUP_APPOINTMENTS, "aidcall": GROUP_AID_CALL}
+                chat = {"intervention": GROUP_INTERVENTION, "appointment": GROUP_APPOINTMENTS, "aidcall": GROUP_AID_CALL}
                 r.hset(f"user{self.from_user.id}", 'open_operator_chat_id', chat[f"{latest_record[1]}"])
                 r.hset(f"user{self.from_user.id}", 'open_user_chat_id', self.from_user.id)
                 r.hset(f"user{self.from_user.id}", 'message_id', latest_record[0].index_message)

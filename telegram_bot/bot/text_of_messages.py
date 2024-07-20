@@ -17,6 +17,20 @@ location_5 = 'https://www.google.com/maps/place/50%C2%B029\'08.7%22N+30%C2%B024\
              '57427!4d30.412583?shorturl=1'
 
 location_6 = "https://maps.app.goo.gl/6DGMt5qWLs7MjVcq7"
+location_google_ivasyka = "http://surl.li/tgveb"
+location_waze_ivasyka = "http://surl.li/tgveb"
+
+
+location_google_pediatriya = "http://surl.li/tgvcy"
+location_waze_pediatriya = "http://surl.li/tgvbv"
+
+location_google_tutunyka = "http://surl.li/tgvgi"
+location_waze_tutunyka = "https://waze.com/ul/hu8vwydumn"
+location_parking_tutunyka = "http://surl.li/tgvhr"
+
+location_google_naberejna = "https://t1p.de/u0chn"
+location_waze_naberejna = "http://surl.li/tguzl"
+
 
 link_1 ='https://www.facebook.com/ClinicaMedikom/'
 link_2 = 'https://www.instagram.com/medikom/'
@@ -125,11 +139,38 @@ pg_18_about_us = """
 Більше: https://medikom.ua/
                     """
 
-pg_19_contact_1 = f"<b>Поліклініка на Оболоні</b>\n" \
-                 f'📍 <a href="{location_1}">просп. Володимира Івасюка 6Д</a>.\n' \
+"""
+Стаціонарне та поліклінічне відділення клініки Медіком на Оболоні знаходиться за адресою: вул. Оболонська набережна, 9, Київ 
+
+  
+"""
+
+pg_19_contact_1 = f"<b>Доросла Поліклініка на Оболоні</b>\n" \
+                 f'просп. Володимира Івасюка 6Д.</a>.\n' \
+                 f'Як доїхати:' \
+                 f'📍 <a href="{location_google_ivasyka}">Google maps</a>.\n' \
+                 f'📍 <a href="{location_waze_ivasyka}">Waze</a>.\n' \
                  f"🚊 метро	Оболонь" \
-                 # f"Пн-Сб: 8:00 – 20:00\n" \
-                 # f"Нд: 9:00 – 17:00\n\n" \
+                 f"Пн-Сб: 8:00 – 20:00\n" \
+                 f"Нд: 9:00 – 18:00\n\n" \
+
+pg_19_contact_7 = f'<b>Дитяча поліклініка на Оболоні</b>\n' \
+                  f'просп. Володимира Івасюка, 6А к.1.\n' \
+                  f'Як доїхати:' \
+                  f'📍 <a href="{location_waze_pediatriya}">Google maps</a>.\n' \
+                  f'📍 <a href="{location_waze_pediatriya}">Waze</a>.\n' \
+                  f"🚊 метро Печерська\n" \
+                  f"🚊 метро Палац 'Україна'"
+
+pg_19_contact_2 = f'<b>Поліклініки на Печерську для дорослих та дітей</b>\n' \
+                  f'вул. Василя Тютюнника, 37/1 (ЖК "Престиж хол"), Вхід з Новопечерського провулка.\n' \
+                  f'Як доїхати:' \
+                  f'📍 <a href="{location_google_tutunyka}">Google maps</a>.\n' \
+                  f'📍 <a href="{location_waze_tutunyka}">Waze</a>.\n' \
+                  f'📍 <b> Важливо!</b>\n' \
+                  f'📍 <a href="{location_parking_tutunyka}">Парковки безпосередньо біля клініки немає. Найближча парковка(200 м)</a>.\n' \
+                  f"🚊 метро Печерська\n" \
+                  f"🚊 метро Палац 'Україна'"
 
 pg_19_contact_6 = f"<b>Невідкладна допомога</b>\n" \
                   f"🕐 Цілодобово\n" \
@@ -148,8 +189,11 @@ pg_19_contact_5 = f"<b>Апаратна косметологія</b>\n" \
                   f"📞 тел 067 568 99 01\n\n" \
                   f"за попереднім записом"
 
-pg_19_contact_4 = f"<b>Xірургія й цілодобовий стаціонар</b>\n" \
-                  f'📍 <a href="{location_4}">вул. Оболонська набережна, 9</a>.\n' \
+pg_19_contact_4 = f"<b>Стаціонарне та поліклінічне відділення</b>\n" \
+                  f'вул. Оболонська набережна, 9</a>.\n' \
+                  f'Як доїхати:' \
+                  f'📍 <a href="{location_google_naberejna}">Google maps</a>.\n' \
+                  f'📍 <a href="{location_waze_naberejna}">Waze</a>.\n' \
                   f"🚊 метро Оболонь\n" \
                   f"🚊 метро Почайна"
 
@@ -160,16 +204,6 @@ pg_19_contact_3 = f"<b>Педіатрія </b>\n" \
                  f"Дитяче відділення\n" \
                  f"Тимчасово прийом перенесено на \n" \
                  f'📍 <a href="{location_1}">Героїв Сталінграда, 6Д</a>.'
-
-pg_19_contact_2 = f'<b>Поліклініки на Печерську для дорослих та дітей</b>\n' \
-                  f'📍 <a href="{location_2}">вул. Василя Тютюнника, 37/1</a>.\n' \
-                  f"🚊 метро Печерська\n" \
-                  f"🚊 метро Палац 'Україна'"
-
-pg_19_contact_7 = f'<b>Педіатрія на Оболоні</b>\n' \
-                  f'📍 <a href="{location_6}">просп. Володимира Івасюка, 6А к.1</a>.\n' \
-                  f"🚊 метро Печерська\n" \
-                  f"🚊 метро Палац 'Україна'"\
 
 
 fpg_20_soc = f'<b>Ми в соцмережах:</b>\n' \

@@ -146,7 +146,7 @@ pg_18_about_us = """
 """
 
 pg_19_contact_1 = f"<b>Доросла Поліклініка на Оболоні</b>\n" \
-                 f'просп. Володимира Івасюка 6Д.</a>.\n' \
+                 f'просп. Володимира Івасюка 6Д.\n' \
                  f'Як доїхати:' \
                  f'📍 <a href="{location_google_ivasyka}">Google maps</a>.\n' \
                  f'📍 <a href="{location_waze_ivasyka}">Waze</a>.\n' \

@@ -17,19 +17,19 @@ location_5 = 'https://www.google.com/maps/place/50%C2%B029\'08.7%22N+30%C2%B024\
              '57427!4d30.412583?shorturl=1'
 
 location_6 = "https://maps.app.goo.gl/6DGMt5qWLs7MjVcq7"
-location_google_ivasyka = "http://surl.li/tgveb"
-location_waze_ivasyka = "http://surl.li/tgveb"
 
+location_google_ivasyka = "https://www.google.com/maps/dir//50.4962736,30.5200565/@50.4964948,30.5200756,17z?entry=ttu"
+location_waze_ivasyka = "https://www.waze.com/en-GB/live-map/directions?navigate=yes&utm_campaign=default&utm_source=waze_website&utm_medium=lm_share_location&to=ll.50.4962736%2C30.5200565"
 
-location_google_pediatriya = "http://surl.li/tgvcy"
-location_waze_pediatriya = "http://surl.li/tgvbv"
+location_google_pediatriya = "https://www.google.com/maps/dir//50.4961841,30.5196389/@50.4959954,30.5200629,19.25z?authuser=0&entry=ttu"
+location_waze_pediatriya = "https://www.waze.com/en-GB/live-map/directions?navigate=yes&utm_campaign=default&utm_source=waze_website&utm_medium=lm_share_location&to=ll.50.49622402%2C30.51962256"
 
-location_google_tutunyka = "http://surl.li/tgvgi"
+location_google_tutunyka = "https://www.google.com/maps/dir//50.4961841,30.5196389/@50.4959954,30.5200629,19z?authuser=0&entry=ttu"
 location_waze_tutunyka = "https://waze.com/ul/hu8vwydumn"
-location_parking_tutunyka = "http://surl.li/tgvhr"
+location_parking_tutunyka = "https://www.google.com/maps/dir//50.4218586,30.5295462/@50.4216994,30.5284368,349m/data=!3m1!1e3?entry=ttu"
 
-location_google_naberejna = "https://t1p.de/u0chn"
-location_waze_naberejna = "http://surl.li/tguzl"
+location_google_naberejna = "https://www.google.com/maps/dir//50.4946107,30.5237335/@50.4939072,30.5247806,17z/data=!4m2!4m1!3e0?entry=ttu"
+location_waze_naberejna = "https://www.waze.com/en-GB/live-map/directions?navigate=yes&utm_campaign=default&utm_source=waze_website&utm_medium=lm_share_location&to=ll.50.49440173%2C30.52395701"
 
 
 link_1 ='https://www.facebook.com/ClinicaMedikom/'

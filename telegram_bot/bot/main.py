@@ -16,36 +16,39 @@ django.setup()
 
 from Medikom.settings import TG_BOT_API_TOKEN, BOT_INSTALLED_APPS, GROUP_LOG
 
-# Создаем сессию aiohttp с отключенной проверкой SSL
-session = aiohttp.ClientSession(connector=aiohttp.TCPConnector(ssl=False))
-bot = AsyncTeleBot(TG_BOT_API_TOKEN, state_storage=StateMemoryStorage(), session=session)
 
-async def setup_apps():
-    params = {
-        "token": TG_BOT_API_TOKEN,
-        "chat_id": GROUP_LOG
-    }
+async def main():
+    # Создаем сессию aiohttp с отключенной проверкой SSL
+    async with aiohttp.ClientSession(connector=aiohttp.TCPConnector(ssl=False)) as session:
+        # Создаем бота с асинхронной сессией
+        bot = AsyncTeleBot(TG_BOT_API_TOKEN, state_storage=StateMemoryStorage())
 
-    if DEBUG:
-        pass
-    else:
-        handler = NotificationHandler("telegram", defaults=params)
-        logger.add(handler, level="ERROR")
+        # Настраиваем параметры для логирования ошибок
+        params = {
+            "token": TG_BOT_API_TOKEN,
+            "chat_id": GROUP_LOG
+        }
 
-    for app in BOT_INSTALLED_APPS:
-        module = importlib.import_module(app)
-        if hasattr(module, 'setup'):
-            module.setup(bot)
+        if not DEBUG:
+            handler = NotificationHandler("telegram", defaults=params)
+            logger.add(handler, level="ERROR")
 
-bot.add_custom_filter(asyncio_filters.StateFilter(bot))
-bot.add_custom_filter(asyncio_filters.IsDigitFilter())
+        # Инициализируем приложения
+        for app in BOT_INSTALLED_APPS:
+            module = importlib.import_module(app)
+            if hasattr(module, 'setup'):
+                module.setup(bot)
+
+        # Добавляем кастомные фильтры
+        bot.add_custom_filter(asyncio_filters.StateFilter(bot))
+        bot.add_custom_filter(asyncio_filters.IsDigitFilter())
+
+        # Запуск бота с использованием сессии для отправки сообщений
+        await bot.infinity_polling()
+
 
 if __name__ == '__main__':
     try:
-        asyncio.run(setup_apps())
-        asyncio.run(bot.infinity_polling())
+        asyncio.run(main())
     except Exception as e:
         logger.error(f"Error: {e}")
-    finally:
-        # Закрытие сессии после завершения работы
-        asyncio.run(session.close())

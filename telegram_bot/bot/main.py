@@ -13,24 +13,21 @@ from Medikom.settings import DEBUG
 os.environ.setdefault('DJANGO_SETTINGS_MODULE', 'Medikom.settings')
 django.setup()
 
-
 from Medikom.settings import TG_BOT_API_TOKEN, BOT_INSTALLED_APPS, GROUP_LOG
 
-
-
-bot = AsyncTeleBot(TG_BOT_API_TOKEN, state_storage=StateMemoryStorage())
-
+# Отключение SSL-проверки для запросов
+bot = AsyncTeleBot(
+    TG_BOT_API_TOKEN,
+    state_storage=StateMemoryStorage(),
+    request_kwargs={'verify': False}
+)
 
 async def setup_apps():
     params = {
         "token": TG_BOT_API_TOKEN,
-        "chat_id": GROUP_LOG }
+        "chat_id": GROUP_LOG
+    }
 
-    # Send a single notification
-    # notifier = notifiers.get_notifier("gmail")
-    # notifier.notify(message="The application is running!", **params)
-
-    # Be alerted on each error message
     if DEBUG:
         pass
     else:
@@ -52,5 +49,4 @@ if __name__ == '__main__':
     except Exception as e:
         logger.error(f"Error: {e}")
     finally:
-        # Здесь можно добавить код для закрытия ресурсов
         pass

@@ -5,15 +5,27 @@ from datetime import datetime
 import json
 from Medikom.settings import DEBUG
 import environ
+import urllib.parse
 
 env = environ.Env()
 
 if DEBUG:
     redis_url = "redis://localhost:6379"
 else:
+    # Получаем URL из переменных окружения или используем localhost по умолчанию
     redis_url = env("REDIS_URL", default="redis://localhost:6379")
 
+# Если используется защищенное соединение (начинается с rediss://), отключаем проверку SSL-сертификата
+if redis_url.startswith("rediss://"):
+    parsed_url = urllib.parse.urlparse(redis_url)
+    query = urllib.parse.parse_qs(parsed_url.query)
+    query["ssl_cert_reqs"] = ["none"]
+    new_query = urllib.parse.urlencode(query, doseq=True)
+    redis_url = parsed_url._replace(query=new_query).geturl()
+
+# Подключение к Redis
 r = redis.from_url(redis_url)
+
 
 
 class RedisStoreg():

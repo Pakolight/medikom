@@ -3,6 +3,7 @@ import asyncio
 import os
 import importlib
 from loguru import logger
+import aiohttp
 
 from telebot.async_telebot import AsyncTeleBot
 from telebot import asyncio_filters
@@ -15,12 +16,9 @@ django.setup()
 
 from Medikom.settings import TG_BOT_API_TOKEN, BOT_INSTALLED_APPS, GROUP_LOG
 
-# Отключение SSL-проверки для запросов
-bot = AsyncTeleBot(
-    TG_BOT_API_TOKEN,
-    state_storage=StateMemoryStorage(),
-    request_kwargs={'verify': False}
-)
+# Создаем сессию aiohttp с отключенной проверкой SSL
+session = aiohttp.ClientSession(connector=aiohttp.TCPConnector(ssl=False))
+bot = AsyncTeleBot(TG_BOT_API_TOKEN, state_storage=StateMemoryStorage(), session=session)
 
 async def setup_apps():
     params = {
@@ -49,4 +47,5 @@ if __name__ == '__main__':
     except Exception as e:
         logger.error(f"Error: {e}")
     finally:
-        pass
+        # Закрытие сессии после завершения работы
+        asyncio.run(session.close())

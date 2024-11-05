@@ -10,10 +10,17 @@ env = environ.Env()
 
 if DEBUG:
     redis_url = "redis://localhost:6379"
-else:
-    redis_url = env("REDIS_URL", default="redis://localhost:6379")
 
-r = redis.from_url(redis_url)
+else:
+    PASSWORD = env("REDIS_PASSWORD", )
+    HOST = env("REDIS_HOST", )
+    logger.info(HOST)
+    logger.info(PASSWORD)
+    r = redis.StrictRedis(
+        host=HOST,
+        port=19050,
+        password=PASSWORD,
+    )
 
 
 class RedisStoreg():

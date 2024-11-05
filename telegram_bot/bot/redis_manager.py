@@ -15,16 +15,17 @@ else:
     # Получаем URL из переменных окружения или используем localhost по умолчанию
     redis_url = env("REDIS_URL", default="redis://localhost:6379")
 
-# Если используется защищенное соединение (начинается с rediss://), отключаем проверку SSL-сертификата
+# Создаем конфигурацию подключения
 if redis_url.startswith("rediss://"):
-    parsed_url = urllib.parse.urlparse(redis_url)
-    query = urllib.parse.parse_qs(parsed_url.query)
-    query["ssl_cert_reqs"] = ["none"]
-    new_query = urllib.parse.urlencode(query, doseq=True)
-    redis_url = parsed_url._replace(query=new_query).geturl()
-
-# Подключение к Redis
-r = redis.from_url(redis_url)
+    # Парсим URL и извлекаем параметры подключения
+    connection_pool = redis.ConnectionPool.from_url(
+        redis_url,
+        ssl_cert_reqs=None  # Отключаем проверку сертификата
+    )
+    r = redis.Redis(connection_pool=connection_pool)
+else:
+    # Для обычного (не SSL) подключения
+    r = redis.from_url(redis_url)
 
 
 

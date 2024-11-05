@@ -13,7 +13,7 @@ if DEBUG:
 else:
     redis_url = env("REDIS_URL", default="redis://localhost:6379")
 
-r = redis.from_url(redis_url, ssl_cert_reqs=None)
+r = redis.from_url(redis_url)
 
 
 class RedisStoreg():

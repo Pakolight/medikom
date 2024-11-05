@@ -12,15 +12,17 @@ if DEBUG:
     redis_url = "redis://localhost:6379"
 
 else:
-    PASSWORD = env("REDIS_PASSWORD", )
-    HOST = env("REDIS_HOST", )
-    logger.info(HOST)
-    logger.info(PASSWORD)
-    r = redis.StrictRedis(
-        host=HOST,
-        port=19050,
-        password=PASSWORD,
-    )
+    redis_url = env("REDIS_URL", )
+    # PASSWORD = env("REDIS_PASSWORD", )
+    # HOST = env("REDIS_HOST", )
+    # logger.info(HOST)
+    # logger.info(PASSWORD)
+    # r = redis.StrictRedis(
+    #     host=HOST,
+    #     port=19050,
+    #     password=PASSWORD,
+    # )
+r = redis.from_url(redis_url, ssl_cert_reqs=None)
 
 
 class RedisStoreg():

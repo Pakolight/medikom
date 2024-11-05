@@ -22,7 +22,7 @@ else:
     #     port=19050,
     #     password=PASSWORD,
     # )
-r = redis.from_url(redis_url)
+r = redis.from_url(redis_url, ssl_cert_reqs=None)
 
 
 class RedisStoreg():

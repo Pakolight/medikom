@@ -19,7 +19,7 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 SECRET_KEY = 'django-insecure-$r0htoqbh*rx0b-(@x%@$ec8i%76i*m274$t#hb0f@sggzynm('
 
 # SECURITY WARNING: don't run with debug turned on in production!
-DEBUG = False
+DEBUG = True
 if DEBUG:
     ALLOWED_HOSTS = ['127.0.0.1', 'localhost']
 else:
@@ -184,3 +184,9 @@ else:
     CORS_ALLOWED_ORIGINS = [
         "https://medikom-web-2b5bff6d5279.herokuapp.com",
     ]
+# ELEKS credentials fo connection
+DOCTOR_ELEKS = {
+    'INSTALLATION_GUID' : env('INSTALLATION_GUID', ),
+    'LOGIN': env('LOGIN', ),
+    'PASSWORD': env('PASSWORD', ),
+}

@@ -22,7 +22,7 @@ else:
     #     port=19050,
     #     password=PASSWORD,
     # )
-r = redis.from_url(redis_url, ssl_cert_reqs=None)
+r = redis.from_url(redis_url, )
 
 
 class RedisStoreg():
@@ -41,7 +41,9 @@ class RedisStoreg():
                 'status_intervention', 'intervention_specialist', 'intervention_coments', 'intervention_first_name',
                 'intervention_last_name', 'intervention_middle_name', 'intervention_username', 'operator_intervention',
 
-                'chat_id', 'chat', "html_text"
+                'chat_id', 'chat', "html_text",
+
+                'choice_patient', 'patients'
 
                 ]
 

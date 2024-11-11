@@ -15,6 +15,15 @@ import telegram_bot.bot.buttons as buttons
 from telegram_bot.bot.services.data_time_bot import months_straight as months
 
 class CreateButton():
+    async def create_eliks_users_keyboard(self, patients):
+        inline_keyboard = InlineKeyboardMarkup(row_width=1)  # Set row width to 6
+        for patient in patients:
+            inline_keyboard.add(InlineKeyboardButton(f"{patient['patientName']}",
+                                                     callback_data=f"{patient['patientID']}"
+                                                     ))
+
+        return inline_keyboard
+
     @logger.catch
     async def create_calendars_keyboard(self, ):
         corrent_month = datetime.now().month
@@ -85,7 +94,7 @@ class CreateButton():
         inline_keyboard.add(InlineKeyboardButton(text="Назад", callback_data="back"))
             # Add each slice of 6 buttons to the keyboard
         return inline_keyboard
-
+    @logger.catch
     async def comand_keyboard(self, user_id):
         r = RedisStoreg()
         call_data = await r.get_details_call(user_id, )
@@ -198,7 +207,7 @@ class CreateButton():
             return await get_keyboard(status)
         else:
             logger.error(f"Status inline_keyboard Error")
-
+    @logger.catch
     async def comand_keyboard_chating(self, user_id):
         latest_record = await get_latest_record(user_id)
         types_of_reference = latest_record[2]

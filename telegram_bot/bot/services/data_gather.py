@@ -1,6 +1,8 @@
+import json
 
 from loguru import logger
 import re
+from datetime import datetime
 
 from telegram_bot.bot.link_to_user import GetLink
 from telegram_bot.bot.redis_manager import RedisStoreg
@@ -138,7 +140,7 @@ class Gather_appointment():
             text = f"🤬🤬<b>ЗАБЛОКОВАНО</b>🤬🤬\n"
             return text
         else:
-            logger.error("StatusErro")
+            logger.error("StatusError")
 
     @logger.catch
     async def for_chack(self, user_id):
@@ -156,7 +158,7 @@ class Gather_appointment():
     async def to_group(self, user_id):
         user_details = await RedisStoreg().get_details_call(user_id)
         text = f"<b>Номер запису</b>: {user_id}\n" \
-               f"<b>Консультація потрібна</b> {user_details.get('last_name', '')} {user_details.get('first_name', '')}"\
+               f"<b>Звернення створено:</b> {user_details.get('last_name', '')} {user_details.get('first_name', '')}"\
                f"{user_details.get('middle_name', '')}\n\n" \
                f"<b>До клініки за адресою:</b> {user_details.get('appointment_address', '')}\n" \
                f"<b>На дату та час:</b> {user_details.get('appointment_time','')}\n\n" \
@@ -239,6 +241,28 @@ class Gather_intervantion():
 
         return text
 
+
+class Eleks_data():
+
+    async def eleks_patient(self, user_id):
+        data = await RedisStoreg().get_user_detail(user_id, 'choice_patient')
+        age = await RedisStoreg().get_user_detail(user_id, 'age')
+        if data != "":
+            patient = json.loads(data)
+
+            def convert_date(date_str):
+                date_obj = datetime.strptime(date_str, "%Y-%m-%dT%H:%M:%S")
+                return date_obj.strftime("%d.%m.%Y")
+
+            text = f"<b>Допомога потрібна\n(Картка з ELEKS):</b>\n" \
+                   f"<b>Імʼя</b>: {patient['patientName']}\n" \
+                   f"<b>Вік пацієнта</b>: {age}\n" \
+                   f"<b>Дата народження:</b> {convert_date(patient['patientBirthDate'])}\n\n"
+            return text
+        else:
+            text = f"<b>Новий паціємт</b>\n" \
+                   f"<b>За номером телефону, в ELEKS картку не знайдено</b>\n"
+            return  text
 
 class Gather_sended():
     async def comands(self, status, id):
@@ -325,4 +349,5 @@ class Gather_sended():
                f"Ім'я в телеграм: @{username}\n"
 
         return text
+
 

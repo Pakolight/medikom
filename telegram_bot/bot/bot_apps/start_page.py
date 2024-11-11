@@ -26,7 +26,7 @@ if DEBUG:
 else:
     redis_url = env("REDIS_URL", default="redis://localhost:6379")
 
-r = redis.from_url(redis_url, ssl_cert_reqs=None)
+r = redis.from_url(redis_url, )
 
 def setup(bot):
 
@@ -61,9 +61,6 @@ def setup(bot):
             logger.info(f"Removed keyboard for chat id: {message.chat.id}")
         except Exception as e:
             logger.error(f"Error removing keyboard: {e}")
-    @bot.message_handler(commands=['get_chat_id'])
-    async def send_chat_id(message):
-        await bot.reply_to(message, f"ID этого чата: {message.chat.id}")
 
     @bot.message_handler(commands=["chatid", ], )
     async def send_chat_id(self):

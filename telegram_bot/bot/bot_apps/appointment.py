@@ -23,6 +23,9 @@ from telegram_bot.bot.services.phone_validator import validate_phone_number
 from telegram_bot.bot.keyboards_manager import CreateButton
 from telegram_bot.bot.services.data_time_bot import DateTimeBot
 from telegram_bot.bot.bot_apps.contacts import MyStates as MyStates_contacts
+from telegram_bot.bot.services.elecs_utils.get_eleks_spz_time import get_available_slots
+
+
 
 from Medikom.settings import GROUP_APPOINTMENTS
 from Medikom.settings import DEBUG
@@ -36,7 +39,7 @@ if DEBUG:
 else:
     redis_url = env("REDIS_URL", default="redis://localhost:6379")
 
-r = redis.from_url(redis_url, ssl_cert_reqs=None)
+r = redis.from_url(redis_url, )
 
 
 class MyStates(StatesGroup):
@@ -54,8 +57,55 @@ class MyStates(StatesGroup):
     appointment_phone_edit = State()
 
 
+
 @logger.catch
 def setup(bot):
+    services_for_adults = {
+        buttons.gynecology: 702,  # Гинекология
+        buttons.urology: 795,  # Урология
+        buttons.pediatrics: None,  # Педиатрия (данные не указаны для взрослых)
+        buttons.therapy: 775,  # Терапия
+        buttons.ct: None,  # КТ (отсутствуют данные)
+        buttons.mrt: None,  # МРТ (отсутствуют данные)
+        buttons.surgery_specialist: 799,  # Хирургия
+        buttons.plastic_surgery: 1608,  # Пластическая хирургия
+        buttons.mammalogy: 767,  # Маммология
+        buttons.gastroenterology: 777,  # Гастроэнтерология
+        buttons.otolaryngology: 759,  # Отоларингология
+        buttons.traumatology: None,  # Травматология (отсутствуют данные)
+        buttons.endocrinology: 801,  # Эндокринология
+        buttons.ophthalmology: 706,  # Офтальмология
+        buttons.neurology: 787,  # Неврология
+        buttons.oncology: None,  # Онкология (отсутствуют данные)
+        buttons.pulmonology: 803,  # Пульмонология
+        buttons.rheumatology: 805,  # Ревматология
+        buttons.dermatology: 781,  # Дерматология
+        buttons.trichology: 1640  # Трихология
+    }
+
+    services_for_children = {
+        "Гинекология": None,  # Гинекология (нет данных для детей)
+        "Урология": 738,  # Урология
+        "Педиатрия": 769,  # Педиатрия
+        "Терапия": None,  # Терапия (нет данных для детей)
+        "КТ": None,  # КТ (нет данных для детей)
+        "МРТ": None,  # МРТ (нет данных для детей)
+        "Хирургия": 742,  # Хирургия
+        "Пластическая хирургия": None,  # Пластическая хирургия (нет данных для детей)
+        "Маммология": None,  # Маммология (нет данных для детей)
+        "Гастроэнтерология": 719,  # Гастроэнтерология
+        "Отоларингология": 759,  # Отоларингология
+        "Травматология": None,  # Травматология (нет данных для детей)
+        "Эндокринология": 744,  # Эндокринология
+        "Офтальмология": 709,  # Офтальмология
+        "Неврология": 731,  # Неврология
+        "Онкология": None,  # Онкология (нет данных для детей)
+        "Пульмонология": None,  # Пульмонология (нет данных для детей)
+        "Ревматология": None,  # Ревматология (нет данных для детей)
+        "Дерматология": 723,  # Дерматология
+        "Трихология": None  # Трихология (нет данных для детей)
+    }
+
     @bot.message_handler(func=lambda msg: msg.text in {buttons.make_an_appointment, })  # Записатися на прийом до лікаря
     async def appointment(self):
         r.set(f'state{self.from_user.id}', 'appointment')
@@ -250,6 +300,7 @@ def setup(bot):
     @bot.message_handler(func=lambda msg: msg.text in {buttons.appointment_specialist, })
     @logger.catch
     async def appointment_specialist(self):
+        is_adult = bool(await RedisStoreg().get_user_detail(self.from_user.id, 'is_adult'))
 
         if self.text == buttons.appointment_specialist:
             r.hset(f"user{self.from_user.id}", 'previous step', 'edit_appointment')
@@ -261,51 +312,98 @@ def setup(bot):
             await bot.set_state(self.chat.id, MyStates.appointment_specialist)
 
         keyboard = KB(row_width=1)
-        btn_1 = RB(text=buttons.gynecology)
-        btn_2 = RB(text=buttons.urology)
-        btn_3 = RB(text=buttons.pediatrics)
-        btn_4 = RB(text=buttons.therapy)
-        btn_21 = RB(text=buttons.ct)
-        btn_22 = RB(text=buttons.mrt)
-        btn_5 = RB(text=buttons.surgery_specialist)
-        btn_6 = RB(text=buttons.plastic_surgery)
-        btn_7 = RB(text=buttons.mammalogy)
-        btn_8 = RB(text=buttons.gastroenterology)
-        btn_9 = RB(text=buttons.otolaryngology)
-        btn_10 = RB(text=buttons.traumatology)
-        btn_11 = RB(text=buttons.endocrinology)
-        btn_12 = RB(text=buttons.ophthalmology)
-        btn_13 = RB(text=buttons.neurology)
-        btn_14 = RB(text=buttons.oncology)
-        btn_15 = RB(text=buttons.pulmonology)
-        btn_16 = RB(text=buttons.rheumatology)
-        btn_17 = RB(text=buttons.dermatology)
-        btn_18 = RB(text=buttons.trichology)
-        btn_19 = RB(text=buttons.help_choose)
-        btn_20 = RB(text=buttons.previous_button_2)
+        if is_adult:
+            btn_1 = RB(text=buttons.gynecology)
+            btn_2 = RB(text=buttons.urology)
+            # btn_3 = RB(text=buttons.pediatrics)
+            btn_4 = RB(text=buttons.therapy)
+            # btn_21 = RB(text=buttons.ct)
+            # btn_22 = RB(text=buttons.mrt)
+            btn_5 = RB(text=buttons.surgery_specialist)
+            btn_6 = RB(text=buttons.plastic_surgery)
+            btn_7 = RB(text=buttons.mammalogy)
+            btn_8 = RB(text=buttons.gastroenterology)
+            btn_9 = RB(text=buttons.otolaryngology)
+            # btn_10 = RB(text=buttons.traumatology)
+            btn_11 = RB(text=buttons.endocrinology)
+            btn_12 = RB(text=buttons.ophthalmology)
+            btn_13 = RB(text=buttons.neurology)
+            # btn_14 = RB(text=buttons.oncology)
+            btn_15 = RB(text=buttons.pulmonology)
+            btn_16 = RB(text=buttons.rheumatology)
+            btn_17 = RB(text=buttons.dermatology)
+            btn_18 = RB(text=buttons.trichology)
+            btn_19 = RB(text=buttons.help_choose)
+            btn_20 = RB(text=buttons.previous_button_2)
 
-        keyboard.row(btn_1, )
-        keyboard.row(btn_2, )
-        keyboard.row(btn_3, )
-        keyboard.row(btn_4, )
-        keyboard.row(btn_21, )
-        keyboard.row(btn_22, )
-        keyboard.row(btn_5, )
-        keyboard.row(btn_6, )
-        keyboard.row(btn_7, )
-        keyboard.row(btn_8, )
-        keyboard.row(btn_9, )
-        keyboard.row(btn_10, )
-        keyboard.row(btn_11, )
-        keyboard.row(btn_12, )
-        keyboard.row(btn_13, )
-        keyboard.row(btn_14, )
-        keyboard.row(btn_15, )
-        keyboard.row(btn_16, )
-        keyboard.row(btn_17, )
-        keyboard.row(btn_18, )
-        keyboard.row(btn_19, )
-        keyboard.row(btn_20, )
+            keyboard.row(btn_1, )
+            keyboard.row(btn_2, )
+            # keyboard.row(btn_3, )
+            keyboard.row(btn_4, )
+            # keyboard.row(btn_21, )
+            # keyboard.row(btn_22, )
+            keyboard.row(btn_5, )
+            keyboard.row(btn_6, )
+            keyboard.row(btn_7, )
+            keyboard.row(btn_8, )
+            keyboard.row(btn_9, )
+            # keyboard.row(btn_10, )
+            keyboard.row(btn_11, )
+            keyboard.row(btn_12, )
+            keyboard.row(btn_13, )
+            # keyboard.row(btn_14, )
+            keyboard.row(btn_15, )
+            keyboard.row(btn_16, )
+            keyboard.row(btn_17, )
+            keyboard.row(btn_18, )
+            keyboard.row(btn_19, )
+            keyboard.row(btn_20, )
+        else:
+            btn_1 = RB(text=buttons.gynecology)
+            btn_2 = RB(text=buttons.urology)
+            # btn_3 = RB(text=buttons.pediatrics)
+            btn_4 = RB(text=buttons.therapy)
+            # btn_21 = RB(text=buttons.ct)
+            # btn_22 = RB(text=buttons.mrt)
+            btn_5 = RB(text=buttons.surgery_specialist)
+            # btn_6 = RB(text=buttons.plastic_surgery)
+            # btn_7 = RB(text=buttons.mammalogy)
+            btn_8 = RB(text=buttons.gastroenterology)
+            btn_9 = RB(text=buttons.otolaryngology)
+            # btn_10 = RB(text=buttons.traumatology)
+            btn_11 = RB(text=buttons.endocrinology)
+            btn_12 = RB(text=buttons.ophthalmology)
+            btn_13 = RB(text=buttons.neurology)
+            # btn_14 = RB(text=buttons.oncology)
+            # btn_15 = RB(text=buttons.pulmonology)
+            # btn_16 = RB(text=buttons.rheumatology)
+            btn_17 = RB(text=buttons.dermatology)
+            # btn_18 = RB(text=buttons.trichology)
+            btn_19 = RB(text=buttons.help_choose)
+            btn_20 = RB(text=buttons.previous_button_2)
+
+            keyboard.row(btn_1, )
+            keyboard.row(btn_2, )
+            # keyboard.row(btn_3, )
+            keyboard.row(btn_4, )
+            # keyboard.row(btn_21, )
+            # keyboard.row(btn_22, )
+            keyboard.row(btn_5, )
+            # keyboard.row(btn_6, )
+            # keyboard.row(btn_7, )
+            keyboard.row(btn_8, )
+            keyboard.row(btn_9, )
+            # keyboard.row(btn_10, )
+            keyboard.row(btn_11, )
+            keyboard.row(btn_12, )
+            keyboard.row(btn_13, )
+            # keyboard.row(btn_14, )
+            # keyboard.row(btn_15, )
+            # keyboard.row(btn_16, )
+            keyboard.row(btn_17, )
+            # keyboard.row(btn_18, )
+            keyboard.row(btn_19, )
+            keyboard.row(btn_20, )
 
         await bot.send_message(self.chat.id, text_of_messages.pg_9_doctor_appointment, parse_mode="Markdown",
                                reply_markup=keyboard, )
@@ -320,25 +418,39 @@ def setup(bot):
             if self.text != buttons.thats_right:
                 r.hset(f"user{self.from_user.id}", 'previous step', 'appointment_time')
                 if self.text != '_':
+                    is_adult = bool(await RedisStoreg().get_user_detail(self.from_user.id, 'is_adult'))
+                    if self.text != "Допоможіть обрати":
+                        r.hset(f"user{self.from_user.id}", 'appointment_specialist', self.text)
+                        keyboard = KB(resize_keyboard=True, row_width=1)
+                        btn_1 = RB(text=buttons.аccept_the_appointment, )
+                        btn_2 = RB(text=buttons.edit_appointment)
+                        btn_4 = RB(text=buttons.cancel)
+
+                        keyboard.row(btn_1, )
+                        keyboard.row(btn_2, )
+                        keyboard.row(btn_4, )
+                        gather = data_gather.Gather_appointment()
+
+                        text_to_user = await gather.for_chack(self.from_user.id)
+                        await bot.delete_state(self.from_user.id, self.chat.id)
+                        message_to_delet = await bot.send_message(self.chat.id,
+                                                                  f"{text_of_messages.pg_10_chack_your_dates}\n\n"
+                                                                  f"{text_to_user}", parse_mode="HTML",
+                                                                  reply_markup=keyboard, )
+                        await RedisStoreg().save_message_to_dellet(self.from_user.id, message_to_delet.id)
+                    if is_adult:
+                        service_id = services_for_adults[self.text]
+                        date_time_str = await  RedisStoreg().get_user_detail(self.from_user.id, 'appointment_time')
+                        slots = await sync_to_async(get_available_slots)(service_id, date_time_str, self.from_user.id, )
+
+                    else:
+                        service_id = services_for_children[self.text]
+
                     r.hset(f"user{self.from_user.id}", 'appointment_specialist', self.text)
 
 
-            keyboard = KB(resize_keyboard=True, row_width=1)
-            btn_1 = RB(text=buttons.аccept_the_appointment, )
-            btn_2 = RB(text=buttons.edit_appointment)
-            btn_4 = RB(text=buttons.cancel)
 
-            keyboard.row(btn_1, )
-            keyboard.row(btn_2, )
-            keyboard.row(btn_4, )
-            gather = data_gather.Gather_appointment()
 
-            text_to_user = await gather.for_chack(self.from_user.id)
-            await bot.delete_state(self.from_user.id, self.chat.id)
-            message_to_delet = await bot.send_message(self.chat.id, f"{text_of_messages.pg_10_chack_your_dates}\n\n"
-                                                                    f"{text_to_user}", parse_mode="HTML",
-                                                      reply_markup=keyboard, )
-            await RedisStoreg().save_message_to_dellet(self.from_user.id, message_to_delet.id)
 
     @bot.message_handler(func=lambda msg: msg.text in {buttons.edit_appointment, })
     @bot.message_handler(state=MyStates.appointment_user_name_edit)
@@ -486,8 +598,11 @@ def setup(bot):
             r.hset(f"user{self.from_user.id}", 'status_appointment', "open")
             r.hset(f"user{self.from_user.id}", 'status', "open")
             r.hset(f'user{self.from_user.id}', 'types_of_reference', "appointment")
-            gather = data_gather.Gather_appointment()
 
+            patient_for = await RedisStoreg().get_user_detail(self.from_user.id, "choice_patient")
+            gather = data_gather.Gather_appointment()
+            eleks_data = data_gather.Eleks_data()
+            eleks_patient = await eleks_data.eleks_patient(user_id)
             status_apmnt = await gather.status(user_id)
             text_to_user = await gather.to_group(user_id)
             #Should be changed in order to have a connection with API
@@ -507,9 +622,11 @@ def setup(bot):
             btn_1 = RB(text=buttons.main_menu)
             keyboard.row(btn_1, )
 
+            logger.warning(eleks_patient)
+
             await bot.delete_state(self.from_user.id, self.chat.id)
             await bot.send_message(self.chat.id, f"{text_of_messages.pg_14_DONE}", reply_markup=keyboard)
-            index = await bot.send_message(GROUP_APPOINTMENTS, f"{status_apmnt}\n{text_to_user}",
+            index = await bot.send_message(GROUP_APPOINTMENTS, f"{status_apmnt}\n\n{eleks_patient}\n{text_to_user}",
                                            reply_markup=comands,
                                            parse_mode="HTML",
                                            )
@@ -525,6 +642,7 @@ def setup(bot):
                 appointment_specialist=user_details.get('appointment_specialist', ''),
                 phone=user_details.get('phone_telega', ''),
                 index_message=index.id,
+                appointment_for=patient_for,
                 user=user
             )
 

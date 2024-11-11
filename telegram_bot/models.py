@@ -1,5 +1,15 @@
 from django.db import models
 
+class APIToken(models.Model):
+    access_token = models.CharField(max_length=512)
+    token_type = models.CharField(max_length=50)
+    expires_in = models.IntegerField()
+    login = models.CharField(max_length=100)
+    issued_at = models.DateTimeField()
+    expires_at = models.DateTimeField()
+
+    def __str__(self):
+        return f'Token for {self.login}'
 
 class UsersBot(models.Model):
     from_user_id = models.CharField(max_length=128, verbose_name="user id from telegram", unique=True)
@@ -47,6 +57,7 @@ class Appointments(models.Model):
     first_name = models.CharField(max_length=150, verbose_name="user first name from telegram", blank=True, null=True)
     last_name = models.CharField(max_length=150, verbose_name="user  last name from telegram", blank=True, null=True)
     middle_name = models.CharField(max_length=150, verbose_name="user middle name  from telegram", blank=True, null=True)
+    appointment_for = models.JSONField(verbose_name="Patient from ELEKS", blank=True, null=True)
     operator_appointment = models.CharField(max_length=150, verbose_name="operator who worked ower call", blank=True, null=True)
     appointment_address = models.CharField(max_length=200, verbose_name="Address of clinic", blank=True, null=True)
     appointment_time = models.DateTimeField(verbose_name="Time schedule of appointment", blank=True, null=True)

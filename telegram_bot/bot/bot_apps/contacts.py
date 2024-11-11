@@ -1,3 +1,5 @@
+import json
+
 from loguru import logger
 import redis
 from asgiref.sync import sync_to_async
@@ -15,6 +17,9 @@ from Medikom.settings import GROUP_AID_CALL
 from Medikom.settings import DEBUG
 from telegram_bot.models import UsersBot
 from telegram_bot.models import AidCalls
+from telegram_bot.bot.services.elecs_utils.get_eleks_user import get_patient_by_phone
+from telegram_bot.bot.keyboards_manager import CreateButton
+from telegram_bot.bot.services.utils import calculate_age
 
 import environ
 
@@ -26,13 +31,14 @@ if DEBUG:
 else:
     redis_url = env("REDIS_URL", default="redis://localhost:6379")
 
-r = redis.from_url(redis_url, ssl_cert_reqs=None)
+r = redis.from_url(redis_url, )
 
 
 
 class MyStates(StatesGroup):
     appointment_coments = State()
     intervention_specialist = State()
+    appointment_choice_patient = State()
 
 @logger.catch
 def setup(bot):
@@ -104,7 +110,23 @@ def setup(bot):
                 r.hset(f'user{self.from_user.id}', 'first_name', self.from_user.first_name or "")
                 r.hset(f'user{self.from_user.id}', 'last_name', self.from_user.last_name or "")
                 r.hset(f'user{self.from_user.id}', 'phone_telega', self.contact.phone_number)
+                logger.info(f"Phone from user {self.contact.phone_number}")
 
+                patients = await sync_to_async(get_patient_by_phone)(self.contact.phone_number)
+                logger.info(f"data from API {patients}")
+
+                if patients:
+                    r.hset(f'user{self.from_user.id}', 'patients', json.dumps(patients))
+                    keyboard = KB(resize_keyboard=True, row_width=1)
+                    btn_1 = RB(text=buttons.cancel, )  # 'Відмінити
+                    keyboard.row(btn_1, )
+
+                    keyboard_inline = await CreateButton().create_eliks_users_keyboard(patients)
+                    await bot.delete_state(self.from_user.id, self.chat.id)
+                    await bot.set_state(self.chat.id, MyStates.appointment_choice_patient)
+                    await bot.send_message(self.chat.id, text_of_messages.pg_5_4_choice_patient, parse_mode="Markdown", reply_markup=keyboard, )
+                    await bot.send_message(self.chat.id, text_of_messages.pg_5_5_list_ofd_patient, parse_mode="Markdown", reply_markup=keyboard_inline)
+                    return None
 
             keyboard = KB(resize_keyboard=True, row_width=1)
             btn_1 = RB(text=buttons.cancel, ) #'Відмінити
@@ -114,6 +136,11 @@ def setup(bot):
             await bot.set_state(self.chat.id, MyStates.appointment_coments)
             await bot.send_message(self.chat.id, text_of_messages.pg_5_1_cause, parse_mode="Markdown",
                                    reply_markup=keyboard, )
+
+
+
+
+
         elif menue == "intervention":
             if self.text != buttons.previous_menu:
                 r.hset(f"user{self.from_user.id}", 'previous step', 'intervention')
@@ -151,3 +178,23 @@ def setup(bot):
                                    reply_markup=keyboard, )
 
 
+    @bot.callback_query_handler(func=lambda call: True, state=MyStates.appointment_choice_patient)
+    @logger.catch
+    async def appointment_choice_patient(call):
+        patients = json.loads(await RedisStoreg().get_user_detail(call.from_user.id, 'patients' ))
+        async def get_patient(patientID):
+            for patient in patients:
+                age, is_adult = await calculate_age(patient['patientBirthDate'])
+                r.hset(f'user{call.from_user.id}', 'age', age)
+                r.hset(f'user{call.from_user.id}', 'is_adult', str(is_adult))
+                if int(patient['patientID']) == int(patientID):
+                    return json.dumps(patient)
+
+        r.hset(f'user{call.from_user.id}', 'choice_patient', await get_patient(call.data))
+        keyboard = KB(resize_keyboard=True, row_width=1)
+        btn_1 = RB(text=buttons.cancel, )  # 'Відмінити
+        keyboard.row(btn_1, )
+        await bot.delete_state(call.from_user.id, call.message.chat.id)
+        await bot.set_state(call.message.chat.id, MyStates.appointment_coments)
+        await bot.send_message(call.message.chat.id, text_of_messages.pg_5_1_cause, parse_mode="Markdown",
+                               reply_markup=keyboard, )

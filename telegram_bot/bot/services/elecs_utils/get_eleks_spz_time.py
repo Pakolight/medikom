@@ -6,6 +6,7 @@ from telegram_bot.bot.services.elecs_utils.conaction import get_api_token
 from loguru import logger
 from Medikom.settings import DEBUG
 import environ
+from telegram_bot.bot.services.data_time_bot import DateTimeBot
 
 env = environ.Env()
 
@@ -15,8 +16,21 @@ else:
     redis_url = env("REDIS_URL", default="redis://localhost:6379")
 
 r = redis.from_url(redis_url, )
+def sort_slots_by_venue_id(slots, venue_id):
+    available_slots = {}
+    for slot in slots:
+        iter_slot = iter(slots[slot])
+        next_slot = next(iter_slot)
+        if next_slot['data']["venueID"] in venue_id:
+            if next_slot['data']['userLogin'] not in available_slots:
+                available_slots[next_slot['data']['userLogin']] = [{"strTime":next_slot["strTime"], "data": next_slot['data']}]
+    return available_slots
 
-def get_available_slots(service_id, date_time_str, user_id, increment_count_day = 0):
+
+def get_available_slots(service_id,
+                        date_time_str,
+                        user_id,
+                        increment_count_day = 0):
     # Получаем access_token и login
     access_token, login = get_api_token()
     if not access_token or not login:
@@ -70,11 +84,13 @@ def get_available_slots(service_id, date_time_str, user_id, increment_count_day 
         'Authorization': f'Bearer {access_token}'
     }
     logger.info(f"ID service{service_id} day_count{day_count}")
+
+    # !!!!!!!Some issue with API day_count should be increased by 2 days
     payload = {
         "name": "spzIBFreeSeanceDetails",
         "params": [
             {"name": "ServiceID", "value": str(service_id)},
-            {"name": "DayCount", "value": str(day_count + 1)},
+            {"name": "DayCount", "value": str(day_count + 2 + increment_count_day)},
             {"name": "Login", "value": login}
         ],
         "installationId": "79f87d43-fd6a-4008-b1e8-ac48305bbbba"
@@ -91,7 +107,6 @@ def get_available_slots(service_id, date_time_str, user_id, increment_count_day 
         return None
 
     data = response.json()
-    # logger.info(f'{data}')
     if 'freeSeanceDetails' not in data:
         logger.error("Некорректный ответ от API")
         return None
@@ -113,6 +128,7 @@ def get_available_slots(service_id, date_time_str, user_id, increment_count_day 
     # Фильтруем слоты по нужной дате и времени
     available_slots = {}
     available_slots_on_day = {}
+    available_slots_at_diff_address = {}
 
     for slot in slots:
         slot_start_time = datetime.strptime(slot['timeTableStartTime'], "%Y-%m-%dT%H:%M:%S")
@@ -125,22 +141,26 @@ def get_available_slots(service_id, date_time_str, user_id, increment_count_day 
                 available_slots_on_day[specialist_name] = []
             available_slots_on_day[specialist_name].append(
                 {"strTime": slot_start_time.strftime("%Y-%m-%dT%H:%M:%S"),
-                 'slot': slot
+                 'data': slot
                  }
             )
             # Проверяем, что слот в нужном временном диапазоне
             if start_datetime.time() <= slot_start_time.time() < end_datetime.time():
 
-                slot_time_str = slot_start_time.strftime("%Y-%m-%dT%H:%M:%S")
+                slot_time_str = date_for_button = DateTimeBot().chat_date_string(
+                    slot_start_time.strftime("%Y-%m-%dT%H:%M:%S")
+                )
 
                 # Накопление слотов для специалиста
                 if specialist_name not in available_slots:
                     available_slots[specialist_name] = []
-                available_slots[specialist_name].append({"strTime": slot_time_str, "slot": slot})
+                available_slots[specialist_name].append({"strTime": slot_time_str, "data": slot})
 
     logger.info(f"{available_slots}")
     logger.info(f"{available_slots_on_day}")
     if increment_count_day < 7 and len(available_slots) == 0 and len(available_slots_on_day) == 0:
         r.hset(f"user{user_id}", 'exact_day', "False")
         get_available_slots(service_id, date_time_str, user_id, (increment_count_day + 1))
+
+
     return available_slots

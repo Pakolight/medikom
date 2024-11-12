@@ -23,9 +23,7 @@ from telegram_bot.bot.services.phone_validator import validate_phone_number
 from telegram_bot.bot.keyboards_manager import CreateButton
 from telegram_bot.bot.services.data_time_bot import DateTimeBot
 from telegram_bot.bot.bot_apps.contacts import MyStates as MyStates_contacts
-from telegram_bot.bot.services.elecs_utils.get_eleks_spz_time import get_available_slots
-
-
+from telegram_bot.bot.services.elecs_utils.get_eleks_spz_time import get_available_slots, sort_slots_by_venue_id
 
 from Medikom.settings import GROUP_APPOINTMENTS
 from Medikom.settings import DEBUG
@@ -84,28 +82,49 @@ def setup(bot):
     }
 
     services_for_children = {
-        "Гинекология": None,  # Гинекология (нет данных для детей)
-        "Урология": 738,  # Урология
-        "Педиатрия": 769,  # Педиатрия
-        "Терапия": None,  # Терапия (нет данных для детей)
-        "КТ": None,  # КТ (нет данных для детей)
-        "МРТ": None,  # МРТ (нет данных для детей)
-        "Хирургия": 742,  # Хирургия
-        "Пластическая хирургия": None,  # Пластическая хирургия (нет данных для детей)
-        "Маммология": None,  # Маммология (нет данных для детей)
-        "Гастроэнтерология": 719,  # Гастроэнтерология
-        "Отоларингология": 759,  # Отоларингология
-        "Травматология": None,  # Травматология (нет данных для детей)
-        "Эндокринология": 744,  # Эндокринология
-        "Офтальмология": 709,  # Офтальмология
-        "Неврология": 731,  # Неврология
-        "Онкология": None,  # Онкология (нет данных для детей)
-        "Пульмонология": None,  # Пульмонология (нет данных для детей)
-        "Ревматология": None,  # Ревматология (нет данных для детей)
-        "Дерматология": 723,  # Дерматология
-        "Трихология": None  # Трихология (нет данных для детей)
+        buttons.gynecology: None,  # Гинекология (нет данных для детей)
+        buttons.urology: 738,  # Урология
+        buttons.pediatrics: 769,  # Педиатрия
+        buttons.therapy: None,  # Терапия (нет данных для детей)
+        buttons.ct: None,  # КТ (нет данных для детей)
+        buttons.mrt: None,  # МРТ (нет данных для детей)
+        buttons.surgery_specialist: 742,  # Хирургия
+        buttons.plastic_surgery: None,  # Пластическая хирургия (нет данных для детей)
+        buttons.mammalogy: None,  # Маммология (нет данных для детей)
+        buttons.gastroenterology: 719,  # Гастроэнтерология
+        buttons.otolaryngology: 759,  # Отоларингология
+        buttons.traumatology: None,  # Травматология (нет данных для детей)
+        buttons.endocrinology: 744,  # Эндокринология
+        buttons.ophthalmology: 709,  # Офтальмология
+        buttons.neurology: 731,  # Неврология
+        buttons.oncology: None,  # Онкология (нет данных для детей)
+        buttons.pulmonology: None,  # Пульмонология (нет данных для детей)
+        buttons.rheumatology: None,  # Ревматология (нет данных для детей)
+        buttons.dermatology: 723,  # Дерматология
+        buttons.trichology: None  # Трихология (нет данных для детей)
     }
-
+    cabinets = {
+        buttons.addres_4: [
+            266, 262, 264, 265, 270, 267, 273, 271, 261, 247, 248, 249, 250, 255,
+            257, 285, 340, 388, 443, 655, 396, 397, 416, 415, 417, 418, 433, 410,
+            412, 413, 421, 284, 420
+        ],
+        buttons.addres_1: [
+            457, 458, 459, 478, 482, 485, 486, 487, 214, 224, 225, 226, 231, 215,
+            222, 239, 303, 304, 305, 475, 447, 280, 146, 464, 465, 466, 468, 472,
+            193, 195, 197, 219
+        ],
+        buttons.addres_2: [
+            457, 458, 459, 478, 482, 485, 486, 487, 214, 224, 225, 226, 231, 215,
+            222, 239, 303, 304, 305, 475, 447, 280, 146, 464, 465, 466, 468, 472,
+            193, 195, 197, 219
+        ],
+        buttons.addres_3: [
+            552, 566, 567, 553, 561, 653, 554, 555, 556, 557, 558, 560, 643, 647,
+            489
+        ],
+        buttons.addres_5: False
+    }
     @bot.message_handler(func=lambda msg: msg.text in {buttons.make_an_appointment, })  # Записатися на прийом до лікаря
     async def appointment(self):
         r.set(f'state{self.from_user.id}', 'appointment')
@@ -359,10 +378,10 @@ def setup(bot):
             keyboard.row(btn_19, )
             keyboard.row(btn_20, )
         else:
-            btn_1 = RB(text=buttons.gynecology)
+            # btn_1 = RB(text=buttons.gynecology)
             btn_2 = RB(text=buttons.urology)
-            # btn_3 = RB(text=buttons.pediatrics)
-            btn_4 = RB(text=buttons.therapy)
+            btn_3 = RB(text=buttons.pediatrics)
+            # btn_4 = RB(text=buttons.therapy)
             # btn_21 = RB(text=buttons.ct)
             # btn_22 = RB(text=buttons.mrt)
             btn_5 = RB(text=buttons.surgery_specialist)
@@ -382,10 +401,10 @@ def setup(bot):
             btn_19 = RB(text=buttons.help_choose)
             btn_20 = RB(text=buttons.previous_button_2)
 
-            keyboard.row(btn_1, )
+            # keyboard.row(btn_1, )
             keyboard.row(btn_2, )
             # keyboard.row(btn_3, )
-            keyboard.row(btn_4, )
+            # keyboard.row(btn_4, )
             # keyboard.row(btn_21, )
             # keyboard.row(btn_22, )
             keyboard.row(btn_5, )
@@ -420,36 +439,54 @@ def setup(bot):
                 if self.text != '_':
                     is_adult = bool(await RedisStoreg().get_user_detail(self.from_user.id, 'is_adult'))
                     if self.text != "Допоможіть обрати":
+
+                        choice_patient = await  RedisStoreg().get_user_detail(self.from_user.id, 'choice_patient')
+                        logger.info(f"Patient is: {choice_patient}")
+                        if choice_patient:
+                            async def keyboard_step():
+                                r.hset(f"user{self.from_user.id}", 'service_id', self.text)
+                                date_time_str = await  RedisStoreg().get_user_detail(self.from_user.id,
+                                                                                     'appointment_time')
+                                venue_id = cabinets[
+                                    await RedisStoreg().get_user_detail(self.from_user.id, 'appointment_address')]
+                                slots = await sync_to_async(get_available_slots)(service_id, date_time_str,
+                                                                                 self.from_user.id, )
+                                if venue_id:
+                                    slots = await sync_to_async(sort_slots_by_venue_id)(slots, venue_id)
+                                keyboard = await CreateButton().create_slots_keyboard(slots)
+                                message_to_delete = await bot.send_message(self.chat.id,
+                                                                           f"{text_of_messages.pg_19_slots_for_chose}\n\n",
+                                                                           parse_mode="HTML",
+                                                                           reply_markup=keyboard, )
+                                await RedisStoreg().save_message_to_dellet(self.from_user.id, message_to_delete.id)
+
+                            if is_adult:
+                                service_id = services_for_adults[self.text]
+                                await keyboard_step()
+                            else:
+                                service_id = services_for_children[self.text]
+                                await keyboard_step()
+                        else:
+                            r.hset(f"user{self.from_user.id}", 'appointment_specialist', self.text)
+                            keyboard = KB(resize_keyboard=True, row_width=1)
+                            btn_1 = RB(text=buttons.аccept_the_appointment, )
+                            btn_2 = RB(text=buttons.edit_appointment)
+                            btn_4 = RB(text=buttons.cancel)
+
+                            keyboard.row(btn_1, )
+                            keyboard.row(btn_2, )
+                            keyboard.row(btn_4, )
+                            gather = data_gather.Gather_appointment()
+
+                            text_to_user = await gather.for_chack(self.from_user.id)
+                            await bot.delete_state(self.from_user.id, self.chat.id)
+                            message_to_delet = await bot.send_message(self.chat.id,
+                                                                      f"{text_of_messages.pg_10_chack_your_dates}\n\n"
+                                                                      f"{text_to_user}", parse_mode="HTML",
+                                                                      reply_markup=keyboard, )
+                            await RedisStoreg().save_message_to_dellet(self.from_user.id, message_to_delet.id)
+
                         r.hset(f"user{self.from_user.id}", 'appointment_specialist', self.text)
-                        keyboard = KB(resize_keyboard=True, row_width=1)
-                        btn_1 = RB(text=buttons.аccept_the_appointment, )
-                        btn_2 = RB(text=buttons.edit_appointment)
-                        btn_4 = RB(text=buttons.cancel)
-
-                        keyboard.row(btn_1, )
-                        keyboard.row(btn_2, )
-                        keyboard.row(btn_4, )
-                        gather = data_gather.Gather_appointment()
-
-                        text_to_user = await gather.for_chack(self.from_user.id)
-                        await bot.delete_state(self.from_user.id, self.chat.id)
-                        message_to_delet = await bot.send_message(self.chat.id,
-                                                                  f"{text_of_messages.pg_10_chack_your_dates}\n\n"
-                                                                  f"{text_to_user}", parse_mode="HTML",
-                                                                  reply_markup=keyboard, )
-                        await RedisStoreg().save_message_to_dellet(self.from_user.id, message_to_delet.id)
-                    if is_adult:
-                        service_id = services_for_adults[self.text]
-                        date_time_str = await  RedisStoreg().get_user_detail(self.from_user.id, 'appointment_time')
-                        slots = await sync_to_async(get_available_slots)(service_id, date_time_str, self.from_user.id, )
-
-                    else:
-                        service_id = services_for_children[self.text]
-
-                    r.hset(f"user{self.from_user.id}", 'appointment_specialist', self.text)
-
-
-
 
 
     @bot.message_handler(func=lambda msg: msg.text in {buttons.edit_appointment, })

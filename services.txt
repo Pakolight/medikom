@@ -24,7 +24,7 @@ services_for_adults = {
 }
 
 services_for_children = {
-    "gynecology": 702,              # Гинекология (нет данных для детей)
+    "gynecology": None,              # Гинекология (нет данных для детей)
     "urology": 738,                  # Урология
     "pediatrics": 769,               # Педиатрия
     "therapy": None,                 # Терапия (нет данных для детей)

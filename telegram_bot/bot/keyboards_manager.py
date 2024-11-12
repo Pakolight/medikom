@@ -6,6 +6,8 @@ from telegram_bot.bot.services.get_last_user_card import get_latest_record
 
 
 
+
+
 from loguru import logger
 
 from telebot.types import InlineKeyboardMarkup, InlineKeyboardButton
@@ -21,6 +23,18 @@ class CreateButton():
             inline_keyboard.add(InlineKeyboardButton(f"{patient['patientName']}",
                                                      callback_data=f"{patient['patientID']}"
                                                      ))
+
+        return inline_keyboard
+
+
+    async def create_slots_keyboard(self, slots):
+        inline_keyboard = InlineKeyboardMarkup(row_width=1)
+        for name in slots:
+            logger.info(f" from keyboard slots{slots}")
+            for next_slot in slots[name]:
+                inline_keyboard.add(InlineKeyboardButton(f"{name} на {next_slot['strTime']}",
+                                                         callback_data=f"{next_slot['data']['timeTableStartTime']}"
+                                                         ))
 
         return inline_keyboard
 

@@ -90,23 +90,15 @@ class DateTimeBot():
     @logger.catch
     def chat_date_string(self, date_str):
         try:
-            # Указываем языки, которые должны поддерживаться
-            dt = parse(date_str, languages=['ru', 'uk'])
+            # Парсим строку даты
+            date_obj = datetime.strptime(date_str, "%Y-%m-%dT%H:%M:%S")
+            # Преобразуем в нужный формат
+            formatted_date = date_obj.strftime("%d.%m.%y %H:%M")
+            return formatted_date
 
-            if dt is None:
-                raise ValueError
-
-            if dt < dt.datetime.now() + dt.timedelta(hours=1):
-                return False
-
-            if not self.is_working_hours(dt):
-                return False
-
-            # Преобразование объекта datetime в формат, требуемый Telegram groups
-            return dt.strftime("%d.%m.%Y %H:%M:%S")
         except:
             # В случае ошибки разбора строки выбросить исключение ValidationError
-            return False
+            return ""
 
 
 """

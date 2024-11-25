@@ -8,6 +8,23 @@ from telegram_bot.bot.link_to_user import GetLink
 from telegram_bot.bot.redis_manager import RedisStoreg
 
 class Gather():
+    async def get_key_by_value(self, target_number, cabinets):
+        for key, numbers in cabinets.items():
+            if numbers and target_number in numbers:
+                return key
+        return None  # Возвращает None, если число не найдено
+    @logger.catch
+    async def get_slots_address(self, slots, cabinets):
+        address_of_cabinet = []
+        for name in slots:
+            next_slot = next(iter(slots[name]), False)
+            if isinstance(next_slot, dict):
+                venue_id = next_slot['data']['venueID']
+                address = await self.get_key_by_value(venue_id, cabinets)
+                address_line = f"<b>{name} {next_slot['strTime']}</b>\n{address}\n"
+                address_of_cabinet.append(address_line)
+        return "\n".join(address_of_cabinet)
+
     @logger.catch
     async def get_dates(self, date_from_user):
             result = []
@@ -145,9 +162,12 @@ class Gather_appointment():
     @logger.catch
     async def for_chack(self, user_id):
         user_details = await RedisStoreg().get_details_call(user_id)
+        spz_name = user_details.get('spz_name', False)
+        spz_line = f"{'<b>Імʼя спеціаліста:</b> ' + spz_name}\n\n" if spz_name else ""
         text = f"<b>Номер запису</b>: {user_id}\n\n" \
                f"<b>Ваше П.І.П:</b> {user_details.get('last_name', '')} {user_details.get('first_name', '')} {user_details.get('middle_name', '')}\n\n" \
                f"<b>Візит за адресою:</b> {user_details.get('appointment_address', '')}\n\n" \
+               f"{spz_line if spz_name else ''}" \
                f"<b>На дату та час:</b> {user_details.get('appointment_time','')}\n\n" \
                f"<b>Тема звернення:</b>\n{user_details.get('appointment_coments','')}\n\n" \
                f"<b>Обраний фахівець:</b>\n{user_details.get('appointment_specialist', '')}\n\n" \
@@ -157,9 +177,12 @@ class Gather_appointment():
 
     async def to_group(self, user_id):
         user_details = await RedisStoreg().get_details_call(user_id)
+        spz_name = user_details.get('spz_name', False)
+        spz_line = f"{'<b>Імʼя спеціаліста:</b> ' + spz_name}\n\n"
         text = f"<b>Номер запису</b>: {user_id}\n" \
                f"<b>Звернення створено:</b> {user_details.get('last_name', '')} {user_details.get('first_name', '')}"\
                f"{user_details.get('middle_name', '')}\n\n" \
+               f"{spz_line if spz_name else ''}" \
                f"<b>До клініки за адресою:</b> {user_details.get('appointment_address', '')}\n" \
                f"<b>На дату та час:</b> {user_details.get('appointment_time','')}\n\n" \
                f"<b>Тема звернення</b>  {user_details.get('first_name', '')} написала що:\n {user_details.get('appointment_coments','')}\n\n" \

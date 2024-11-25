@@ -1,3 +1,5 @@
+from xml.etree.ElementInclude import include
+
 from loguru import logger
 import redis
 
@@ -13,6 +15,8 @@ from telebot.types import ReplyKeyboardMarkup as KB
 from telebot.types import KeyboardButton as RB
 from telebot.asyncio_handler_backends import State, StatesGroup, ContinueHandling
 
+from telegram_bot.bot.buttons import chat_history
+from telegram_bot.bot.services.data_gather import Gather
 from telegram_bot.models import UsersBot
 from telegram_bot.models import Appointments
 import telegram_bot.bot.text_of_messages as text_of_messages
@@ -53,32 +57,33 @@ class MyStates(StatesGroup):
     appointment_specialist_edit = State()
     appointment_user_name_edit = State()
     appointment_phone_edit = State()
+    appointment_eleks_outcome = State()
 
 
 
 @logger.catch
 def setup(bot):
     services_for_adults = {
-        buttons.gynecology: 702,  # Гинекология
-        buttons.urology: 795,  # Урология
+        buttons.gynecology: 702,  # No slots Гинекология
+        buttons.urology: 26435,  # Урология
         buttons.pediatrics: None,  # Педиатрия (данные не указаны для взрослых)
         buttons.therapy: 775,  # Терапия
-        buttons.ct: None,  # КТ (отсутствуют данные)
-        buttons.mrt: None,  # МРТ (отсутствуют данные)
-        buttons.surgery_specialist: 799,  # Хирургия
-        buttons.plastic_surgery: 1608,  # Пластическая хирургия
-        buttons.mammalogy: 767,  # Маммология
-        buttons.gastroenterology: 777,  # Гастроэнтерология
-        buttons.otolaryngology: 759,  # Отоларингология
-        buttons.traumatology: None,  # Травматология (отсутствуют данные)
-        buttons.endocrinology: 801,  # Эндокринология
-        buttons.ophthalmology: 706,  # Офтальмология
+        buttons.ct: 1841,  #  No slots V КТ (отсутствуют данные)
+        buttons.mrt: 26366,  # No slots V МРТ (отсутствуют данные)
+        buttons.surgery_specialist: 799,  # No slots V Хирургия
+        buttons.plastic_surgery: 25915,  #  No slots Пластическая хирургия
+        buttons.mammalogy: 767,  #  No slots v Маммология
+        buttons.gastroenterology: 24752,  #  No slots v Гастроэнтерология
+        buttons.otolaryngology: 759,  # v Отоларингология
+        buttons.traumatology: 791,  # v Травматология (отсутствуют данные)
+        buttons.endocrinology: 801,  #  No slots V Эндокринология
+        buttons.ophthalmology: 707,  # V Офтальмология
         buttons.neurology: 787,  # Неврология
-        buttons.oncology: None,  # Онкология (отсутствуют данные)
-        buttons.pulmonology: 803,  # Пульмонология
-        buttons.rheumatology: 805,  # Ревматология
-        buttons.dermatology: 781,  # Дерматология
-        buttons.trichology: 1640  # Трихология
+        buttons.oncology: 26437,  #  No slots V Онкология (отсутствуют данные)
+        buttons.pulmonology: 803,  #  No slots V Пульмонология
+        buttons.rheumatology: 805,  #  No slots v Ревматология
+        buttons.dermatology: 781,  # V Дерматология
+        buttons.trichology: 25345  #  No slotsV Трихология
     }
 
     services_for_children = {
@@ -110,9 +115,9 @@ def setup(bot):
             412, 413, 421, 284, 420
         ],
         buttons.addres_1: [
-            457, 458, 459, 478, 482, 485, 486, 487, 214, 224, 225, 226, 231, 215,
+            457, 458, 459, 478, 482, 485, 486, 487, 214, 224, 225, 226, 227, 231, 215,
             222, 239, 303, 304, 305, 475, 447, 280, 146, 464, 465, 466, 468, 472,
-            193, 195, 197, 219
+            193, 195, 197, 219, 194
         ],
         buttons.addres_2: [
             457, 458, 459, 478, 482, 485, 486, 487, 214, 224, 225, 226, 231, 215,
@@ -236,6 +241,8 @@ def setup(bot):
     @bot.callback_query_handler(func=lambda call: True, state=MyStates.appointment_time_setmonth)
     async def appointment_time_setmonth(call):
         r.hset(f"user{call.from_user.id}", 'appointment_time', json.dumps([call.data]))
+
+
         calendar_message = await RedisStoreg().get_user_detail(call.from_user.id, "calendar_message")
         keyboard = await CreateButton().create_days_keyboard(call.data)
         appointment_time = json.loads(await RedisStoreg().get_user_detail(call.from_user.id, "appointment_time"))
@@ -261,6 +268,7 @@ def setup(bot):
             appointment_time = json.loads(await RedisStoreg().get_user_detail(call.from_user.id, "appointment_time"))
             appointment_time.append(call.data)
             r.hset(f"user{call.from_user.id}", 'appointment_time', json.dumps(appointment_time))
+
             calendar_message = await RedisStoreg().get_user_detail(call.from_user.id, "calendar_message")
             keyboard = await CreateButton().create_times_keyboard()
             appointment_time = json.loads(await RedisStoreg().get_user_detail(call.from_user.id, "appointment_time"))
@@ -274,51 +282,55 @@ def setup(bot):
     @bot.callback_query_handler(func=lambda call: True, state=MyStates.appointment_time)
     @logger.catch
     async def appointment_time(call):
-        try:
-            if call.text == buttons.previous_button_2:
-                return ContinueHandling()
-        except:
-            message_to_dellet = await RedisStoreg().get_message_to_dellet(call.from_user.id)
-            if message_to_dellet and call.data != "back":
-                await bot.set_state(call.message.chat.id, MyStates.appointment_time_edit)
-                await edit_appointment(call)
+        if hasattr(call, "text") and call.text == buttons.previous_button_2:
+            logger.debug(f'text of button in appointment_time is: {call.text}')
+            return ContinueHandling()
+        message_to_dellet = await RedisStoreg().get_message_to_dellet(call.from_user.id)
+        if message_to_dellet and call.data != "back":
+            await bot.set_state(call.message.chat.id, MyStates.appointment_time_edit)
+            await edit_appointment(call)
+        else:
+            if hasattr(call, "data") and call.data != "back":
+                appointment_time = json.loads(
+                await RedisStoreg().get_user_detail(call.from_user.id, "appointment_time"))
+                formatted_date = DateTimeBot().calendars_date_time(int(appointment_time[0]), int(appointment_time[1]))
+                date_time = f'{formatted_date} на час {call.data}'
+                r.hset(f"user{call.from_user.id}", 'previous step', 'appointment_address')
+                r.hset(f"user{call.from_user.id}", 'appointment_time', date_time)
+                r.hset(f"user{call.from_user.id}", 'time_range', date_time)
+
+                keyboard = KB(resize_keyboard=True, row_width=1)
+                btn_1 = RB(text=buttons.choose_medical_direction)
+                btn_2 = RB(text=buttons.help_choose)
+                btn_3 = RB(text=buttons.previous_button_2)
+
+                keyboard.row(btn_1, )
+                keyboard.row(btn_2, )
+                keyboard.row(btn_3, )
+
+                calendar_message = await RedisStoreg().get_user_detail(call.from_user.id, "calendar_message")
+                await bot.delete_state(call.from_user.id, call.message.chat.id)
+                await bot.delete_message(chat_id=call.message.chat.id, message_id=int(calendar_message))
+                await bot.send_message(call.message.chat.id, text_of_messages.pg_8_direction_of_treatment, parse_mode="Markdown",
+                                       reply_markup=keyboard, )
+                await bot.set_state(call.message.chat.id, MyStates.appointment_specialist)
+                r.hdel(f"user{call.from_user.id}", 'calendar_message')
+
             else:
-                if call.data != "back":
-                    appointment_time = json.loads(
-                    await RedisStoreg().get_user_detail(call.from_user.id, "appointment_time"))
-                    formatted_date = DateTimeBot().calendars_date_time(int(appointment_time[0]), int(appointment_time[1]))
-                    date_time = f'{formatted_date} на час {call.data}'
-                    r.hset(f"user{call.from_user.id}", 'previous step', 'appointment_address')
-                    r.hset(f"user{call.from_user.id}", 'appointment_time', date_time)
-
-                    keyboard = KB(resize_keyboard=True, row_width=1)
-                    btn_1 = RB(text=buttons.choose_medical_direction)
-                    btn_2 = RB(text=buttons.help_choose)
-                    btn_3 = RB(text=buttons.previous_button_2)
-
-                    keyboard.row(btn_1, )
-                    keyboard.row(btn_2, )
-                    keyboard.row(btn_3, )
-
-                    calendar_message = await RedisStoreg().get_user_detail(call.from_user.id, "calendar_message")
-                    await bot.delete_state(call.from_user.id, call.message.chat.id)
-                    await bot.delete_message(chat_id=call.message.chat.id, message_id=int(calendar_message))
-                    await bot.send_message(call.message.chat.id, text_of_messages.pg_8_direction_of_treatment, parse_mode="Markdown",
-                                           reply_markup=keyboard, )
-                    r.hdel(f"user{call.from_user.id}", 'calendar_message')
-
-                else:
-                    appointment_time = json.loads(await RedisStoreg().get_user_detail(call.from_user.id, "appointment_time"))
-                    call.data = appointment_time[0]
-                    await bot.delete_state(call.from_user.id, call.message.chat.id)
-                    await bot.set_state(call.message.chat.id, MyStates.appointment_time_setmonth)
-                    await appointment_time_setmonth(call)
+                appointment_time = json.loads(await RedisStoreg().get_user_detail(call.from_user.id, "appointment_time"))
+                call.data = appointment_time[0]
+                await bot.delete_state(call.from_user.id, call.message.chat.id)
+                await bot.set_state(call.message.chat.id, MyStates.appointment_time_setmonth)
+                await appointment_time_setmonth(call)
 
 
     @bot.message_handler(func=lambda msg: msg.text in {buttons.choose_medical_direction, })
     @bot.message_handler(func=lambda msg: msg.text in {buttons.appointment_specialist, })
     @logger.catch
     async def appointment_specialist(self):
+        if self.text == buttons.previous_button_2:
+            return ContinueHandling()
+
         is_adult = bool(await RedisStoreg().get_user_detail(self.from_user.id, 'is_adult'))
 
         if self.text == buttons.appointment_specialist:
@@ -326,7 +338,8 @@ def setup(bot):
             await bot.delete_state(self.from_user.id, self.chat.id)
             await bot.set_state(self.chat.id, MyStates.appointment_specialist_edit)
         else:
-            r.hset(f"user{self.from_user.id}", 'previous step', 'appointment_time')
+
+            r.hset(f"user{self.from_user.id}", 'previous step', 'appointment_address')
             await bot.delete_state(self.from_user.id, self.chat.id)
             await bot.set_state(self.chat.id, MyStates.appointment_specialist)
 
@@ -336,18 +349,18 @@ def setup(bot):
             btn_2 = RB(text=buttons.urology)
             # btn_3 = RB(text=buttons.pediatrics)
             btn_4 = RB(text=buttons.therapy)
-            # btn_21 = RB(text=buttons.ct)
-            # btn_22 = RB(text=buttons.mrt)
+            btn_21 = RB(text=buttons.ct)
+            btn_22 = RB(text=buttons.mrt)
             btn_5 = RB(text=buttons.surgery_specialist)
             btn_6 = RB(text=buttons.plastic_surgery)
             btn_7 = RB(text=buttons.mammalogy)
             btn_8 = RB(text=buttons.gastroenterology)
             btn_9 = RB(text=buttons.otolaryngology)
-            # btn_10 = RB(text=buttons.traumatology)
+            btn_10 = RB(text=buttons.traumatology)
             btn_11 = RB(text=buttons.endocrinology)
             btn_12 = RB(text=buttons.ophthalmology)
             btn_13 = RB(text=buttons.neurology)
-            # btn_14 = RB(text=buttons.oncology)
+            btn_14 = RB(text=buttons.oncology)
             btn_15 = RB(text=buttons.pulmonology)
             btn_16 = RB(text=buttons.rheumatology)
             btn_17 = RB(text=buttons.dermatology)
@@ -359,18 +372,18 @@ def setup(bot):
             keyboard.row(btn_2, )
             # keyboard.row(btn_3, )
             keyboard.row(btn_4, )
-            # keyboard.row(btn_21, )
-            # keyboard.row(btn_22, )
+            keyboard.row(btn_21, )
+            keyboard.row(btn_22, )
             keyboard.row(btn_5, )
             keyboard.row(btn_6, )
             keyboard.row(btn_7, )
             keyboard.row(btn_8, )
             keyboard.row(btn_9, )
-            # keyboard.row(btn_10, )
+            keyboard.row(btn_10, )
             keyboard.row(btn_11, )
             keyboard.row(btn_12, )
             keyboard.row(btn_13, )
-            # keyboard.row(btn_14, )
+            keyboard.row(btn_14, )
             keyboard.row(btn_15, )
             keyboard.row(btn_16, )
             keyboard.row(btn_17, )
@@ -427,6 +440,8 @@ def setup(bot):
         await bot.send_message(self.chat.id, text_of_messages.pg_9_doctor_appointment, parse_mode="Markdown",
                                reply_markup=keyboard, )
 
+
+
     @bot.message_handler(func=lambda msg: msg.text in {buttons.help_choose, })
     @bot.message_handler(state=MyStates.appointment_specialist)
     @logger.catch
@@ -434,59 +449,126 @@ def setup(bot):
         if self.text == buttons.previous_button_2:
             return ContinueHandling()
         else:
+
             if self.text != buttons.thats_right:
                 r.hset(f"user{self.from_user.id}", 'previous step', 'appointment_time')
                 if self.text != '_':
                     is_adult = bool(await RedisStoreg().get_user_detail(self.from_user.id, 'is_adult'))
-                    if self.text != "Допоможіть обрати":
+                    async def operator_way(message=""):
+                        r.hset(f"user{self.from_user.id}", 'appointment_specialist', self.text)
+                        keyboard = KB(resize_keyboard=True, row_width=1)
+                        btn_1 = RB(text=buttons.аccept_the_appointment, )
+                        btn_2 = RB(text=buttons.edit_appointment)
+                        btn_4 = RB(text=buttons.cancel)
 
+                        keyboard.row(btn_1, )
+                        keyboard.row(btn_2, )
+                        keyboard.row(btn_4, )
+                        gather = data_gather.Gather_appointment()
+
+                        text_to_user = await gather.for_chack(self.from_user.id)
+                        await bot.delete_state(self.from_user.id, self.chat.id)
+                        message_to_delet = await bot.send_message(self.chat.id,
+                                                                  f"{message}"
+                                                                  f"{text_of_messages.pg_10_chack_your_dates}\n\n"
+                                                                  f"{text_to_user}", parse_mode="HTML",
+                                                                  reply_markup=keyboard, )
+                        await RedisStoreg().save_message_to_dellet(self.from_user.id, message_to_delet.id)
+
+                    async def eleks_way(slots):
+                            r.hset(f"user{self.from_user.id}", 'previous step', 'appointment_specialist')
+                            keyboard = await CreateButton().create_slots_keyboard(slots)
+                            key_back = KB(resize_keyboard=True, row_width=1)
+                            btn_1 = RB(text=buttons.previous_button_2)
+                            key_back.row(btn_1, )
+                            # exact_day = await RedisStoreg().get_user_detail(self.from_user.id, 'exact_day')
+                            address_of_cabinets = await data_gather.Gather().get_slots_address(slots, cabinets)
+                            await bot.delete_state(self.from_user.id, self.chat.id)
+                            await bot.set_state(self.chat.id, MyStates.appointment_eleks_outcome)
+                            await bot.send_message(self.chat.id, f"{text_of_messages.pg_19_slots_for_chose}", reply_markup=key_back,)
+                            message_to_delete = await bot.send_message(self.chat.id,
+                                                                       f"{slots['msg']}\n"
+                                                                       f"{address_of_cabinets}",
+                                                                       parse_mode="HTML",
+                                                                       reply_markup=keyboard, )
+                            await RedisStoreg().save_message_to_dellet(self.from_user.id, message_to_delete.id)
+
+                    async def keyboard_step():
+                        logger.debug(f'service id from leyboard is: {self.text}')
+                        r.hset(f"user{self.from_user.id}", 'appointment_specialist', self.text)
+                        date_time_str = await  RedisStoreg().get_user_detail(self.from_user.id,
+                                                                             'appointment_time')
+                        venue_id = cabinets[
+                            await RedisStoreg().get_user_detail(self.from_user.id, 'appointment_address')]
+                        slots = await sync_to_async(get_available_slots)(service_id, date_time_str,)
+                                                                         # self.from_user.id, )
+
+                        if slots:
+                            if venue_id:
+                                slots = await sync_to_async(sort_slots_by_venue_id)(slots, venue_id)
+                            await eleks_way(slots)
+                        else:
+                            await operator_way(f"{text_of_messages.text_eleks_1}\n\n")
+
+                    if self.text != buttons.help_choose:
                         choice_patient = await  RedisStoreg().get_user_detail(self.from_user.id, 'choice_patient')
                         logger.info(f"Patient is: {choice_patient}")
                         if choice_patient:
-                            async def keyboard_step():
-                                r.hset(f"user{self.from_user.id}", 'service_id', self.text)
-                                date_time_str = await  RedisStoreg().get_user_detail(self.from_user.id,
-                                                                                     'appointment_time')
-                                venue_id = cabinets[
-                                    await RedisStoreg().get_user_detail(self.from_user.id, 'appointment_address')]
-                                slots = await sync_to_async(get_available_slots)(service_id, date_time_str,
-                                                                                 self.from_user.id, )
-                                if venue_id:
-                                    slots = await sync_to_async(sort_slots_by_venue_id)(slots, venue_id)
-                                keyboard = await CreateButton().create_slots_keyboard(slots)
-                                message_to_delete = await bot.send_message(self.chat.id,
-                                                                           f"{text_of_messages.pg_19_slots_for_chose}\n\n",
-                                                                           parse_mode="HTML",
-                                                                           reply_markup=keyboard, )
-                                await RedisStoreg().save_message_to_dellet(self.from_user.id, message_to_delete.id)
-
                             if is_adult:
                                 service_id = services_for_adults[self.text]
+                                r.hset(f"user{self.from_user.id}", 'service_id', service_id)
                                 await keyboard_step()
                             else:
                                 service_id = services_for_children[self.text]
+                                r.hset(f"user{self.from_user.id}", 'service_id', service_id)
                                 await keyboard_step()
                         else:
-                            r.hset(f"user{self.from_user.id}", 'appointment_specialist', self.text)
-                            keyboard = KB(resize_keyboard=True, row_width=1)
-                            btn_1 = RB(text=buttons.аccept_the_appointment, )
-                            btn_2 = RB(text=buttons.edit_appointment)
-                            btn_4 = RB(text=buttons.cancel)
-
-                            keyboard.row(btn_1, )
-                            keyboard.row(btn_2, )
-                            keyboard.row(btn_4, )
-                            gather = data_gather.Gather_appointment()
-
-                            text_to_user = await gather.for_chack(self.from_user.id)
-                            await bot.delete_state(self.from_user.id, self.chat.id)
-                            message_to_delet = await bot.send_message(self.chat.id,
-                                                                      f"{text_of_messages.pg_10_chack_your_dates}\n\n"
-                                                                      f"{text_to_user}", parse_mode="HTML",
-                                                                      reply_markup=keyboard, )
-                            await RedisStoreg().save_message_to_dellet(self.from_user.id, message_to_delet.id)
+                            await operator_way()
 
                         r.hset(f"user{self.from_user.id}", 'appointment_specialist', self.text)
+
+                    #May. Be some advice from AI.
+                    else:
+                        await operator_way()
+
+
+
+
+
+    @bot.callback_query_handler(func=lambda call: True, state=MyStates.appointment_eleks_outcome)
+    @logger.catch
+    async def appointment_eleks_outcome(call):
+        logger.info(f"Choison slot for saving in redis{call.data}")
+        r.hset(f"user{call.from_user.id}", 'previous step', 'help_choose')
+        r.hset(f"user{call.from_user.id}", 'timeTableStartTime', call.data)
+        name, timeTableStartTime, venue_id = call.data.split('_')
+        r.hset(f"user{call.from_user.id}", 'spz_name', name)
+        appointment_address = await Gather().get_key_by_value(int(venue_id), cabinets)
+        r.hset(f"user{call.from_user.id}", 'appointment_address', "" if appointment_address == None else appointment_address)
+        date = DateTimeBot().chat_date_string(timeTableStartTime)
+        r.hset(f"user{call.from_user.id}", 'appointment_time', date)
+
+
+        keyboard = KB(resize_keyboard=True, row_width=1)
+        btn_1 = RB(text=buttons.аccept_the_appointment, )
+        btn_2 = RB(text=buttons.edit_appointment)
+        btn_4 = RB(text=buttons.cancel)
+
+        keyboard.row(btn_1, )
+        keyboard.row(btn_2, )
+        keyboard.row(btn_4, )
+        gather = data_gather.Gather_appointment()
+
+        text_to_user = await gather.for_chack(call.from_user.id)
+        await bot.delete_state(call.from_user.id, call.message.chat.id)
+        message_to_delete = await bot.send_message(call.message.chat.id,
+                                                  f"{text_of_messages.pg_10_chack_your_dates}\n\n"
+                                                  f"{text_to_user}", parse_mode="HTML",
+                                                  reply_markup=keyboard, )
+
+        await bot.delete_message(call.message.chat.id, await RedisStoreg().get_message_to_dellet(call.from_user.id))
+        await RedisStoreg().save_message_to_dellet(call.from_user.id, message_to_delete.id)
+
 
 
     @bot.message_handler(func=lambda msg: msg.text in {buttons.edit_appointment, })
@@ -498,6 +580,7 @@ def setup(bot):
     @bot.message_handler(state=MyStates.appointment_coments_edit)
     @logger.catch
     async def edit_appointment(self):
+        stop = False
         if hasattr(self, 'message'):
             message = self.message
             self.text = False
@@ -509,6 +592,49 @@ def setup(bot):
         else:
             if self.text != "_":
                 current_state = await bot.get_state(self.from_user.id, chat_id=message.chat.id)
+
+                async def keyboard_step(eleks_way):
+                    appointment_address = await RedisStoreg().get_user_detail(self.from_user.id, 'appointment_address')
+                    if appointment_address == '':
+                        venue_id = cabinets[appointment_address]
+                    else:
+                        venue_id = False
+                    service_id = await RedisStoreg().get_user_detail(self.from_user.id, 'service_id')
+                    logger.debug(service_id)
+                    time_range = await RedisStoreg().get_user_detail(self.from_user.id, 'time_range')
+                    logger.warning(f"service_id_is: {service_id} ")
+
+                    slots = await sync_to_async(get_available_slots)(service_id, time_range,)
+                                                                     # self.from_user.id, )
+
+                    if slots:
+                        if venue_id:
+                            slots = await sync_to_async(sort_slots_by_venue_id)(slots, venue_id)
+                        await eleks_way(slots)
+                        return True
+
+                async def eleks_way(slots):
+                    r.hset(f"user{self.from_user.id}", 'previous step', 'appointment_specialist')
+                    keyboard = await CreateButton().create_slots_keyboard(slots)
+                    key_back = KB(resize_keyboard=True, row_width=1)
+                    btn_1 = RB(text=buttons.cancel)
+                    key_back.row(btn_1, )
+                    address_of_cabinets = await data_gather.Gather().get_slots_address(slots, cabinets)
+                    if not hasattr(self, 'chat'):
+                        chat = self.message.chat
+                        self.chat = chat
+                    await bot.delete_state(self.from_user.id, self.chat.id)
+                    await bot.set_state(self.chat.id, MyStates.appointment_eleks_outcome)
+                    await bot.send_message(self.chat.id, f"{text_of_messages.pg_19_slots_for_chose}",
+                                           reply_markup=key_back, )
+                    message_to_delete = await bot.send_message(self.chat.id,
+                                                               f"{slots['msg']}\n"
+                                                               f"{address_of_cabinets}",
+                                                               parse_mode="HTML",
+                                                               reply_markup=keyboard, )
+                    await RedisStoreg().save_message_to_dellet(self.from_user.id, message_to_delete.id)
+                    return True
+
                 if current_state == str(MyStates.appointment_user_name_edit):
                     name_split = self.text.split()
                     last_name = name_split[0]
@@ -520,6 +646,9 @@ def setup(bot):
 
                 elif current_state == str(MyStates.appointment_addres_edit):
                     r.hset(f"user{self.from_user.id}", 'appointment_address', self.text)
+                    choice_patient = await  RedisStoreg().get_user_detail(self.from_user.id, 'choice_patient')
+                    if choice_patient:
+                        stop = await keyboard_step(eleks_way)
 
                 elif current_state == str(MyStates.appointment_time_edit):
                     appointment_time = json.loads(
@@ -530,10 +659,22 @@ def setup(bot):
                     r.hset(f"user{self.from_user.id}", 'previous step', 'appointment_address')
                     r.hset(f"user{self.from_user.id}", 'appointment_time', date_time)
                     r.hdel(f"user{self.from_user.id}", 'calendar_message')
-
+                    choice_patient = await  RedisStoreg().get_user_detail(self.from_user.id, 'choice_patient')
+                    if choice_patient:
+                        stop = await keyboard_step(eleks_way)
 
                 elif current_state == str(MyStates.appointment_specialist_edit):
                     r.hset(f"user{self.from_user.id}", 'appointment_specialist', self.text)
+                    choice_patient = await  RedisStoreg().get_user_detail(self.from_user.id, 'choice_patient')
+                    is_adult = bool(await RedisStoreg().get_user_detail(self.from_user.id, 'is_adult'))
+                    if is_adult:
+                        service_id = services_for_adults[self.text]
+                        r.hset(f"user{self.from_user.id}", 'service_id', service_id)
+                    else:
+                        service_id = services_for_children[self.text]
+                        r.hset(f"user{self.from_user.id}", 'service_id', service_id)
+                    if choice_patient:
+                        stop = await keyboard_step(eleks_way)
 
                 elif current_state == str(MyStates.appointment_phone_edit):
                     valid, number, info_country = await validate_phone_number(self.text)
@@ -546,31 +687,33 @@ def setup(bot):
 
                 elif current_state == str(MyStates.appointment_coments_edit):
                     r.hset(f'user{self.from_user.id}', 'appointment_coments', self.text)
+            if not stop:
+                gather = data_gather.Gather_appointment()
+                text_to_user = await gather.for_chack(self.from_user.id)
+                keyboard = KB(resize_keyboard=True, row_width=1)
+                choice_patient = await  RedisStoreg().get_user_detail(self.from_user.id, 'choice_patient')
 
-            gather = data_gather.Gather_appointment()
-            text_to_user = await gather.for_chack(self.from_user.id)
-            keyboard = KB(resize_keyboard=True, row_width=1)
-            btn_1 = RB(text=buttons.appointment_user_name)
-            btn_2 = RB(text=buttons.appointment_address)
-            btn_3 = RB(text=buttons.appointment_time)
-            btn_4 = RB(text=buttons.appointment_specialist)
-            btn_5 = RB(text=buttons.appointment_phone)
-            btn_7 = RB(text=buttons.appointment_coments)
-            btn_6 = RB(text=buttons.аccept_the_appointment)
-            btn_8 = RB(text=buttons.cancel)
-            keyboard.row(btn_1, btn_2)
-            keyboard.row(btn_3, btn_4)
-            keyboard.row(btn_7, btn_5)
-            keyboard.row(btn_6, )
-            keyboard.row(btn_8, )
+                btn_1 = RB(text=buttons.appointment_user_name)
+                btn_2 = RB(text=buttons.appointment_address)
+                btn_3 = RB(text=buttons.appointment_time)
+                btn_4 = RB(text=buttons.appointment_specialist)
+                btn_5 = RB(text=buttons.appointment_phone)
+                btn_7 = RB(text=buttons.appointment_coments)
+                btn_6 = RB(text=buttons.аccept_the_appointment)
+                btn_8 = RB(text=buttons.cancel)
+                keyboard.row(btn_1, btn_2) if not choice_patient else keyboard.row(btn_2)
+                keyboard.row(btn_3, btn_4)
+                keyboard.row(btn_7, btn_5) if not choice_patient else keyboard.row(btn_7)
+                keyboard.row(btn_6, )
+                keyboard.row(btn_8, )
 
 
-            await bot.delete_message(message.chat.id, await RedisStoreg().get_message_to_dellet(self.from_user.id))
-            await bot.delete_state(self.from_user.id, message.chat.id)
-            message_to_delet = await bot.send_message(message.chat.id, f"{text_of_messages.pg_11_edit}{text_to_user}",
-                                                      parse_mode="HTML",
-                                                      reply_markup=keyboard, )
-            await RedisStoreg().save_message_to_dellet(self.from_user.id, message_to_delet.id)
+                await bot.delete_message(message.chat.id, await RedisStoreg().get_message_to_dellet(self.from_user.id))
+                await bot.delete_state(self.from_user.id, message.chat.id)
+                message_to_delet = await bot.send_message(message.chat.id, f"{text_of_messages.pg_11_edit}{text_to_user}",
+                                                          parse_mode="HTML",
+                                                          reply_markup=keyboard, )
+                await RedisStoreg().save_message_to_dellet(self.from_user.id, message_to_delet.id)
 
     @bot.message_handler(func=lambda msg: msg.text in {buttons.appointment_phone})
     @logger.catch
@@ -625,7 +768,7 @@ def setup(bot):
 
     @bot.message_handler(func=lambda msg: msg.text in {buttons.аccept_the_appointment})
     @logger.catch
-    async def address_appointment(self):
+    async def аccept_the_appointment(self):
         user_id = self.from_user.id
         user = await sync_to_async(UsersBot.objects.get)(from_user_id=self.from_user.id)
         if user.ban:
@@ -645,13 +788,19 @@ def setup(bot):
             #Should be changed in order to have a connection with API
             user_details = await RedisStoreg().get_details_call(self.from_user.id)
             comands = await CreateButton().comand_keyboard(user_id,)
-            time_stamp = user_details.get('appointment_time', '')
-            deta = time_stamp.split(" ")[0]
-            time = time_stamp.split("-")[1]
-            appointment_time = f"{deta} {time}"
-            django_data_time = DateTimeBot().django_date_string(appointment_time)
-            naive_datetime = datetime.strptime(django_data_time, '%Y-%m-%d %H:%M:%S')
-            aware_datetime = timezone.make_aware(naive_datetime)
+            spz_name = user_details.get('spz_name', False)
+            if spz_name:
+                django_data_time = user_details.get('appointment_time', '')
+                naive_datetime = datetime.strptime(django_data_time, '%d.%m.%y %H:%M')
+                aware_datetime = timezone.make_aware(naive_datetime)
+            else:
+                time_stamp = user_details.get('appointment_time', '')
+                deta = time_stamp.split(" ")[0]
+                time = time_stamp.split("-")[1]
+                appointment_time = f"{deta} {time}"
+                django_data_time = DateTimeBot().django_date_string(appointment_time)
+                naive_datetime = datetime.strptime(django_data_time, '%Y-%m-%d %H:%M:%S')
+                aware_datetime = timezone.make_aware(naive_datetime)
 
             # remove_keyboard = KBRemove()
 
@@ -659,7 +808,6 @@ def setup(bot):
             btn_1 = RB(text=buttons.main_menu)
             keyboard.row(btn_1, )
 
-            logger.warning(eleks_patient)
 
             await bot.delete_state(self.from_user.id, self.chat.id)
             await bot.send_message(self.chat.id, f"{text_of_messages.pg_14_DONE}", reply_markup=keyboard)
@@ -695,6 +843,8 @@ def setup(bot):
         'appointment_address': appointment_address,
         'appointment_time': appointment_time,
         'edit_appointment': edit_appointment,
+        'help_choose': help_choose,
+        'appointment_specialist':appointment_specialist
     }
 
     @logger.catch

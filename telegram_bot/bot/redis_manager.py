@@ -36,7 +36,7 @@ class RedisStoreg():
 
                 'type_appointment', "status_appointment", 'operator_appointment',
                 'first_name', 'last_name', 'middle_name', 'appointment_coments', 'appointment_address',
-                'appointment_time', 'appointment_specialist', 'index_message_appointment',
+                'appointment_time', 'appointment_specialist', 'index_message_appointment', 'spz_name', 'timeTableStartTime',
 
                 'status_intervention', 'intervention_specialist', 'intervention_coments', 'intervention_first_name',
                 'intervention_last_name', 'intervention_middle_name', 'intervention_username', 'operator_intervention',

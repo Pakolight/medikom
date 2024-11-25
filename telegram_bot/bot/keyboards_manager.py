@@ -3,6 +3,8 @@ import calendar
 from datetime import datetime
 from telegram_bot.bot.link_to_user import GetLink
 from telegram_bot.bot.services.get_last_user_card import get_latest_record
+from telegram_bot.bot.redis_manager import RedisStoreg
+
 
 
 
@@ -29,12 +31,15 @@ class CreateButton():
 
     async def create_slots_keyboard(self, slots):
         inline_keyboard = InlineKeyboardMarkup(row_width=1)
+
         for name in slots:
             logger.info(f" from keyboard slots{slots}")
-            for next_slot in slots[name]:
-                inline_keyboard.add(InlineKeyboardButton(f"{name} на {next_slot['strTime']}",
-                                                         callback_data=f"{next_slot['data']['timeTableStartTime']}"
-                                                         ))
+            if isinstance(slots[name], list):
+                for next_slot in slots[name]:
+                    logger.warning(f"{next_slot}")
+                    inline_keyboard.add(InlineKeyboardButton(f"{name} на {next_slot['strTime']}",
+                                                             callback_data=f"{name}_{next_slot['data']['timeTableStartTime']}_{next_slot['data']['venueID']}"
+                                                             ))
 
         return inline_keyboard
 

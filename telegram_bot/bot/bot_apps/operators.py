@@ -24,6 +24,10 @@ from datetime import datetime
 from Medikom.settings import DEBUG
 from Medikom.settings import GROUP_HOSPITALIZATION, GROUP_APPOINTMENTS, GROUP_AID_CALL, GROUP_INTERVENTION
 
+from telegram_bot.bot.services.setter_scheduler_from_eleks import set_messages
+from telegram_bot.bot.services.elecs_utils.eleks_schedules import get_patient_schedule
+from telegram_bot.bot.services.elecs_utils.get_eleks_user import get_patient_by_phone
+
 import environ
 
 
@@ -149,6 +153,9 @@ def setup(bot):
                 keyboard = KB(resize_keyboard=True, row_width=1)
                 btn_1 = RB(text=buttons.main_menu)
                 keyboard.row(btn_1, )
+                patients = json.loads(await RedisStoreg().get_user_detail(user_id, "patients"))
+                schedules = await sync_to_async(get_patient_schedule)(patients)
+                await set_messages(schedules, int(user_id), user, )
 
                 await bot.send_message(int(user_id), f"<b>{text_of_messages.text_admin_13}</b>",
                                        parse_mode="HTML",

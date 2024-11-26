@@ -1,10 +1,13 @@
+from venv import logger
+
 from telegram_bot.bot.services.elecs_utils.conaction import get_api_token
 import requests
-from django.conf import settings
+from loguru import logger
 
+@logger.catch
 def get_patient_by_phone(phone_number):
     # Get access_token and login
-    access_token, login = get_api_token()
+    access_token, login, installation_id = get_api_token()
     if not access_token:
         # Обработка ошибки получения токена
         print('Failed to get access_token')
@@ -29,7 +32,7 @@ def get_patient_by_phone(phone_number):
                 "value": login
             }
         ],
-        "installationId": settings.DOCTOR_ELEKS['INSTALLATION_GUID']
+        "installationId": installation_id
     }
 
     # We perform POST request to API

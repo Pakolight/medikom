@@ -52,6 +52,17 @@ class AidCalls(models.Model):
         return f"{self.user.first_name} {self.user.last_name}"
 
 
+class ScheduledMessage(models.Model):
+    message_id = models.TextField(unique=True)
+    chat_id = models.BigIntegerField()
+    message_text = models.TextField()
+    send_time = models.DateTimeField()
+    attempts = models.IntegerField(default=0)
+    user = models.ForeignKey(to=UsersBot, on_delete=models.PROTECT)
+
+    def __str__(self):
+        return f"Message to {self.chat_id} at {self.send_time}"
+
 class Appointments(models.Model):
     created_at = models.DateTimeField(auto_now_add=True)
     first_name = models.CharField(max_length=150, verbose_name="user first name from telegram", blank=True, null=True)

@@ -11,17 +11,20 @@ from telebot.asyncio_handler_backends import State, StatesGroup
 import telegram_bot.bot.text_of_messages as text_of_messages
 import telegram_bot.bot.buttons as buttons
 import telegram_bot.bot.services.data_gather as data_gather
-from telegram_bot.bot.keyboards_manager import CreateButton
+
 from telegram_bot.bot.redis_manager import RedisStoreg
 from Medikom.settings import GROUP_AID_CALL
 from Medikom.settings import DEBUG
 from telegram_bot.models import UsersBot
 from telegram_bot.models import AidCalls
-from telegram_bot.bot.services.elecs_utils.get_eleks_user import get_patient_by_phone
+
+
 from telegram_bot.bot.keyboards_manager import CreateButton
 from telegram_bot.bot.services.utils import calculate_age
+from telegram_bot.bot.services.elecs_utils.get_eleks_user import get_patient_by_phone
 
 import environ
+
 
 
 env = environ.Env()
@@ -47,9 +50,11 @@ def setup(bot):
     @logger.catch
     async def send_contact(self):
         menue = r.get(f'state{self.from_user.id}').decode("UTF-8")
-        user_id =self.from_user.id
+        user_id = self.from_user.id
         user = await sync_to_async(UsersBot.objects.get)(from_user_id=user_id)
         user_details = await RedisStoreg().get_details_call(user_id)
+
+
 
         if menue == "aid":
             if self.text != buttons.previous_menu:

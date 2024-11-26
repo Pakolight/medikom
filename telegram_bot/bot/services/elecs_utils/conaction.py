@@ -6,6 +6,7 @@ from telegram_bot.models import APIToken
 from Medikom.settings import DOCTOR_ELEKS
 
 def get_api_token():
+    installation_id = DOCTOR_ELEKS['INSTALLATION_GUID']
     # We will try to get the existing token from the database
     try:
         token = APIToken.objects.latest('issued_at')
@@ -14,7 +15,7 @@ def get_api_token():
 
     # Check if there is a token and if it has not been
     if token and token.expires_at > timezone.now():
-        return token.access_token, token.login
+        return token.access_token, token.login, installation_id
     else:
         # Token is missing or expired, get new
         new_token_data = request_new_token()
@@ -29,16 +30,17 @@ def get_api_token():
                 expires_at=timezone.now() + timezone.timedelta(seconds=new_token_data['expires_in'])
             )
             new_token.save()
-            return new_token.access_token, new_token.login
+            return new_token.access_token, new_token.login, installation_id
         else:
             # Processing of token recovery errors
-            return None, None
+            return None, None, None
 
 def request_new_token():
     # Your details for authorization
     installation_guid = DOCTOR_ELEKS['INSTALLATION_GUID']
     login = DOCTOR_ELEKS['LOGIN']
     password = DOCTOR_ELEKS['PASSWORD']
+
 
     url = 'https://portal-doctor.eleks.com/api/token'
     headers = {'Content-Type': 'application/x-www-form-urlencoded'}

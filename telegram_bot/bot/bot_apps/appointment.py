@@ -29,6 +29,7 @@ from telegram_bot.bot.services.data_time_bot import DateTimeBot
 from telegram_bot.bot.bot_apps.contacts import MyStates as MyStates_contacts
 from telegram_bot.bot.services.elecs_utils.get_eleks_spz_time import get_available_slots, sort_slots_by_venue_id
 
+
 from Medikom.settings import GROUP_APPOINTMENTS
 from Medikom.settings import DEBUG
 
@@ -58,6 +59,8 @@ class MyStates(StatesGroup):
     appointment_user_name_edit = State()
     appointment_phone_edit = State()
     appointment_eleks_outcome = State()
+
+cabinets = buttons.cabinets
 
 
 
@@ -108,28 +111,7 @@ def setup(bot):
         buttons.dermatology: 723,  # Дерматология
         buttons.trichology: None  # Трихология (нет данных для детей)
     }
-    cabinets = {
-        buttons.addres_4: [
-            266, 262, 264, 265, 270, 267, 273, 271, 261, 247, 248, 249, 250, 255,
-            257, 285, 340, 388, 443, 655, 396, 397, 416, 415, 417, 418, 433, 410,
-            412, 413, 421, 284, 420
-        ],
-        buttons.addres_1: [
-            457, 458, 459, 478, 482, 485, 486, 487, 214, 224, 225, 226, 227, 231, 215,
-            222, 239, 303, 304, 305, 475, 447, 280, 146, 464, 465, 466, 468, 472,
-            193, 195, 197, 219, 194
-        ],
-        buttons.addres_2: [
-            457, 458, 459, 478, 482, 485, 486, 487, 214, 224, 225, 226, 231, 215,
-            222, 239, 303, 304, 305, 475, 447, 280, 146, 464, 465, 466, 468, 472,
-            193, 195, 197, 219
-        ],
-        buttons.addres_3: [
-            552, 566, 567, 553, 561, 653, 554, 555, 556, 557, 558, 560, 643, 647,
-            489
-        ],
-        buttons.addres_5: False
-    }
+
     @bot.message_handler(func=lambda msg: msg.text in {buttons.make_an_appointment, })  # Записатися на прийом до лікаря
     async def appointment(self):
         r.set(f'state{self.from_user.id}', 'appointment')

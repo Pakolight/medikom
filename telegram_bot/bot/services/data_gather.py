@@ -3,11 +3,22 @@ import json
 from loguru import logger
 import re
 from datetime import datetime
+from telegram_bot.bot.text_of_messages import text_reminder
 
 from telegram_bot.bot.link_to_user import GetLink
 from telegram_bot.bot.redis_manager import RedisStoreg
+from telegram_bot.bot.services.data_time_bot import DateTimeBot
+from telegram_bot.bot.buttons import cabinets
+
 
 class Gather():
+    async def get_remind_text(self, schedule_start_time, spz_name, venue_id ):
+        start_time = DateTimeBot().chat_date_string(schedule_start_time)
+        address = await self.get_key_by_value(int(venue_id), cabinets)
+        text_message = text_reminder.format(spz_name=spz_name, start_time=start_time, address=address)
+        return text_message
+
+
     async def get_key_by_value(self, target_number, cabinets):
         for key, numbers in cabinets.items():
             if numbers and target_number in numbers:

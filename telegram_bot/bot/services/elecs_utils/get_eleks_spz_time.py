@@ -91,7 +91,7 @@ def get_slots(access_token, service_id, day_count, login):
 
     slots = data['freeSeanceDetails']
     return slots
-def get_free_dates(access_token, service_id, day_count, login):
+def get_free_dates(access_token, service_id, day_count, login, installation_id):
     url = 'https://portal-doctor.eleks.com/api/run'
     headers = {
         'Content-Type': 'application/json',
@@ -106,7 +106,7 @@ def get_free_dates(access_token, service_id, day_count, login):
             {"name": "DayCount", "value": str(day_count)},
             {"name": "Login", "value": login}
         ],
-        "installationId": "79f87d43-fd6a-4008-b1e8-ac48305bbbba"
+        "installationId": installation_id
     }
 
     # Отправляем запрос к API
@@ -136,7 +136,7 @@ def get_available_slots(service_id,
     counter_day_count_change = 1
 
     # Получаем access_token и login
-    access_token, login = get_api_token()
+    access_token, login, installation_id = get_api_token()
     if not access_token or not login:
         logger.error("Ошибка авторизации")
         print("Ошибка авторизации")
@@ -181,7 +181,7 @@ def get_available_slots(service_id,
             check_slots(increment=7)
         elif not slots and increment != 0:
             logger.debug(f'This is slots: {slots}')
-            free_dates = get_free_dates(access_token, service_id, day_count, login)
+            free_dates = get_free_dates(access_token, service_id, day_count, login, installation_id)
             patient_time = DateTimeBot().chat_date_string(
                 start_time.strftime("%Y-%m-%dT%H:%M:%S")
             )

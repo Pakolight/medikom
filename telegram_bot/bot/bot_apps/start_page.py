@@ -85,10 +85,12 @@ def setup(bot):
                 key.row(btn_2, )
                 key.row(btn_3, )
 
-            btn_4 = RB(text=buttons.another)  # 'Інше' telegram_bot/bot/bot_apps/another.py
+            btn_4 = RB(text=buttons.dashboard)
+            btn_5 = RB(text=buttons.another)  # 'Інше' telegram_bot/bot/bot_apps/another.py
 
 
             key.row(btn_4, )
+            key.row(btn_5, )
             await bot.delete_state(self.from_user.id, self.chat.id)
             await bot.send_message(self.chat.id, text_of_messages.pg_2_chous_option, parse_mode="Markdown",
                                    reply_markup=key, )
@@ -128,10 +130,12 @@ def setup(bot):
                 key.row(btn_2, )
                 key.row(btn_3, )
 
-            btn_4 = RB(text=buttons.another)  # 'Інше' telegram_bot/bot/bot_apps/another.py
+            btn_4 = RB(text=buttons.dashboard)  # 'Інше' telegram_bot/bot/bot_apps/another.py
+            btn_5 = RB(text=buttons.another)  # 'Інше' telegram_bot/bot/bot_apps/another.py
 
 
             key.row(btn_4, )
+            key.row(btn_5, )
             await bot.delete_state(self.from_user.id, self.chat.id)
             await bot.send_message(self.chat.id, text_of_messages.pg_2_chous_option, parse_mode="Markdown",
                                    reply_markup=key, )

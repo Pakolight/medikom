@@ -57,12 +57,15 @@ MIDDLEWARE = [
 
 BOT_INSTALLED_APPS = [
     'bot_apps.start_page',
+    'bot_apps.user_dashboard',
     'bot_apps.appointment',
     'bot_apps.another',
     'bot_apps.call_an_ambulance',
     'bot_apps.contacts',
     'bot_apps.operators',
     'bot_apps.intervention',
+
+
 
 ]
 

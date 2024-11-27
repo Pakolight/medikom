@@ -4,7 +4,12 @@
 call_an_ambulance: str ='Викликати невідкладну допомогу'
 make_an_appointment: str ='Записатися на прийом до лікаря'
 surgery: str = 'Оперативне втручання'
+dashboard: str = 'Ососбистий кабінет'
 another: str = 'Інше'
+
+#dashboard
+dashboard_schedules = "Ваші записи"
+dashboard_schedule_cancel = "Відмінити запис"
 
 #another
 about_us: str = 'Про нас'
@@ -40,6 +45,7 @@ none_option ='Немає'
 previous_button = "Назад"
 previous_button_2 = "Hазад"
 previous_button_3 = "Haзад"
+previous_button_dashboard = "Haзад"
 
 no_need = "Не потрібно"
 

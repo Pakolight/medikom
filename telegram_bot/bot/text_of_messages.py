@@ -1,3 +1,5 @@
+import buttons
+
 
 location_1 = 'https://goo.gl/maps/UrLX2uZSPRvJ9D2f9'
 
@@ -269,10 +271,9 @@ text_eleks_3_venue_slots = "<b>Вибачте, я не знайшов вільн
 
 text_reminder = 'Це нагадування про ваш запис на прийом до лікаря {spz_name}, який відбудеться {start_time} за адресою {address}.'
 
-
-
-
-
-
-
-
+text_dashboard_temporally_no_registration = (f'Вибачте, ви не зареестровані в Medikom, поки регістрація '
+                                             f'з бота не доступна, але ви можете користуватися розділами '
+                                             f'"{buttons.appartment}", "{buttons.call_an_ambulance}", "{buttons.intervention}"')
+text_dashboard_main_page = "Оберіть що вас цікавить."
+text_dashboard_chose_sch_slot = "Який запис вас цікавить?"
+text_dashboard_list_sch = "Список ваших записів"

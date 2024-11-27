@@ -43,7 +43,9 @@ class RedisStoreg():
 
                 'chat_id', 'chat', "html_text",
 
-                'choice_patient', 'patients'
+                'choice_patient', 'patients',
+
+                'edit_schedule_id',
 
                 ]
 

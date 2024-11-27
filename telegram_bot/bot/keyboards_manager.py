@@ -4,6 +4,7 @@ from datetime import datetime
 from telegram_bot.bot.link_to_user import GetLink
 from telegram_bot.bot.services.get_last_user_card import get_latest_record
 from telegram_bot.bot.redis_manager import RedisStoreg
+from telegram_bot.bot.services.data_time_bot import DateTimeBot
 
 
 
@@ -28,7 +29,7 @@ class CreateButton():
 
         return inline_keyboard
 
-
+    @logger.catch
     async def create_slots_keyboard(self, slots):
         inline_keyboard = InlineKeyboardMarkup(row_width=1)
 
@@ -39,6 +40,24 @@ class CreateButton():
                     logger.warning(f"{next_slot}")
                     inline_keyboard.add(InlineKeyboardButton(f"{name} на {next_slot['strTime']}",
                                                              callback_data=f"{name}_{next_slot['data']['timeTableStartTime']}_{next_slot['data']['venueID']}"
+                                                             ))
+
+        return inline_keyboard
+
+    @logger.catch
+    async def create_schedules_keyboard(self, schedules):
+        logger.info(f" from keyboard schedules{schedules}")
+        inline_keyboard = InlineKeyboardMarkup(row_width=1)
+        for wraper in schedules:
+            for patient_name in wraper:
+                slots = wraper[patient_name]['scheduleList']
+                for slot in slots:
+                    surname_name, patient_id = patient_name.split('_')
+                    surname, name = surname_name.split(' ')
+                    data_time = DateTimeBot().chat_date_string(slot['scheduleStartTime'])
+
+                    inline_keyboard.add(InlineKeyboardButton(f"{name} на {data_time} до {slot['userLogin']} ",
+                                                             callback_data=f"{patient_name}_{slot['scheduleID']}"
                                                              ))
 
         return inline_keyboard

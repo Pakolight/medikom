@@ -142,9 +142,33 @@ def setup(bot):
             await bot.send_message(self.chat.id, text_of_messages.pg_5_1_cause, parse_mode="Markdown",
                                    reply_markup=keyboard, )
 
+        elif menue == "dashboard":
+            if self.text != buttons.previous_menu:
+                r.hset(f"user{self.from_user.id}", 'previous step', 'appointment')
+                r.hset(f'user{self.from_user.id}', 'phone_telega', self.contact.phone_number)
+                logger.info(f"Phone from user {self.contact.phone_number}")
 
+                patients = await  RedisStoreg().get_user_detail(self.from_user.id, 'patients')
+                if patients != "" or not patients:
+                    patients = await sync_to_async(get_patient_by_phone)(self.contact.phone_number)
+                    logger.info(f"data from API in contacts part of dashboard {patients}")
 
+                if patients:
+                    r.hset(f'user{self.from_user.id}', 'patients', json.dumps(patients))
+                    keyboard = KB(resize_keyboard=True, row_width=1)
+                    btn_1 = RB(text=buttons.dashboard_schedules, )
+                    btn_2 = RB(text=buttons.cancel, )  # 'Відмінити
+                    keyboard.row(btn_1, )
+                    keyboard.row(btn_2, )
 
+                    await bot.delete_state(self.from_user.id, self.chat.id)
+                    await bot.send_message(self.chat.id, text_of_messages.text_dashboard_main_page, parse_mode="Markdown", reply_markup=keyboard, )
+                else:
+                    keyboard = KB(resize_keyboard=True, row_width=1)
+                    btn_1 = RB(text=buttons.cancel, ) #'Відмінити
+                    keyboard.row(btn_1, )
+                    await bot.send_message(self.chat.id, text_of_messages.text_dashboard_temporally_no_registration, parse_mode="Markdown",
+                                           reply_markup=keyboard, )
 
         elif menue == "intervention":
             if self.text != buttons.previous_menu:

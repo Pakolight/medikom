@@ -39,7 +39,7 @@ class CreateButton():
                 for next_slot in slots[name]:
                     logger.warning(f"{next_slot}")
                     inline_keyboard.add(InlineKeyboardButton(f"{name} на {next_slot['strTime']}",
-                                                             callback_data=f"{name}_{next_slot['data']['timeTableStartTime']}_{next_slot['data']['venueID']}"
+                                                             callback_data=f"{name}_{next_slot['data']['timeTableStartTime']}_{next_slot['data']['venueID']}_{next_slot['data']['timeTableStartTime']}"
                                                              ))
 
         return inline_keyboard
@@ -137,12 +137,13 @@ class CreateButton():
         r = RedisStoreg()
         call_data = await r.get_details_call(user_id, )
         types_of_reference = call_data.get("types_of_reference", "")
+        types_of_menu = call_data.get("types_of_menu", "")
         chat_uuid = await RedisStoreg().get_user_detail(user_id, "chat_uuid")
         phone = await RedisStoreg().get_user_detail(user_id, "phone_telega")
         username = await RedisStoreg().get_user_detail(user_id, "username")
         link = GetLink().create_link(phone, username)
         chat_history = f"https://medikom-app-600e0dc29eee.herokuapp.com/chats/?model={types_of_reference}&id={chat_uuid}"
-
+        edit_schedule_id = await RedisStoreg().get_user_detail(user_id, "edit_schedule_id")
 
         async def get_keyboard(status,):
             connection_date = json.dumps({
@@ -195,19 +196,37 @@ class CreateButton():
                     inline_keyboard.add( inline_button0, inline_forward, inline_button1, inline_button2, inline_button3, inline_button_chat, inline_button4)
                     return inline_keyboard
                 else:
-                    btn_call_confirmed = buttons.call_confirmed
-                    btn_call_rejected = buttons.call_rejected
+                    # When appointment should be canceled
+                    if edit_schedule_id:
+                        btn_booking_canceled = buttons.commit_booking_cancel
+                        inline_keyboard = InlineKeyboardMarkup(row_width=1)
+                        inline_button_chat = InlineKeyboardButton(buttons.chat_history, url=chat_history)
+                        inline_button0 = InlineKeyboardButton(buttons.contact_with_user_main, url=link)
+                        inline_keyboard.add(inline_button0, )
+                        if types_of_menu == "question":
+                            inline_button1 = InlineKeyboardButton(buttons.question_closed, callback_data=confirmed)
+                            inline_keyboard.add(inline_button1, )
+                        else:
+                            inline_button1 = InlineKeyboardButton(btn_booking_canceled, callback_data=confirmed)
+                            inline_keyboard.add(inline_button1, )
+                        inline_button3 = InlineKeyboardButton(buttons.contact_with_user, callback_data=connection_date)
+                        inline_button4 = InlineKeyboardButton(buttons.block, callback_data=block)
+                        inline_keyboard.add(inline_button3, inline_button_chat, inline_button4)
+                        return inline_keyboard
+                    # When it is new appointment
+                    else:
+                        btn_call_confirmed = buttons.call_confirmed
+                        btn_call_rejected = buttons.call_rejected
 
-
-                    inline_keyboard = InlineKeyboardMarkup(row_width=1)
-                    inline_button_chat = InlineKeyboardButton(buttons.chat_history, url=chat_history)
-                    inline_button0 = InlineKeyboardButton(buttons.contact_with_user_main, url=link)
-                    inline_button1 = InlineKeyboardButton(btn_call_confirmed, callback_data=confirmed)
-                    inline_button2 = InlineKeyboardButton(btn_call_rejected, callback_data=rejected)
-                    inline_button3 = InlineKeyboardButton(buttons.contact_with_user, callback_data=connection_date)
-                    inline_button4 = InlineKeyboardButton(buttons.block, callback_data=block)
-                    inline_keyboard.add(inline_button0, inline_button1, inline_button2, inline_button3, inline_button_chat, inline_button4)
-                    return inline_keyboard
+                        inline_keyboard = InlineKeyboardMarkup(row_width=1)
+                        inline_button_chat = InlineKeyboardButton(buttons.chat_history, url=chat_history)
+                        inline_button0 = InlineKeyboardButton(buttons.contact_with_user_main, url=link)
+                        inline_button1 = InlineKeyboardButton(btn_call_confirmed, callback_data=confirmed)
+                        inline_button2 = InlineKeyboardButton(btn_call_rejected, callback_data=rejected)
+                        inline_button3 = InlineKeyboardButton(buttons.contact_with_user, callback_data=connection_date)
+                        inline_button4 = InlineKeyboardButton(buttons.block, callback_data=block)
+                        inline_keyboard.add(inline_button0, inline_button1, inline_button2, inline_button3, inline_button_chat, inline_button4)
+                        return inline_keyboard
             elif status == "close" or status == "rejected":
                 close = json.dumps({
                     "user_id": user_id,

@@ -18,6 +18,9 @@ location_5 = 'https://www.google.com/maps/place/50%C2%B029\'08.7%22N+30%C2%B024\
              '45.3%22E/@50.4857427,30.412583,17z/data=!3m1!4b1!4m5!3m4!1s0x0:0x0!8m2!3d50.48' \
              '57427!4d30.412583?shorturl=1'
 
+privacy_policy = 'https://medikom.ua/politika-konfidencialnosti/'
+
+
 location_6 = "https://maps.app.goo.gl/6DGMt5qWLs7MjVcq7"
 
 location_google_ivasyka = "https://www.google.com/maps/dir//50.4962736,30.5200565/@50.4964948,30.5200756,17z?entry=ttu"
@@ -81,7 +84,9 @@ pg_4_cause_of_call: str = "Для швидкого оформлення викл
 ############################
 #PG5
 
-pg_5_select_type = "Ви погоджуєтесь з обробкою Ваших даних?"
+pg_5_select_type = (f"Ви погоджуєтесь з обробкою Ваших даних?\n\n"
+                    f'<a href="{privacy_policy}">Політика конфіденційності</a>\n')
+
 pg_5_1_cause = "Опишіть нам причину звернення до лікаря (скарги)"
 pg_5_2_select_a_major = "Оберіть спеціаліста та вкажіть зручні дату, час та адресу візиту" \
                            " Ми перевіримо графік та запропонуємо варіанти"
@@ -277,3 +282,14 @@ text_dashboard_temporally_no_registration = (f'Вибачте, ви не зар�
 text_dashboard_main_page = "Оберіть що вас цікавить."
 text_dashboard_chose_sch_slot = "Який запис вас цікавить?"
 text_dashboard_list_sch = "Список ваших записів"
+
+text_dashboard_booking_details = ("<b>Пацієнт</b>: {patient_name}\n"
+                                  "<b>Тип заходу:</b> {booking_name}\n"
+                                  "<b>До спеціаліста:</b> {spz_name}\n"
+                                  "<b>На дату та час:</b> {start_time}\n"
+                                  "<b>За адресою:</b> {address}\n\n"
+                                  "<b>До сплати:</b> {booking_payment_value}")
+text_dashboard_booking_cancel_true = "Запис успішно відмінено"
+text_dashboard_booking_cancel_false = "Виникла помилка, для відміни звʼяжіться з оператором"
+text_dashboard_message = "Напишіть Будь ласка своє запитання"
+

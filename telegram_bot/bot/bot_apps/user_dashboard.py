@@ -1,3 +1,4 @@
+from tkinter import READABLE
 from xml.etree.ElementInclude import include
 
 from loguru import logger
@@ -16,15 +17,18 @@ from telebot.types import KeyboardButton as RB
 from telebot.asyncio_handler_backends import State, StatesGroup, ContinueHandling
 
 
-from telegram_bot.bot.services.data_gather import Gather
 from telegram_bot.models import UsersBot
 from telegram_bot.models import Appointments
 import telegram_bot.bot.text_of_messages as text_of_messages
 import telegram_bot.bot.buttons as buttons
 from telegram_bot.bot.redis_manager import RedisStoreg
-from telegram_bot.bot.services.elecs_utils.eleks_schedules import get_patient_schedule, get_schedule_booking_details
+from telegram_bot.bot.services.elecs_utils.eleks_schedules import (get_patient_schedule, get_schedule_booking_details,
+                                                                   cancel_schedule)
+from telegram_bot.bot.services.data_gather import Gather
 import telegram_bot.bot.services.data_gather as data_gather
 from telegram_bot.bot.keyboards_manager import CreateButton
+
+from telegram_bot.bot.services.setter_scheduler_from_eleks import set_messages
 from telegram_bot.bot.services.data_time_bot import DateTimeBot
 from telegram_bot.bot.bot_apps.contacts import MyStates as MyStates_contacts
 from telegram_bot.bot.services.elecs_utils.get_eleks_spz_time import get_available_slots, sort_slots_by_venue_id
@@ -47,6 +51,8 @@ r = redis.from_url(redis_url, )
 
 class MyStates(StatesGroup):
     dashboard_data_slot = State()
+    dashboard_comments = State()
+
 
 cabinets = buttons.cabinets
 
@@ -73,8 +79,8 @@ def setup(bot):
             if self.text == "_":
                 await bot.delete_message(self.chat.id, await RedisStoreg().get_message_to_dellet(self.from_user.id))
             await bot.delete_state(self.from_user.id, self.chat.id)
-            message_to_delete = await bot.send_message(self.chat.id, text_of_messages.pg_5_select_type, parse_mode="Markdown",
-                                   reply_markup=keyboard, )
+            message_to_delete = await bot.send_message(self.chat.id, text_of_messages.pg_5_select_type,
+                                                       reply_markup=keyboard, parse_mode="HTML",)
             await RedisStoreg().save_message_to_dellet(self.from_user.id, message_to_delete.id)
 
 
@@ -89,6 +95,7 @@ def setup(bot):
         else:
             patients = json.loads(await RedisStoreg().get_user_detail(self.from_user.id, "patients"))
             schedules = await sync_to_async(get_patient_schedule)(patients)
+            await set_messages(schedules, int(self.from_user.id), user )
             logger.debug(f"my schedules is {schedules}")
             inline_keyboard = await CreateButton().create_schedules_keyboard(schedules)
 
@@ -118,25 +125,202 @@ def setup(bot):
     @bot.callback_query_handler(func=lambda call: True, state=MyStates.dashboard_data_slot)
     async def dashboard_data_slot(call):
         r.hset(f"user{call.from_user.id}", 'previous step', 'dashboard_schedules')
-        schedule_id = call.data.split("_")[2]
+        patient_name, patient_id, schedule_id = call.data.split("_")
         r.hset(f"user{call.from_user.id}", 'edit_schedule_id', call.data)
 
         schedule_booking_details = await sync_to_async(get_schedule_booking_details)(schedule_id)
         logger.info(f'schedule_booking_details is {schedule_booking_details}')
-
+        if len(schedule_booking_details["scheduleBooking"][0]) != 0:
+            message_text = await Gather().get_booking_text(schedule_booking_details["scheduleBooking"][0], patient_name)
+            r.hset(f"user{call.from_user.id}", 'booking_message', message_text)
+            r.hset(f"user{call.from_user.id}", 'schedule_booking_details', json.dumps(schedule_booking_details['scheduleBooking']))
+        else:
+            logger.error("Data scheduleBooking not exists")
         keyboard = KB(resize_keyboard=True, row_width=1)
         btn_1 = RB(text=buttons.dashboard_schedule_cancel)
-        btn_2 = RB(text=buttons.previous_button_dashboard)
+        btn_2 = RB(text=buttons.dashboard_initialize_chat)
+        btn_3 = RB(text=buttons.previous_button_dashboard)
 
         keyboard.row(btn_1, )
         keyboard.row(btn_2, )
+        keyboard.row(btn_3, )
 
         await bot.delete_message(call.message.chat.id, await RedisStoreg().get_message_to_dellet(call.from_user.id))
         message_to_delete = await bot.send_message(call.message.chat.id,
-                               text_of_messages.text_dashboard_chose_sch_slot,
-                               parse_mode="Markdown",
+                               message_text,
+                               parse_mode="HTML",
                                reply_markup=keyboard, )
         await RedisStoreg().save_message_to_dellet(call.from_user.id, message_to_delete.id)
+
+    @logger.catch
+    @bot.message_handler(func=lambda msg: msg.text in {buttons.dashboard_initialize_chat, })
+    async def dashboard_initialize_chat(self):
+        r.hset(f"user{self.from_user.id}", 'previous step', 'dashboard_data_slot')
+        keyboard = KB(resize_keyboard=True, row_width=1)
+        btn_1 = RB(text=buttons.previous_button_dashboard)
+        keyboard.row(btn_1, )
+        await bot.delete_state(self.from_user.id, self.chat.id)
+        await bot.set_state(self.from_user.id, MyStates.dashboard_comments, chat_id=self.chat.id, )
+        message_to_delete = await bot.send_message(self.chat.id, f"{text_of_messages.text_dashboard_message}", reply_markup=keyboard)
+        await RedisStoreg().save_message_to_dellet(self.from_user.id, message_to_delete.id)
+
+
+    @logger.catch
+    @bot.message_handler(state=MyStates.dashboard_comments)
+    async def dashboard_comments(self):
+        user = await sync_to_async(UsersBot.objects.get)(from_user_id=self.from_user.id)
+        user_id = self.from_user.id
+        if user.ban:
+            await bot.delete_message(self.chat.id, await RedisStoreg().get_message_to_dellet(self.from_user.id))
+            await bot.send_message(self.chat.id,
+                                   text_of_messages.pg_1_2_ban)  # "Вибачте ваш акаунт було заблоковано Адміністрацією"
+        else:
+            edit_schedule_id = await RedisStoreg().get_user_detail(self.from_user.id, "edit_schedule_id")
+            patient_name, patient_id, booking_id = edit_schedule_id.split("_")
+
+            schedule_booking_details = json.loads(await RedisStoreg().get_user_detail(self.from_user.id, "schedule_booking_details"))[0]
+            json.loads(await RedisStoreg().get_user_detail(self.from_user.id, "schedule_booking_details"))[0]
+            r.hset(f"user{self.from_user.id}", 'status_appointment', "open")
+            r.hset(f"user{self.from_user.id}", 'status', "open")
+            r.hset(f'user{self.from_user.id}', 'types_of_reference', "appointment")
+            r.hset(f'user{self.from_user.id}', 'types_of_menu', "question")
+            r.hset(f'user{self.from_user.id}', 'username', self.from_user.username)
+
+            gather = data_gather.Gather_appointment()
+            eleks_data = data_gather.Eleks_data()
+            eleks_patient = await eleks_data.eleks_patient(user_id)
+            phone_telega = await  RedisStoreg().get_user_detail(self.from_user.id, "phone_telega")
+            status_apmnt = await gather.status(user_id)
+            text_to_user = await gather.to_group_send_question(user_id,  self.text, self.from_user.username, )
+            # Should be changed in order to have a connection with API
+            comands = await CreateButton().comand_keyboard(user_id, )
+
+            naive_datetime = datetime.strptime(schedule_booking_details['scheduleStartTime'], "%Y-%m-%dT%H:%M:%S")
+            aware_datetime = timezone.make_aware(naive_datetime)
+
+            # remove_keyboard = KBRemove()
+
+            keyboard = KB(resize_keyboard=True, row_width=1)
+            btn_1 = RB(text=buttons.main_menu)
+            keyboard.row(btn_1, )
+
+            await bot.delete_state(self.from_user.id, self.chat.id)
+            await bot.send_message(self.chat.id, f"{text_of_messages.pg_14_DONE}", reply_markup=keyboard)
+            index = await bot.send_message(GROUP_APPOINTMENTS,
+                                           f"{status_apmnt}\n\n{eleks_patient}\n{text_to_user}",
+                                           reply_markup=comands,
+                                           parse_mode="HTML",
+                                           )
+
+            appointments = await sync_to_async(Appointments.objects.create)(
+                first_name=patient_name.split(" ")[1],
+                last_name=patient_name.split(" ")[0],
+                middle_name="",
+                operator_appointment=GROUP_APPOINTMENTS,
+                appointment_address=schedule_booking_details['companyAddress'],
+                appointment_time=aware_datetime,
+                appointment_coments="Прохання видалити запис",
+                appointment_specialist=schedule_booking_details['bookingName'],
+                phone=phone_telega,
+                index_message=index.id,
+                appointment_for=patient_name,
+                user=user
+            )
+
+            r.hset(f"user{self.from_user.id}", 'index_message_appointment', index.id)
+            r.hset(f"user{self.from_user.id}", 'chat_uuid', appointments.id)
+
+
+    @bot.message_handler(func=lambda msg: msg.text in {buttons.dashboard_schedule_cancel, })
+    async def dashboard_schedules_cancel(self):
+        user = await sync_to_async(UsersBot.objects.get)(from_user_id=self.from_user.id)
+        if user.ban:
+            await bot.delete_message(self.chat.id, await RedisStoreg().get_message_to_dellet(self.from_user.id))
+            await bot.send_message(self.chat.id,
+                                   text_of_messages.pg_1_2_ban)  # "Вибачте ваш акаунт було заблоковано Адміністрацією"
+        else:
+            edit_schedule_id = await RedisStoreg().get_user_detail(self.from_user.id, "edit_schedule_id")
+            patient_name, patient_id, booking_id = edit_schedule_id.split("_")
+            cancel_schedule_result = await sync_to_async(cancel_schedule)(booking_id)
+
+            keyboard = KB(resize_keyboard=True, row_width=1)
+            btn_1 = RB(text=buttons.previous_button_dashboard)
+            btn_2 = RB(text=buttons.cancel)
+
+            keyboard.row(btn_1, )
+            keyboard.row(btn_2, )
+
+            await bot.delete_message(self.chat.id, await RedisStoreg().get_message_to_dellet(self.from_user.id))
+            if cancel_schedule_result[0]:
+                message_to_delete = await bot.send_message(self.chat.id,
+                                       text_of_messages.text_dashboard_booking_cancel_true,
+                                       parse_mode="Markdown",
+                                       reply_markup=keyboard, )
+                await RedisStoreg().save_message_to_dellet(self.from_user.id, message_to_delete.id)
+                return None
+            else:
+                if cancel_schedule_result[1] == "operator":
+
+                    user_id = self.from_user.id
+
+                    schedule_booking_details = json.loads(await RedisStoreg().get_user_detail(self.from_user.id, "schedule_booking_details"))[0]
+                    r.hset(f"user{self.from_user.id}", 'status_appointment', "open")
+                    r.hset(f"user{self.from_user.id}", 'status', "open")
+                    r.hset(f'user{self.from_user.id}', 'types_of_reference', "appointment")
+                    r.hset(f'user{self.from_user.id}', 'username',  self.from_user.username)
+
+                    gather = data_gather.Gather_appointment()
+                    eleks_data = data_gather.Eleks_data()
+                    eleks_patient = await eleks_data.eleks_patient(user_id)
+                    phone_telega = await  RedisStoreg().get_user_detail(self.from_user.id, "phone_telega")
+                    status_apmnt = await gather.status(user_id)
+                    text_to_user = await gather.to_group_cancel_booking(user_id, self.from_user.username, )
+                    # Should be changed in order to have a connection with API
+                    comands = await CreateButton().comand_keyboard(user_id, )
+
+                    naive_datetime = datetime.strptime(schedule_booking_details['scheduleStartTime'], "%Y-%m-%dT%H:%M:%S")
+                    aware_datetime = timezone.make_aware(naive_datetime)
+
+                    # remove_keyboard = KBRemove()
+
+                    keyboard = KB(resize_keyboard=True, row_width=1)
+                    btn_1 = RB(text=buttons.main_menu)
+                    keyboard.row(btn_1, )
+
+                    await bot.delete_state(self.from_user.id, self.chat.id)
+                    await bot.send_message(self.chat.id, f"{text_of_messages.pg_14_DONE}", reply_markup=keyboard)
+                    index = await bot.send_message(GROUP_APPOINTMENTS,
+                                                   f"{status_apmnt}\n\n{eleks_patient}\n{text_to_user}",
+                                                   reply_markup=comands,
+                                                   parse_mode="HTML",
+                                                   )
+
+                    appointments = await sync_to_async(Appointments.objects.create)(
+                        first_name=patient_name.split(" ")[1],
+                        last_name=patient_name.split(" ")[0],
+                        middle_name="",
+                        operator_appointment=GROUP_APPOINTMENTS,
+                        appointment_address=schedule_booking_details['companyAddress'],
+                        appointment_time=aware_datetime,
+                        appointment_coments="Прохання видалити запис",
+                        appointment_specialist=schedule_booking_details['bookingName'],
+                        phone=phone_telega,
+                        index_message=index.id,
+                        appointment_for=patient_name,
+                        user=user
+                    )
+
+                    r.hset(f"user{self.from_user.id}", 'index_message_appointment', index.id)
+                    r.hset(f"user{self.from_user.id}", 'chat_uuid', appointments.id)
+
+
+
+                # message_to_delete = await bot.send_message(self.chat.id,
+                #                                            text_of_messages.text_dashboard_booking_cancel_false,
+                #                                            parse_mode="Markdown",
+                #                                            reply_markup=keyboard, )
+
+            # await RedisStoreg().save_message_to_dellet(self.from_user.id, message_to_delete.id)
     #
     #
     #

@@ -3,19 +3,29 @@ import json
 from loguru import logger
 import re
 from datetime import datetime
-from telegram_bot.bot.text_of_messages import text_reminder
+from telegram_bot.bot.text_of_messages import text_reminder, text_dashboard_booking_details
 
 from telegram_bot.bot.link_to_user import GetLink
 from telegram_bot.bot.redis_manager import RedisStoreg
 from telegram_bot.bot.services.data_time_bot import DateTimeBot
 from telegram_bot.bot.buttons import cabinets
+from telegram_bot.bot.buttons import surveys
+
 
 
 class Gather():
-    async def get_remind_text(self, schedule_start_time, spz_name, venue_id ):
+    async def get_remind_text(self, schedule_start_time, spz_name, venue_id, ):
         start_time = DateTimeBot().chat_date_string(schedule_start_time)
         address = await self.get_key_by_value(int(venue_id), cabinets)
-        text_message = text_reminder.format(spz_name=spz_name, start_time=start_time, address=address)
+        text_message_remind = text_reminder.format(spz_name=spz_name, start_time=start_time, address=address)
+        text_message_survey = surveys[address]
+        return text_message_remind, text_message_survey
+
+    async def get_booking_text(self, booking: dict, patient_name: str):
+        start_time = DateTimeBot().chat_date_string(booking['scheduleStartTime'])
+        address = booking['companyAddress']
+        text_message = text_dashboard_booking_details.format(patient_name=patient_name, spz_name=booking['userLogin'], start_time=start_time, address=address,
+                                            booking_name=booking['bookingName'], booking_payment_value=booking['bookingPaymentValue'])
         return text_message
 
 
@@ -158,7 +168,7 @@ class Gather_appointment():
             return text
 
         elif status == "close":
-            text = f"✅<b>ЗАПИС СТВОРЕНО</b>✅\n"
+            text = f"✅<b>ВИКОНАНО</b>✅\n"
             return text
         elif status == "rejected":
             text = f"❎<b>ЗАПИС НЕ ВІДБУВСЯ</b> ❎\n"
@@ -186,14 +196,39 @@ class Gather_appointment():
 
         return text
 
+
+    async def to_group_cancel_booking(self, user_id, username=False, ):
+        edit_schedule_id = await RedisStoreg().get_user_detail(user_id, "edit_schedule_id")
+        patient_name, patient_id, booking_id = edit_schedule_id.split("_")
+        username = f"@{username}" if username else 'Не вказано'
+        booking_message = await RedisStoreg().get_user_detail(user_id, 'booking_message')
+        text = (f"<b>Прохання відмінити запис {booking_id}</b>\n"
+                f"<b>Деталі запису</b>:\n"
+                f"{booking_message}\n_______________\n\n"
+                f"Ім'я в телеграм: {username}\n")
+        return text
+
+    async def to_group_send_question(self, user_id, user_message, username=False,  ):
+        edit_schedule_id = await RedisStoreg().get_user_detail(user_id, "edit_schedule_id")
+        patient_name, patient_id, booking_id = edit_schedule_id.split("_")
+        username = f"@{username}" if username else 'Не вказано'
+        booking_message = await RedisStoreg().get_user_detail(user_id, 'booking_message')
+        text = (f"<b>Питання від пацієнта:</b>\n\n"
+                f"{user_message}\n\n"
+                f"<b>Деталі запису</b>:\n"
+                f"{booking_message}\n_______________\n\n"
+                f"Ім'я в телеграм: {username}\n")
+        return text
+
     async def to_group(self, user_id):
         user_details = await RedisStoreg().get_details_call(user_id)
-        spz_name = user_details.get('spz_name', False)
-        spz_line = f"{'<b>Імʼя спеціаліста:</b> ' + spz_name}\n\n"
-        text = f"<b>Номер запису</b>: {user_id}\n" \
+        spz_name = user_details.get('spz_name',)
+        spz_line = f"<b>Імʼя спеціаліста:</b> {spz_name}\n\n" if spz_name else ""
+
+        text = f"<b>Номер запису</b>:{user_id}\n\n" \
                f"<b>Звернення створено:</b> {user_details.get('last_name', '')} {user_details.get('first_name', '')}"\
                f"{user_details.get('middle_name', '')}\n\n" \
-               f"{spz_line if spz_name else ''}" \
+               f"{spz_line}" \
                f"<b>До клініки за адресою:</b> {user_details.get('appointment_address', '')}\n" \
                f"<b>На дату та час:</b> {user_details.get('appointment_time','')}\n\n" \
                f"<b>Тема звернення</b>  {user_details.get('first_name', '')} написала що:\n {user_details.get('appointment_coments','')}\n\n" \

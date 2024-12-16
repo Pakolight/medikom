@@ -129,8 +129,8 @@ def setup(bot):
 
             r.delete(f'user{self.from_user.id}')
             await bot.delete_state(self.from_user.id, self.chat.id)
-            await bot.send_message(self.chat.id, text_of_messages.pg_5_select_type, parse_mode="Markdown",
-                                   reply_markup=keyboard, )
+            await bot.send_message(self.chat.id, text_of_messages.pg_5_select_type,
+                                   reply_markup=keyboard, parse_mode="HTML",)
 
     @bot.message_handler(state=MyStates_contacts.appointment_coments)
     @bot.message_handler(state=MyStates.appointment_coments)
@@ -514,16 +514,13 @@ def setup(bot):
                         await operator_way()
 
 
-
-
-
     @bot.callback_query_handler(func=lambda call: True, state=MyStates.appointment_eleks_outcome)
     @logger.catch
     async def appointment_eleks_outcome(call):
         logger.info(f"Choison slot for saving in redis{call.data}")
         r.hset(f"user{call.from_user.id}", 'previous step', 'help_choose')
         r.hset(f"user{call.from_user.id}", 'timeTableStartTime', call.data)
-        name, timeTableStartTime, venue_id = call.data.split('_')
+        name, timeTableStartTime, venue_id, timeTableEndTime = call.data.split('_')
         r.hset(f"user{call.from_user.id}", 'spz_name', name)
         appointment_address = await Gather().get_key_by_value(int(venue_id), cabinets)
         r.hset(f"user{call.from_user.id}", 'appointment_address', "" if appointment_address == None else appointment_address)

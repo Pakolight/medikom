@@ -45,7 +45,7 @@ class RedisStoreg():
 
                 'choice_patient', 'patients',
 
-                'edit_schedule_id',
+                'edit_schedule_id', 'booking_message', 'types_of_menu'
 
                 ]
 

@@ -25,7 +25,8 @@ from Medikom.settings import DEBUG
 from Medikom.settings import GROUP_HOSPITALIZATION, GROUP_APPOINTMENTS, GROUP_AID_CALL, GROUP_INTERVENTION
 
 from telegram_bot.bot.services.setter_scheduler_from_eleks import set_messages
-from telegram_bot.bot.services.elecs_utils.eleks_schedules import get_patient_schedule
+from telegram_bot.bot.services.elecs_utils.eleks_schedules import (get_patient_schedule,
+                                                                   create_appointment)
 from telegram_bot.bot.services.elecs_utils.get_eleks_user import get_patient_by_phone
 
 import environ
@@ -89,9 +90,13 @@ def setup(bot):
                 r.hset(f"user{user_id}", 'html_text', call.message.html_text)
                 await save_to_db(Appointments, user_id, "status", )
                 massage_user = await RedisStoreg().get_user_detail(user_id, "index_message_appointment")
+                edit_schedule_id = await RedisStoreg().get_user_detail(user_id, "edit_schedule_id")
 
                 status = await gather.status(user_id)
-                card_user = await gather.to_group(user_id)
+                if edit_schedule_id:
+                    card_user = await gather.to_group_cancel_booking(user_id)
+                else:
+                    card_user =  await gather.to_group(user_id)
                 comands = await CreateButton().comand_keyboard(user_id)
                 await bot.edit_message_text(chat_id=call.message.chat.id, message_id=massage_user,
                                             text=f"{status}\n{card_user}",
@@ -154,8 +159,18 @@ def setup(bot):
                 btn_1 = RB(text=buttons.main_menu)
                 keyboard.row(btn_1, )
                 patients = json.loads(await RedisStoreg().get_user_detail(user_id, "patients"))
+
+                # Making an appointment
+                # service_id = await RedisStoreg().get_user_detail(user_id, 'service_id')
+                # patient_id = json.load(await RedisStoreg().get_user_detail(user_id, 'choice_patient'))['patientID']
+
+                slot_data = await RedisStoreg().get_user_detail(user_id,'timeTableStartTime')
+                if slot_data != '':
+                    doctor_login, start_time, venue_id, end_time = slot_data.split('_')
+                    # cancel_schedule_result = await sync_to_async(create_appointment)(patient_id, service_id, venue_id, doctor_login, start_time, end_time)
+
                 schedules = await sync_to_async(get_patient_schedule)(patients)
-                await set_messages(schedules, int(user_id), user, )
+                await set_messages(schedules, int(user_id), user)
 
                 await bot.send_message(int(user_id), f"<b>{text_of_messages.text_admin_13}</b>",
                                        parse_mode="HTML",
@@ -180,12 +195,17 @@ def setup(bot):
                 btn_1 = RB(text=buttons.main_menu)
                 keyboard.row(btn_1, )
 
+
+
+
                 await bot.send_message(int(user_id), f"<b>{text_of_messages.text_admin_13}</b>",
                                        parse_mode="HTML",
                                        reply_markup=keyboard)
                 await bot.edit_message_text(chat_id=call.message.chat.id, message_id=massage_user,
                                             text=f"{status}\n{card_user}",
                                             parse_mode="HTML", reply_markup=comands)
+
+
         elif data.get('button') == 'rejected':
             if types_of_reference == "aid":
                 gather = data_gather.Gather()

@@ -305,3 +305,6 @@ info.txt
 *.env
 *.sqlite3
 .idea/
+
+servicesId.js
+services.txt

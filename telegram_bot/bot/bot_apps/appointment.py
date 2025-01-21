@@ -140,6 +140,13 @@ def setup(bot):
         if self.text == buttons.previous_button_2:
             return ContinueHandling()
         else:
+            data = await RedisStoreg().get_user_detail(self.from_user.id, 'choice_patient')
+            if data != "":
+                patient = json.loads(data)
+                full_name = patient['patientName']
+                split_full_name = full_name.split(' ')
+                r.hset(f"user{self.from_user.id}", 'first_name', split_full_name[0] )
+                r.hset(f"user{self.from_user.id}", 'last_name',  split_full_name[1])
             keyboard = KB(resize_keyboard=True, row_width=1)
             btn_1 = RB(text=buttons.addres_1, )
             btn_2 = RB(text=buttons.addres_2, )
@@ -459,7 +466,7 @@ def setup(bot):
 
                     async def eleks_way(slots):
                             r.hset(f"user{self.from_user.id}", 'previous step', 'appointment_specialist')
-                            keyboard = await CreateButton().create_slots_keyboard(slots)
+                            keyboard = await CreateButton().create_slots_keyboard(slots, self.from_user.id)
                             key_back = KB(resize_keyboard=True, row_width=1)
                             btn_1 = RB(text=buttons.previous_button_2)
                             key_back.row(btn_1, )
@@ -520,7 +527,8 @@ def setup(bot):
         logger.info(f"Choison slot for saving in redis{call.data}")
         r.hset(f"user{call.from_user.id}", 'previous step', 'help_choose')
         r.hset(f"user{call.from_user.id}", 'timeTableStartTime', call.data)
-        name, timeTableStartTime, venue_id, timeTableEndTime = call.data.split('_')
+        callback_data = await  RedisStoreg().get_user_detail(call.from_user.id, call.data)
+        name, timeTableStartTime, venue_id  = callback_data.split('_')
         r.hset(f"user{call.from_user.id}", 'spz_name', name)
         appointment_address = await Gather().get_key_by_value(int(venue_id), cabinets)
         r.hset(f"user{call.from_user.id}", 'appointment_address', "" if appointment_address == None else appointment_address)
@@ -594,7 +602,7 @@ def setup(bot):
 
                 async def eleks_way(slots):
                     r.hset(f"user{self.from_user.id}", 'previous step', 'appointment_specialist')
-                    keyboard = await CreateButton().create_slots_keyboard(slots)
+                    keyboard = await CreateButton().create_slots_keyboard(slots, self.from_user.id)
                     key_back = KB(resize_keyboard=True, row_width=1)
                     btn_1 = RB(text=buttons.cancel)
                     key_back.row(btn_1, )
@@ -789,7 +797,7 @@ def setup(bot):
 
 
             await bot.delete_state(self.from_user.id, self.chat.id)
-            await bot.send_message(self.chat.id, f"{text_of_messages.pg_14_DONE}", reply_markup=keyboard)
+            await bot.send_message(self.chat.id, f"{text_of_messages.pg_14_1_DONE}", reply_markup=keyboard)
             index = await bot.send_message(GROUP_APPOINTMENTS, f"{status_apmnt}\n\n{eleks_patient}\n{text_to_user}",
                                            reply_markup=comands,
                                            parse_mode="HTML",

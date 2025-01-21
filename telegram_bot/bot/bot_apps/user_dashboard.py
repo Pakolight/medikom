@@ -96,8 +96,9 @@ def setup(bot):
             patients = json.loads(await RedisStoreg().get_user_detail(self.from_user.id, "patients"))
             schedules = await sync_to_async(get_patient_schedule)(patients)
             await set_messages(schedules, int(self.from_user.id), user )
-            logger.debug(f"my schedules is {schedules}")
-            inline_keyboard = await CreateButton().create_schedules_keyboard(schedules)
+            is_empty = all(not item[next(iter(item))]['scheduleList'] for item in schedules)
+            if not is_empty:
+                inline_keyboard = await CreateButton().create_schedules_keyboard(schedules,)
 
             keyboard = KB(resize_keyboard=True, row_width=1)
             btn_1 = RB(text=buttons.previous_button_dashboard)
@@ -105,14 +106,16 @@ def setup(bot):
             keyboard.row(btn_1, )
 
             await bot.delete_message(self.chat.id, await RedisStoreg().get_message_to_dellet(self.from_user.id))
-            await bot.send_message(self.chat.id,
-                                   text_of_messages.text_dashboard_chose_sch_slot,
+            message = text_of_messages.text_dashboard_list_sch_not_found if is_empty else text_of_messages.text_dashboard_chose_sch_slot
+            message_to_delete = await bot.send_message(self.chat.id,
+                                   message,
                                    parse_mode="Markdown",
                                    reply_markup=keyboard, )
-            message_to_delete = await bot.send_message(self.chat.id,
-                                                       text_of_messages.text_dashboard_list_sch,
-                                                       parse_mode="HTML",
-                                                       reply_markup=inline_keyboard, )
+            if not is_empty:
+                message_to_delete = await bot.send_message(self.chat.id,
+                                                           (text_of_messages.text_dashboard_list_sch),
+                                                           parse_mode="HTML",
+                                                           reply_markup=inline_keyboard, )
 
             await RedisStoreg().save_message_to_dellet(self.from_user.id, message_to_delete.id)
             await bot.set_state(self.from_user.id, MyStates.dashboard_data_slot, chat_id=self.chat.id, )

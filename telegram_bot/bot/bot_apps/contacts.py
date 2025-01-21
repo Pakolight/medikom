@@ -126,7 +126,7 @@ def setup(bot):
                     btn_1 = RB(text=buttons.cancel, )  # 'Відмінити
                     keyboard.row(btn_1, )
 
-                    keyboard_inline = await CreateButton().create_eliks_users_keyboard(patients)
+                    keyboard_inline = await CreateButton().create_eliks_users_keyboard(patients, )
                     await bot.delete_state(self.from_user.id, self.chat.id)
                     await bot.set_state(self.chat.id, MyStates.appointment_choice_patient)
                     await bot.send_message(self.chat.id, text_of_messages.pg_5_4_choice_patient, parse_mode="Markdown", reply_markup=keyboard, )

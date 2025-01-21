@@ -5,6 +5,7 @@ class APIToken(models.Model):
     token_type = models.CharField(max_length=50)
     expires_in = models.IntegerField()
     login = models.CharField(max_length=100)
+    spz_details = models.JSONField()
     issued_at = models.DateTimeField()
     expires_at = models.DateTimeField()
 

@@ -10,6 +10,9 @@ from telegram_bot.bot.redis_manager import RedisStoreg
 from telegram_bot.bot.services.data_time_bot import DateTimeBot
 from telegram_bot.bot.buttons import cabinets
 from telegram_bot.bot.buttons import surveys
+from telegram_bot.bot.services.utils import get_user_short_name
+from telegram_bot.models import APIToken
+from asgiref.sync import sync_to_async
 
 
 
@@ -37,12 +40,15 @@ class Gather():
     @logger.catch
     async def get_slots_address(self, slots, cabinets):
         address_of_cabinet = []
+        api_token = await sync_to_async(APIToken.objects.latest)("issued_at")
+        spz_details = api_token.spz_details
         for name in slots:
             next_slot = next(iter(slots[name]), False)
             if isinstance(next_slot, dict):
                 venue_id = next_slot['data']['venueID']
                 address = await self.get_key_by_value(venue_id, cabinets)
-                address_line = f"<b>{name} {next_slot['strTime']}</b>\n{address}\n"
+                user_full_name = await sync_to_async(get_user_short_name)(spz_details, name)
+                address_line = f"<b>{user_full_name} {next_slot['strTime']}</b>\n{address}\n"
                 address_of_cabinet.append(address_line)
         return "\n".join(address_of_cabinet)
 

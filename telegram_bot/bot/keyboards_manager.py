@@ -1,12 +1,29 @@
 import json
 import calendar
+import redis
+import environ
+import secrets
+import re
 from datetime import datetime
 from telegram_bot.bot.link_to_user import GetLink
 from telegram_bot.bot.services.get_last_user_card import get_latest_record
 from telegram_bot.bot.redis_manager import RedisStoreg
 from telegram_bot.bot.services.data_time_bot import DateTimeBot
+from telegram_bot.bot.services.utils import get_user_short_name
+from Medikom.settings import DEBUG
 
+from asgiref.sync import sync_to_async
 
+from telegram_bot.models import APIToken
+
+env = environ.Env()
+
+if DEBUG:
+    redis_url = "redis://localhost:6379"
+else:
+    redis_url = env("REDIS_URL", default="redis://localhost:6379")
+
+r = redis.from_url(redis_url, )
 
 
 
@@ -20,7 +37,7 @@ import telegram_bot.bot.buttons as buttons
 from telegram_bot.bot.services.data_time_bot import months_straight as months
 
 class CreateButton():
-    async def create_eliks_users_keyboard(self, patients):
+    async def create_eliks_users_keyboard(self, patients, ):
         inline_keyboard = InlineKeyboardMarkup(row_width=1)  # Set row width to 6
         for patient in patients:
             inline_keyboard.add(InlineKeyboardButton(f"{patient['patientName']}",
@@ -30,34 +47,57 @@ class CreateButton():
         return inline_keyboard
 
     @logger.catch
-    async def create_slots_keyboard(self, slots):
+    async def create_slots_keyboard(self, slots, useer_id):
         inline_keyboard = InlineKeyboardMarkup(row_width=1)
-
+        # spz_details = await sync_to_async(get_spz_details)()
+        api_token = await sync_to_async(APIToken.objects.latest)("issued_at")
+        spz_details = api_token.spz_details
         for name in slots:
             logger.info(f" from keyboard slots{slots}")
             if isinstance(slots[name], list):
+                user_full_name = await sync_to_async(get_user_short_name)(spz_details, name)
                 for next_slot in slots[name]:
-                    logger.warning(f"{next_slot}")
-                    inline_keyboard.add(InlineKeyboardButton(f"{name} на {next_slot['strTime']}",
-                                                             callback_data=f"{name}_{next_slot['data']['timeTableStartTime']}_{next_slot['data']['venueID']}_{next_slot['data']['timeTableStartTime']}"
+                    def split_name(name):
+                        user_short_name =[]
+                        for i in name.split(" "):
+                            if len(i)>1:
+                                user_short_name.append(i)
+                        return f"{user_short_name[0]} {user_short_name[1][0]} {user_short_name[2][0]}"
+                    callback_data = f"{name}_{next_slot['data']['timeTableStartTime']}_{next_slot['data']['venueID']}"
+                    register = secrets.token_bytes(4).hex()
+                    r.hset(f"user{useer_id}", register, callback_data)
+                    inline_keyboard.add(InlineKeyboardButton(f"{split_name(user_full_name)} на {next_slot['strTime']}",
+                                                             callback_data=register
                                                              ))
+
 
         return inline_keyboard
 
     @logger.catch
     async def create_schedules_keyboard(self, schedules):
-        logger.info(f" from keyboard schedules{schedules}")
+        logger.debug(f" from keyboard schedules{schedules}")
         inline_keyboard = InlineKeyboardMarkup(row_width=1)
+        api_token = await sync_to_async(APIToken.objects.latest)("issued_at")
+        spz_details = api_token.spz_details
         for wraper in schedules:
             for patient_name in wraper:
                 slots = wraper[patient_name]['scheduleList']
                 for slot in slots:
+                    user_full_name = await sync_to_async(get_user_short_name)(spz_details, slot["userLogin"])
+                    def split_name(name):
+                        user_short_name =[]
+                        for i in name.split(" "):
+                            if len(i)>1:
+                                user_short_name.append(i)
+                        return f"{user_short_name[0]} {user_short_name[1][0]} {user_short_name[2][0]}"
+
                     surname_name, patient_id = patient_name.split('_')
                     surname, name = surname_name.split(' ')
                     data_time = DateTimeBot().chat_date_string(slot['scheduleStartTime'])
-
-                    inline_keyboard.add(InlineKeyboardButton(f"{name} на {data_time} до {slot['userLogin']} ",
-                                                             callback_data=f"{patient_name}_{slot['scheduleID']}"
+                    text_button = f"{name} на {data_time} до {split_name(user_full_name)}"
+                    callback_data=f"{patient_name}_{slot['scheduleID']}"
+                    inline_keyboard.add(InlineKeyboardButton(text_button,
+                                                             callback_data=callback_data
                                                              ))
 
         return inline_keyboard
@@ -176,7 +216,6 @@ class CreateButton():
                     "user_id": user_id,
                     "button": "rejected",
                 })
-
                 block = json.dumps({
                     "user_id": user_id,
                     "button": "block",

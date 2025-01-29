@@ -94,28 +94,123 @@ addres_5 = 'Адреса не важлива'
 choose_medical_direction = 'Обрати медичний напрямок'
 help_choose = 'Допоможіть обрати'
 
+#services_for_adults:
+adult_clinic_consultations = "Консультації для дорослих"
+ophthalmologist_diagnostic = "Офтальмолог (Діагностика зору)"
+adult_ophthalmologist = "Офтальмолог"
+otolaryngologist = "ЛОР (Отоларинголог)"
+speech_therapist = "Логопед"
+audiologist = "Сурдолог"
+mammologist = "Мамолог"
+psychotherapist = "Психотерапевт"
+therapist = "Терапевт"
+therapist_repeat = "Терапевт (повторно)"
+gastroenterologist = "Гастроентеролог"
+hematologist = "Гематолог"
+dermatologist = "Дерматолог"
+immunologist = "Імунолог"
+infectious_disease_specialist = "Інфекціоніст"
+cardiologist = "Кардіолог"
+neurologist = "Невролог"
+orthopedist_traumatologist = "Ортопед-травматолог"
+proctologist = "Проктолог"
+urologist = "Уролог"
+allergist = "Алерголог"
+somnologist = "Сомнолог"
+vascular_surgeon = "Судинний хірург"
+radiologist = "Рентгенолог"
+anesthesiologist = "Анестезіолог"
+sexologist = "Сексопатолог"
+geneticist = "Генетик"
+andrologist = "Андролог"
+cytological_preparations = "Цитологія"
+vertebrologist = "Вертебролог"
+neurosurgeon = "Нейрохірург"
+endocrinologist_kvachenyuk = "Ендокринолог (Кваченюк)"
+physiotherapist = "Фізіотерапевт"
+emergency_doctor = "Невідкладна допомога"
+endoscopist = "Ендоскопіст"
+therapist_expert_kelemen = "Терапевт (Келемен)"
+endocrinologist_repeat = "Ендокринолог (повторно)"
+adult_child_dermatologist_zakordonets = "Дерматолог (Закордонець)"
+psychologist = "Психолог"
+allergist_repeat = "Алерголог (повторно)"
+surgeon_plastic_surgeon_expert_avershyn = "Хірург (Авершин)"
+leading_therapist_cardiologist_rudkovska = "Терапевт/Кардіолог (Рудковська)"
+leading_therapist = "Провідний терапевт"
+leading_gynecologist_piskun = "Гінеколог (Піскун)"
+gynecologist = "Гінеколог"
+adult_child_english_speaking_specialist = "Англомовний лікар"
+gynecologist_endocrinologist_yashyna = "Гінеколог-Ендокринолог (Яшина)"
+leading_traumatologist_tsyhankov = "Травматолог (Циганков)"
+leading_urologist_savvin = "Уролог (Саввін)"
+leading_neuropathologist_ustyantseva = "Невропатолог (Устянцева)"
+plastic_surgeon = "Пластичний хірург"
+ophthalmologist_adult_child_mariukhnych = "Офтальмолог (Марюхніч)"
+rehabilitologist_inpatient = "Реабілітолог"
+leading_gastroenterologist_therapist_vaskes_abanto = "Гастроентеролог (Васкес Абанто)"
+obstetrician_gynecologist_burbel = "Гінеколог (Бурбель)"
+urologist_expert_chorny = "Уролог (Чорний)"
+leading_gastroenterologist_hancheva = "Гастроентеролог (Ганчева)"
+neurologist_vertebrologist_expert_sahaya = "Невролог-Вертебролог (Сагая)"
+leading_adult_child_otolaryngologist_vetrova = "ЛОР (Вєтрова)"
 
-gynecology ='Гінекологія'
-urology ='Урологія'
-pediatrics ='Педіатрія'
-therapy ='Терапія'
-ct ='КТ'
-mrt ='МРТ'
-surgery_specialist ='Хірургія'
-plastic_surgery ='Пластична хірургія'
-mammalogy ='Маммологія'
-gastroenterology ='Гастроентерологія'
-otolaryngology ='Отоларингологія'
-traumatology ='Травматологія'
-endocrinology ='Ендокринологія'
-ophthalmology ='Офтальмологія'
-neurology ='Неврологія'
-oncology ='Онкологія'
-pulmonology ='Пульмонологія'
-rheumatology ='Ревматологія'
-dermatology ='Дерматологія'
-trichology ='Трихологія'
+
+#services_for_children
+children_clinic_consultations = "Консультації для дітей"
+pediatric_ophthalmologist = "Офтальмолог (дитячий)"
+pediatric_allergist = "Алерголог (дитячий)"
+pediatric_gastroenterologist = "Гастроентеролог (дитячий)"
+pediatric_hematologist = "Гематолог (дитячий)"
+pediatric_dermatologist = "Дерматолог (дитячий)"
+pediatric_cardiologist = "Кардіолог (дитячий)"
+pediatric_neurologist = "Невролог (дитячий)"
+pediatric_orthopedist = "Ортопед (дитячий)"
+pediatric_urologist = "Уролог (дитячий)"
+pediatric_phthisiatrician = "Фтизіатр (дитячий)"
+pediatric_surgeon = "Хірург (дитячий)"
+pediatric_endocrinologist = "Ендокринолог (дитячий)"
+pediatrician = "Педіатр"
+pediatrician_at_home_2_3_children_outside_kyiv_up_to_30km = "Педіатр на дому (2-3 дітей за Києвом до 30 км)"
+pediatrician_at_home_2_3_children_within_kyiv = "Педіатр на дому (2-3 дітей в Києві)"
+pediatrician_at_home_2_3_children_outside_kyiv_over_30km = "Педіатр на дому (2-3 дітей за Києвом понад 30 км)"
+pediatrician_at_home_outside_kyiv_up_to_30km = "Педіатр на дому (за Києвом до 30 км)"
+pediatrician_at_home_within_kyiv = "Педіатр на дому (в Києві)"
+pediatric_otolaryngologist = "ЛОР (дитячий)"
+pediatric_infectious_diseases_specialist = "Інфекціоніст (дитячий)"
+pediatric_immunologist = "Імунолог (дитячий)"
+pediatric_gynecologist = "Гінеколог (дитячий)"
+leading_pediatric_endocrinologist_belingio = "Ендокринолог (Белінгіо)"
+pediatric_medical_psychologist = "Психолог (дитячий)"
+pediatric_pulmonologist = "Пульмонолог (дитячий)"
+pediatric_department_duty_doctor = "Черговий педіатр"
+pediatrician_patronage_package = "Педіатр (патронаж)"
+pediatrician_expert_serga = "Педіатр (Серга)"
 did_not_find_the_right ='Не знайшов(ла) потрібний напрямок.'
+
+
+
+# gynecology ='Гінекологія'
+# urology ='Урологія'
+# pediatrics ='Педіатрія'
+# therapy ='Терапія'
+# ct ='КТ'
+# mrt ='МРТ'
+# surgery_specialist ='Хірургія'
+# plastic_surgery ='Пластична хірургія'
+# mammalogy ='Маммологія'
+# gastroenterology ='Гастроентерологія'
+# otolaryngology ='Отоларингологія'
+# traumatology ='Травматологія'
+# endocrinology ='Ендокринологія'
+# ophthalmology ='Офтальмологія'
+# neurology ='Неврологія'
+# oncology ='Онкологія'
+# pulmonology ='Пульмонологія'
+# rheumatology ='Ревматологія'
+# dermatology ='Дерматологія'
+# trichology ='Трихологія'
+# did_not_find_the_right ='Не знайшов(ла) потрібний напрямок.'
 
 аccept_the_appointment = 'Підтверджую запис'
 edit_appointment = 'Хочу змінити дещо'
@@ -210,26 +305,94 @@ all_buttons = {
     addres_5,
     choose_medical_direction,
     help_choose,
-    gynecology,
-    urology,
-    pediatrics,
-    therapy,
-    ct,
-    mrt,
-    surgery_specialist,
-    plastic_surgery,
-    mammalogy,
-    gastroenterology,
-    otolaryngology,
-    traumatology,
-    endocrinology,
-    ophthalmology,
-    neurology,
-    oncology,
-    pulmonology,
-    rheumatology,
-    dermatology,
-    trichology,
+    adult_clinic_consultations,
+    ophthalmologist_diagnostic,
+    adult_ophthalmologist,
+    otolaryngologist,
+    speech_therapist,
+    audiologist,
+    mammologist,
+    psychotherapist,
+    therapist,
+    therapist_repeat,
+    gastroenterologist,
+    hematologist,
+    dermatologist,
+    immunologist,
+    infectious_disease_specialist,
+    cardiologist,
+    neurologist,
+    orthopedist_traumatologist,
+    proctologist,
+    urologist,
+    allergist,
+    somnologist,
+    vascular_surgeon,
+    radiologist,
+    anesthesiologist,
+    sexologist,
+    geneticist,
+    andrologist,
+    cytological_preparations,
+    vertebrologist,
+    neurosurgeon,
+    endocrinologist_kvachenyuk,
+    physiotherapist,
+    emergency_doctor,
+    endoscopist,
+    therapist_expert_kelemen,
+    endocrinologist_repeat,
+    adult_child_dermatologist_zakordonets,
+    psychologist,
+    allergist_repeat,
+    surgeon_plastic_surgeon_expert_avershyn,
+    leading_therapist_cardiologist_rudkovska,
+    leading_therapist,
+    leading_gynecologist_piskun,
+    gynecologist,
+    adult_child_english_speaking_specialist,
+    gynecologist_endocrinologist_yashyna,
+    leading_traumatologist_tsyhankov,
+    leading_urologist_savvin,
+    leading_neuropathologist_ustyantseva,
+    plastic_surgeon,
+    ophthalmologist_adult_child_mariukhnych,
+    rehabilitologist_inpatient,
+    leading_gastroenterologist_therapist_vaskes_abanto,
+    obstetrician_gynecologist_burbel,
+    urologist_expert_chorny,
+    leading_gastroenterologist_hancheva,
+    neurologist_vertebrologist_expert_sahaya,
+    leading_adult_child_otolaryngologist_vetrova,
+    children_clinic_consultations,
+    pediatric_ophthalmologist,
+    pediatric_allergist,
+    pediatric_gastroenterologist,
+    pediatric_hematologist,
+    pediatric_dermatologist,
+    pediatric_cardiologist,
+    pediatric_neurologist,
+    pediatric_orthopedist,
+    pediatric_phthisiatrician,
+    pediatric_surgeon,
+    pediatric_endocrinologist,
+    pediatrician,
+    pediatrician_at_home_2_3_children_outside_kyiv_up_to_30km,
+    pediatrician_at_home_2_3_children_within_kyiv,
+    pediatrician_at_home_2_3_children_outside_kyiv_over_30km,
+    pediatrician_at_home_outside_kyiv_up_to_30km,
+    pediatrician_at_home_within_kyiv,
+    pediatric_otolaryngologist,
+    pediatric_infectious_diseases_specialist,
+    pediatric_immunologist,
+    pediatric_gynecologist,
+    leading_pediatric_endocrinologist_belingio,
+    pediatric_medical_psychologist,
+    pediatric_pulmonologist,
+    pediatric_department_duty_doctor,
+    pediatrician_patronage_package,
+    pediatrician_expert_serga,
+    did_not_find_the_right,
     did_not_find_the_right,
     аccept_the_appointment,
     edit_appointment,

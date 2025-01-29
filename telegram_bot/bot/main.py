@@ -1,7 +1,13 @@
 import django
+
+import os
+import sys
+sys.path.append(os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..')))
+
+
 from django.utils import timezone
 import asyncio
-import os
+
 import importlib
 from loguru import logger
 import aiohttp
@@ -12,6 +18,7 @@ from telebot import asyncio_filters
 from telebot.asyncio_storage import StateMemoryStorage
 from notifiers.logging import NotificationHandler
 from Medikom.settings import DEBUG
+
 
 
 

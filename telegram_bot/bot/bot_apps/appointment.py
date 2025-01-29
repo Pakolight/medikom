@@ -66,50 +66,151 @@ cabinets = buttons.cabinets
 
 @logger.catch
 def setup(bot):
+    # services_for_adults = {
+    #     buttons.gynecology: 702,  # No slots Гинекология
+    #     buttons.urology: 26435,  # Урология
+    #     buttons.pediatrics: None,  # Педиатрия (данные не указаны для взрослых)
+    #     buttons.therapy: 775,  # Терапия
+    #     buttons.ct: 1841,  #  No slots V КТ (отсутствуют данные)
+    #     buttons.mrt: 26366,  # No slots V МРТ (отсутствуют данные)
+    #     buttons.surgery_specialist: 799,  # No slots V Хирургия
+    #     buttons.plastic_surgery: 25915,  #  No slots Пластическая хирургия
+    #     buttons.mammalogy: 767,  #  No slots v Маммология
+    #     buttons.gastroenterology: 24752,  #  No slots v Гастроэнтерология
+    #     buttons.otolaryngology: 759,  # v Отоларингология
+    #     buttons.traumatology: 791,  # v Травматология (отсутствуют данные)
+    #     buttons.endocrinology: 801,  #  No slots V Эндокринология
+    #     buttons.ophthalmology: 707,  # V Офтальмология
+    #     buttons.neurology: 787,  # Неврология
+    #     buttons.oncology: 26437,  #  No slots V Онкология (отсутствуют данные)
+    #     buttons.pulmonology: 803,  #  No slots V Пульмонология
+    #     buttons.rheumatology: 805,  #  No slots v Ревматология
+    #     buttons.dermatology: 781,  # V Дерматология
+    #     buttons.trichology: 25345  #  No slotsV Трихология
+    # }
+
+    # services_for_children = {
+    #     buttons.gynecology: None,  # Гинекология (нет данных для детей)
+    #     buttons.urology: 738,  # Урология
+    #     buttons.pediatrics: 769,  # Педиатрия
+    #     buttons.therapy: None,  # Терапия (нет данных для детей)
+    #     buttons.ct: None,  # КТ (нет данных для детей)
+    #     buttons.mrt: None,  # МРТ (нет данных для детей)
+    #     buttons.surgery_specialist: 742,  # Хирургия
+    #     buttons.plastic_surgery: None,  # Пластическая хирургия (нет данных для детей)
+    #     buttons.mammalogy: None,  # Маммология (нет данных для детей)
+    #     buttons.gastroenterology: 719,  # Гастроэнтерология
+    #     buttons.otolaryngology: 759,  # Отоларингология
+    #     buttons.traumatology: None,  # Травматология (нет данных для детей)
+    #     buttons.endocrinology: 744,  # Эндокринология
+    #     buttons.ophthalmology: 707,  # ! Офтальмология
+    #     buttons.neurology: 731,  # Неврология
+    #     buttons.oncology: None,  # Онкология (нет данных для детей)
+    #     buttons.pulmonology: None,  # Пульмонология (нет данных для детей)
+    #     buttons.rheumatology: None,  # Ревматология (нет данных для детей)
+    #     buttons.dermatology: 723,  # Дерматология
+    #     buttons.trichology: None  # Трихология (нет данных для детей)
+    # }
+
     services_for_adults = {
-        buttons.gynecology: 702,  # No slots Гинекология
-        buttons.urology: 26435,  # Урология
-        buttons.pediatrics: None,  # Педиатрия (данные не указаны для взрослых)
-        buttons.therapy: 775,  # Терапия
-        buttons.ct: 1841,  #  No slots V КТ (отсутствуют данные)
-        buttons.mrt: 26366,  # No slots V МРТ (отсутствуют данные)
-        buttons.surgery_specialist: 799,  # No slots V Хирургия
-        buttons.plastic_surgery: 25915,  #  No slots Пластическая хирургия
-        buttons.mammalogy: 767,  #  No slots v Маммология
-        buttons.gastroenterology: 24752,  #  No slots v Гастроэнтерология
-        buttons.otolaryngology: 759,  # v Отоларингология
-        buttons.traumatology: 791,  # v Травматология (отсутствуют данные)
-        buttons.endocrinology: 801,  #  No slots V Эндокринология
-        buttons.ophthalmology: 707,  # V Офтальмология
-        buttons.neurology: 787,  # Неврология
-        buttons.oncology: 26437,  #  No slots V Онкология (отсутствуют данные)
-        buttons.pulmonology: 803,  #  No slots V Пульмонология
-        buttons.rheumatology: 805,  #  No slots v Ревматология
-        buttons.dermatology: 781,  # V Дерматология
-        buttons.trichology: 25345  #  No slotsV Трихология
+        buttons.allergist: 1604,  # Консультація алерголога (кнопка: "Алерголог")
+        buttons.allergist_repeat: 25000,  # Консультація алерголога повторна (кнопка: "Алерголог (повторно)")
+        buttons.andrologist: 1805,  # Консультація андролога (кнопка: "Андролог")
+        buttons.anesthesiologist: 1667,  # Консультація анестезіолога (кнопка: "Анестезіолог") !!!!нема слотив!!!!
+        buttons.cardiologist: 785,  # Консультація кардіолога (кнопка: "Кардіолог")
+        buttons.cytological_preparations: 1926,  # Консультація цитологічних препаратів (кнопка: "Цитологія") !!!!нема слотив!!!!
+        buttons.dermatologist: 781,  # Консультація дерматолога (кнопка: "Дерматолог")
+        buttons.adult_child_dermatologist_zakordonets: 24397,
+        # Консультація дерматолога Закордонець (кнопка: "Дерматолог (Закордонець)") !!!!нема слотив!!!!
+        buttons.endocrinologist_kvachenyuk: 2403,
+        # Консультація ендокринолога Кваченюка (кнопка: "Ендокринолог (Кваченюк)") !!!!нема слотив!!!!
+        buttons.endocrinologist_repeat: 24299,
+        # Консультація ендокринолога повторна (кнопка: "Ендокринолог (повторно)")
+        # buttons.emergency_doctor: 16692,  # Консультація лікаря невідкладних станів (кнопка: "Невідкладна допомога")
+        buttons.endoscopist: 16706,  # Консультація лікаря ендоскопіста (кнопка: "Ендоскопіст") !!!!нема слотив!!!!
+        buttons.gastroenterologist: 777,  # Консультація гастроентеролога (кнопка: "Гастроентеролог") !!!!нема слотив!!!!
+        buttons.leading_gastroenterologist_hancheva: 26886,
+        # Консультація Ганчевої (кнопка: "Гастроентеролог (Ганчева)") !!!!нема слотив!!!!
+        # buttons.leading_gastroenterologist_therapist_vaskes_abanto: 26299,
+        # Консультація Васкес Абанто (кнопка: "Васкес Абанто (Гастроентеролог)") !!!!нема слотив!!!!
+        buttons.geneticist: 1694,  # Консультація генетика (кнопка: "Генетик")
+        buttons.gynecologist: 25213,  # Консультація акушера-гінеколога (кнопка: "Гінеколог")
+        buttons.leading_gynecologist_piskun: 25184,  # Консультація Піскун (кнопка: "Гінеколог (Піскун)") !!!!нема слотив!!!!
+        buttons.gynecologist_endocrinologist_yashyna: 25401,
+        # Консультація Яшиної (кнопка: "Гінеколог-Ендокринолог (Яшина)") !!!!нема слотив!!!!
+        buttons.hematologist: 779,  # Консультація гематолога (кнопка: "Гематолог") !!!!нема слотив!!!!
+        buttons.immunologist: 783,  # Консультація імунолога (кнопка: "Імунолог") !!!!нема слотив!!!!
+        buttons.infectious_disease_specialist: 784,  # Консультація інфекціоніста (кнопка: "Інфекціоніст")
+        buttons.mammologist: 767,  # Консультація мамолога (кнопка: "Мамолог")
+        buttons.neurologist: 787,  # Консультація невролога (кнопка: "Невролог")
+        buttons.neurologist_vertebrologist_expert_sahaya: 26914,
+        # Консультація Сагая (кнопка: "Невролог-Вертебролог (Сагая)") !!!!нема слотив!!!!
+        buttons.neurosurgeon: 2013,  # Консультація нейрохірурга (кнопка: "Нейрохірург") !!!!нема слотив!!!!
+        buttons.otolaryngologist: 759,  # Консультація отоларинголога (ЛОР) (кнопка: "ЛОР (Отоларинголог)")
+        buttons.leading_adult_child_otolaryngologist_vetrova: 26985,  # Консультація Вєтрової (кнопка: "ЛОР (Вєтрова)")
+        buttons.adult_ophthalmologist: 707,  # Консультація офтальмолога дорослого (кнопка: "Офтальмолог (дорослі)")
+        buttons.ophthalmologist_diagnostic: 706,  # Консультація офтальмолога діагностична (кнопка: "Діагностика зору")
+        buttons.ophthalmologist_adult_child_mariukhnych: 25926,
+        # Консультація Марюхніч (кнопка: "Офтальмолог (Марюхніч)")
+        buttons.physiotherapist: 2430,  # Консультація фізіотерапевта (кнопка: "Фізіотерапевт")
+        buttons.plastic_surgeon: 25915,  # Консультація пластичного хірурга (кнопка: "Пластичний хірург") !!!!нема слотив!!!!
+        buttons.proctologist: 793,  # Консультація проктолога (кнопка: "Проктолог")
+        buttons.psychologist: 24755,  # Консультація психолога (кнопка: "Психолог") !!!!нема слотив!!!!
+        buttons.psychotherapist: 771,  # Консультація психотерапевта (кнопка: "Психотерапевт") !!!!нема слотив!!!!
+        buttons.radiologist: 1634,  # Консультація рентгенолога (кнопка: "Рентгенолог") !!!!нема слотив!!!!
+        buttons.rehabilitologist_inpatient: 25928,  # Консультація реабілітолога (кнопка: "Реабілітолог") !!!!нема слотив!!!!
+        buttons.sexologist: 1688,  # Консультація сексопатолога (кнопка: "Сексопатолог")
+        buttons.somnologist: 1606,  # Консультація сомнолога (кнопка: "Сомнолог")
+        buttons.speech_therapist: 764,  # Консультація логопеда (кнопка: "Логопед")
+        buttons.surgeon_plastic_surgeon_expert_avershyn: 25026,
+        # Консультація хірурга Авершина (кнопка: "Хірург (Авершин)")
+        buttons.therapist: 775,  # Консультація терапевта (кнопка: "Терапевт")
+        buttons.therapist_expert_kelemen: 24244,
+        # Консультація терапевта експерта Келемен (кнопка: "Терапевт (Келемен)")
+        buttons.therapist_repeat: 776,  # Консультація терапевта - повторна (кнопка: "Терапевт (повторно)")
+        buttons.leading_therapist: 25179,  # Консультація провідного терапевта (кнопка: "Провідний терапевт")
+        buttons.leading_therapist_cardiologist_rudkovska: 25027,
+        # Консультація Рудковської (кнопка: "Рудковська (Терапевт/Кардіолог)")
+        buttons.urologist: 795,  # Консультація уролога (кнопка: "Уролог")
+        buttons.urologist_expert_chorny: 26435,  # Консультація Чорного (кнопка: "Уролог (Чорний)")
+        buttons.leading_urologist_savvin: 25615,  # Консультація Саввіна (кнопка: "Уролог (Саввін)")
+        buttons.vascular_surgeon: 1608,  # Консультація судинного хірурга (кнопка: "Судинний хірург")
+        buttons.vertebrologist: 1967  # Консультація вертебролога (кнопка: "Вертебролог")
     }
 
     services_for_children = {
-        buttons.gynecology: None,  # Гинекология (нет данных для детей)
-        buttons.urology: 738,  # Урология
-        buttons.pediatrics: 769,  # Педиатрия
-        buttons.therapy: None,  # Терапия (нет данных для детей)
-        buttons.ct: None,  # КТ (нет данных для детей)
-        buttons.mrt: None,  # МРТ (нет данных для детей)
-        buttons.surgery_specialist: 742,  # Хирургия
-        buttons.plastic_surgery: None,  # Пластическая хирургия (нет данных для детей)
-        buttons.mammalogy: None,  # Маммология (нет данных для детей)
-        buttons.gastroenterology: 719,  # Гастроэнтерология
-        buttons.otolaryngology: 759,  # Отоларингология
-        buttons.traumatology: None,  # Травматология (нет данных для детей)
-        buttons.endocrinology: 744,  # Эндокринология
-        buttons.ophthalmology: 709,  # Офтальмология
-        buttons.neurology: 731,  # Неврология
-        buttons.oncology: None,  # Онкология (нет данных для детей)
-        buttons.pulmonology: None,  # Пульмонология (нет данных для детей)
-        buttons.rheumatology: None,  # Ревматология (нет данных для детей)
-        buttons.dermatology: 723,  # Дерматология
-        buttons.trichology: None  # Трихология (нет данных для детей)
+        buttons.pediatric_allergist: 715,  # Консультація дитячого алерголога (кнопка: "Алерголог (дитячий)")
+        buttons.leading_pediatric_endocrinologist_belingio: 24261,
+        # Ендокринолог Белінгіо (кнопка: "Ендокринолог (Белінгіо)")
+        buttons.pediatric_cardiologist: 729,  # Консультація дитячого кардіолога (кнопка: "Кардіолог (дитячий)")
+        buttons.pediatric_dermatologist: 723,  # Консультація дитячого дерматолога (кнопка: "Дерматолог (дитячий)")
+        buttons.pediatric_gastroenterologist: 719,
+        # Консультація дитячого гастроентеролога (кнопка: "Гастроентеролог (дитячий)")
+        buttons.pediatric_gynecologist: 2851,  # Консультація дитячого гінеколога (кнопка: "Гінеколог (дитячий)")
+        buttons.pediatric_hematologist: 721,  # Консультація дитячого гематолога (кнопка: "Гематолог (дитячий)")
+        buttons.pediatric_immunologist: 2793,  # Консультація дитячого імунолога (кнопка: "Імунолог (дитячий)")
+        buttons.pediatric_infectious_diseases_specialist: 1898,
+        # Дитячий інфекціоніст (кнопка: "Інфекціоніст (дитячий)")
+        buttons.pediatric_medical_psychologist: 24740,  # Дитячий психолог (кнопка: "Психолог (дитячий)")
+        buttons.pediatric_neurologist: 731,  # Консультація дитячого невролога (кнопка: "Невролог (дитячий)")
+        buttons.pediatric_otolaryngologist: 1580,  # Консультація дитячого отоларинголога (кнопка: "ЛОР (дитячий)")
+        buttons.pediatric_ophthalmologist: 709,  # Консультація дитячого офтальмолога (кнопка: "Офтальмолог (дитячий)")
+        buttons.pediatric_phthisiatrician: 740,  # Консультація дитячого фтизіатра (кнопка: "Фтизіатр (дитячий)")
+        buttons.pediatric_pulmonologist: 24875,  # Дитячий пульмонолог (кнопка: "Пульмонолог (дитячий)")
+        buttons.pediatric_surgeon: 742,  # Консультація дитячого хірурга (кнопка: "Хірург (дитячий)")
+        buttons.pediatric_urologist: 738,  # Консультація дитячого уролога (кнопка: "Уролог (дитячий)")
+        buttons.pediatric_orthopedist: 735,  # Консультація дитячого ортопеда (кнопка: "Ортопед (дитячий)")
+        buttons.pediatric_department_duty_doctor: 25698,  # Черговий педіатр (кнопка: "Черговий педіатр")
+        buttons.pediatrician: 769,  # Консультація педіатра (кнопка: "Педіатр")
+        buttons.pediatrician_expert_serga: 2716,  # Педіатр Серга (кнопка: "Педіатр (Серга)")
+        buttons.pediatrician_patronage_package: 2487,  # Педіатр (патронаж) (кнопка: "Педіатр (патронаж)")
+        buttons.pediatrician_at_home_2_3_children_outside_kyiv_up_to_30km: 1478,
+        # Педіатр на дому (2-3 дітей за Києвом до 30 км)
+        buttons.pediatrician_at_home_2_3_children_within_kyiv: 1479,  # Педіатр на дому (2-3 дітей в Києві)
+        buttons.pediatrician_at_home_2_3_children_outside_kyiv_over_30km: 1480,
+        # Педіатр на дому (2-3 дітей за Києвом понад 30 км)
+        buttons.pediatrician_at_home_outside_kyiv_up_to_30km: 1482,  # Педіатр на дому (за Києвом до 30 км)
+        buttons.pediatrician_at_home_within_kyiv: 1483  # Педіатр на дому (в Києві)
     }
 
     @bot.message_handler(func=lambda msg: msg.text in {buttons.make_an_appointment, })  # Записатися на прийом до лікаря
@@ -334,97 +435,115 @@ def setup(bot):
 
         keyboard = KB(row_width=1)
         if is_adult:
-            btn_1 = RB(text=buttons.gynecology)
-            btn_2 = RB(text=buttons.urology)
-            # btn_3 = RB(text=buttons.pediatrics)
-            btn_4 = RB(text=buttons.therapy)
-            btn_21 = RB(text=buttons.ct)
-            btn_22 = RB(text=buttons.mrt)
-            btn_5 = RB(text=buttons.surgery_specialist)
-            btn_6 = RB(text=buttons.plastic_surgery)
-            btn_7 = RB(text=buttons.mammalogy)
-            btn_8 = RB(text=buttons.gastroenterology)
-            btn_9 = RB(text=buttons.otolaryngology)
-            btn_10 = RB(text=buttons.traumatology)
-            btn_11 = RB(text=buttons.endocrinology)
-            btn_12 = RB(text=buttons.ophthalmology)
-            btn_13 = RB(text=buttons.neurology)
-            btn_14 = RB(text=buttons.oncology)
-            btn_15 = RB(text=buttons.pulmonology)
-            btn_16 = RB(text=buttons.rheumatology)
-            btn_17 = RB(text=buttons.dermatology)
-            btn_18 = RB(text=buttons.trichology)
-            btn_19 = RB(text=buttons.help_choose)
-            btn_20 = RB(text=buttons.previous_button_2)
+            btns = []
+            for key, value in services_for_adults.items():
+                btns.append(RB(text=key))
+            btns.append(buttons.did_not_find_the_right)
+            btns.append(buttons.previous_button_2)
+            for btn in btns:
+                keyboard.row(btn)
 
-            keyboard.row(btn_1, )
-            keyboard.row(btn_2, )
-            # keyboard.row(btn_3, )
-            keyboard.row(btn_4, )
-            keyboard.row(btn_21, )
-            keyboard.row(btn_22, )
-            keyboard.row(btn_5, )
-            keyboard.row(btn_6, )
-            keyboard.row(btn_7, )
-            keyboard.row(btn_8, )
-            keyboard.row(btn_9, )
-            keyboard.row(btn_10, )
-            keyboard.row(btn_11, )
-            keyboard.row(btn_12, )
-            keyboard.row(btn_13, )
-            keyboard.row(btn_14, )
-            keyboard.row(btn_15, )
-            keyboard.row(btn_16, )
-            keyboard.row(btn_17, )
-            keyboard.row(btn_18, )
-            keyboard.row(btn_19, )
-            keyboard.row(btn_20, )
-        else:
             # btn_1 = RB(text=buttons.gynecology)
-            btn_2 = RB(text=buttons.urology)
-            btn_3 = RB(text=buttons.pediatrics)
+            # btn_2 = RB(text=buttons.urology)
+            # # btn_3 = RB(text=buttons.pediatrics)
             # btn_4 = RB(text=buttons.therapy)
             # btn_21 = RB(text=buttons.ct)
             # btn_22 = RB(text=buttons.mrt)
-            btn_5 = RB(text=buttons.surgery_specialist)
+            # btn_5 = RB(text=buttons.surgery_specialist)
             # btn_6 = RB(text=buttons.plastic_surgery)
             # btn_7 = RB(text=buttons.mammalogy)
-            btn_8 = RB(text=buttons.gastroenterology)
-            btn_9 = RB(text=buttons.otolaryngology)
+            # btn_8 = RB(text=buttons.gastroenterology)
+            # btn_9 = RB(text=buttons.otolaryngology)
             # btn_10 = RB(text=buttons.traumatology)
-            btn_11 = RB(text=buttons.endocrinology)
-            btn_12 = RB(text=buttons.ophthalmology)
-            btn_13 = RB(text=buttons.neurology)
+            # btn_11 = RB(text=buttons.endocrinology)
+            # btn_12 = RB(text=buttons.ophthalmology)
+            # btn_13 = RB(text=buttons.neurology)
             # btn_14 = RB(text=buttons.oncology)
             # btn_15 = RB(text=buttons.pulmonology)
             # btn_16 = RB(text=buttons.rheumatology)
-            btn_17 = RB(text=buttons.dermatology)
+            # btn_17 = RB(text=buttons.dermatology)
             # btn_18 = RB(text=buttons.trichology)
-            btn_19 = RB(text=buttons.help_choose)
-            btn_20 = RB(text=buttons.previous_button_2)
-
+            # btn_19 = RB(text=buttons.help_choose)
+            # btn_20 = RB(text=buttons.previous_button_2)
+            #
             # keyboard.row(btn_1, )
-            keyboard.row(btn_2, )
-            # keyboard.row(btn_3, )
+            # keyboard.row(btn_2, )
+            # # keyboard.row(btn_3, )
             # keyboard.row(btn_4, )
             # keyboard.row(btn_21, )
             # keyboard.row(btn_22, )
-            keyboard.row(btn_5, )
+            # keyboard.row(btn_5, )
             # keyboard.row(btn_6, )
             # keyboard.row(btn_7, )
-            keyboard.row(btn_8, )
-            keyboard.row(btn_9, )
+            # keyboard.row(btn_8, )
+            # keyboard.row(btn_9, )
             # keyboard.row(btn_10, )
-            keyboard.row(btn_11, )
-            keyboard.row(btn_12, )
-            keyboard.row(btn_13, )
+            # keyboard.row(btn_11, )
+            # keyboard.row(btn_12, )
+            # keyboard.row(btn_13, )
             # keyboard.row(btn_14, )
             # keyboard.row(btn_15, )
             # keyboard.row(btn_16, )
-            keyboard.row(btn_17, )
+            # keyboard.row(btn_17, )
             # keyboard.row(btn_18, )
-            keyboard.row(btn_19, )
-            keyboard.row(btn_20, )
+            # keyboard.row(btn_19, )
+            # keyboard.row(btn_20, )
+        else:
+            if is_adult:
+                btns = []
+                for key, value in services_for_children.items():
+                    btns.append(RB(text=key))
+                btns.append(buttons.did_not_find_the_right)
+                btns.append(buttons.previous_button_2)
+                for btn in btns:
+                    keyboard.row(btn)
+
+
+            # # btn_1 = RB(text=buttons.gynecology)
+            # btn_2 = RB(text=buttons.urology)
+            # btn_3 = RB(text=buttons.pediatrics)
+            # # btn_4 = RB(text=buttons.therapy)
+            # # btn_21 = RB(text=buttons.ct)
+            # # btn_22 = RB(text=buttons.mrt)
+            # btn_5 = RB(text=buttons.surgery_specialist)
+            # # btn_6 = RB(text=buttons.plastic_surgery)
+            # # btn_7 = RB(text=buttons.mammalogy)
+            # btn_8 = RB(text=buttons.gastroenterology)
+            # btn_9 = RB(text=buttons.otolaryngology)
+            # # btn_10 = RB(text=buttons.traumatology)
+            # btn_11 = RB(text=buttons.endocrinology)
+            # btn_12 = RB(text=buttons.ophthalmology)
+            # btn_13 = RB(text=buttons.neurology)
+            # # btn_14 = RB(text=buttons.oncology)
+            # # btn_15 = RB(text=buttons.pulmonology)
+            # # btn_16 = RB(text=buttons.rheumatology)
+            # btn_17 = RB(text=buttons.dermatology)
+            # # btn_18 = RB(text=buttons.trichology)
+            # btn_19 = RB(text=buttons.help_choose)
+            # btn_20 = RB(text=buttons.previous_button_2)
+            #
+            # # keyboard.row(btn_1, )
+            # keyboard.row(btn_2, )
+            # # keyboard.row(btn_3, )
+            # # keyboard.row(btn_4, )
+            # # keyboard.row(btn_21, )
+            # # keyboard.row(btn_22, )
+            # keyboard.row(btn_5, )
+            # # keyboard.row(btn_6, )
+            # # keyboard.row(btn_7, )
+            # keyboard.row(btn_8, )
+            # keyboard.row(btn_9, )
+            # # keyboard.row(btn_10, )
+            # keyboard.row(btn_11, )
+            # keyboard.row(btn_12, )
+            # keyboard.row(btn_13, )
+            # # keyboard.row(btn_14, )
+            # # keyboard.row(btn_15, )
+            # # keyboard.row(btn_16, )
+            # keyboard.row(btn_17, )
+            # # keyboard.row(btn_18, )
+            # keyboard.row(btn_19, )
+            # keyboard.row(btn_20, )
 
         await bot.send_message(self.chat.id, text_of_messages.pg_9_doctor_appointment, parse_mode="Markdown",
                                reply_markup=keyboard, )

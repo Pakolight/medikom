@@ -115,10 +115,8 @@ def setup(bot):
                 r.hset(f'user{self.from_user.id}', 'first_name', self.from_user.first_name or "")
                 r.hset(f'user{self.from_user.id}', 'last_name', self.from_user.last_name or "")
                 r.hset(f'user{self.from_user.id}', 'phone_telega', self.contact.phone_number)
-                logger.info(f"Phone from user {self.contact.phone_number}")
 
                 patients = await sync_to_async(get_patient_by_phone)(self.contact.phone_number)
-                logger.info(f"data from API {patients}")
 
                 if patients:
                     r.hset(f'user{self.from_user.id}', 'patients', json.dumps(patients))
@@ -146,12 +144,11 @@ def setup(bot):
             if self.text != buttons.previous_menu:
                 r.hset(f"user{self.from_user.id}", 'previous step', 'appointment')
                 r.hset(f'user{self.from_user.id}', 'phone_telega', self.contact.phone_number)
-                logger.info(f"Phone from user {self.contact.phone_number}")
 
                 patients = await  RedisStoreg().get_user_detail(self.from_user.id, 'patients')
                 if patients != "" or not patients:
                     patients = await sync_to_async(get_patient_by_phone)(self.contact.phone_number)
-                    logger.info(f"data from API in contacts part of dashboard {patients}")
+
 
                 if patients:
                     r.hset(f'user{self.from_user.id}', 'patients', json.dumps(patients))

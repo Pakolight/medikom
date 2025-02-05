@@ -53,7 +53,6 @@ class CreateButton():
         api_token = await sync_to_async(APIToken.objects.latest)("issued_at")
         spz_details = api_token.spz_details
         for name in slots:
-            logger.info(f" from keyboard slots{slots}")
             if isinstance(slots[name], list):
                 user_full_name = await sync_to_async(get_user_short_name)(spz_details, name)
                 for next_slot in slots[name]:
@@ -75,7 +74,6 @@ class CreateButton():
 
     @logger.catch
     async def create_schedules_keyboard(self, schedules):
-        logger.debug(f" from keyboard schedules{schedules}")
         inline_keyboard = InlineKeyboardMarkup(row_width=1)
         api_token = await sync_to_async(APIToken.objects.latest)("issued_at")
         spz_details = api_token.spz_details

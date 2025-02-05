@@ -373,7 +373,6 @@ def setup(bot):
     @logger.catch
     async def appointment_time(call):
         if hasattr(call, "text") and call.text == buttons.previous_button_2:
-            logger.debug(f'text of button in appointment_time is: {call.text}')
             return ContinueHandling()
         message_to_dellet = await RedisStoreg().get_message_to_dellet(call.from_user.id)
         if message_to_dellet and call.data != "back":
@@ -620,7 +619,6 @@ def setup(bot):
 
                     if self.text != buttons.help_choose:
                         choice_patient = await  RedisStoreg().get_user_detail(self.from_user.id, 'choice_patient')
-                        logger.info(f"Patient is: {choice_patient}")
                         if choice_patient:
                             if is_adult:
                                 service_id = services_for_adults[self.text]
@@ -643,7 +641,6 @@ def setup(bot):
     @bot.callback_query_handler(func=lambda call: True, state=MyStates.appointment_eleks_outcome)
     @logger.catch
     async def appointment_eleks_outcome(call):
-        logger.info(f"Choison slot for saving in redis{call.data}")
         r.hset(f"user{call.from_user.id}", 'previous step', 'help_choose')
         r.hset(f"user{call.from_user.id}", 'timeTableStartTime', call.data)
         callback_data = await  RedisStoreg().get_user_detail(call.from_user.id, call.data)
@@ -706,7 +703,6 @@ def setup(bot):
                     else:
                         venue_id = False
                     service_id = await RedisStoreg().get_user_detail(self.from_user.id, 'service_id')
-                    logger.debug(service_id)
                     time_range = await RedisStoreg().get_user_detail(self.from_user.id, 'time_range')
                     logger.warning(f"service_id_is: {service_id} ")
 

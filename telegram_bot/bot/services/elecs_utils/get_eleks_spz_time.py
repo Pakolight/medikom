@@ -180,7 +180,6 @@ def get_available_slots(service_id,
         elif not slots and increment == 0:
             check_slots(increment=7)
         elif not slots and increment != 0:
-            logger.debug(f'This is slots: {slots}')
             free_dates = get_free_dates(access_token, service_id, day_count, login, installation_id)
             patient_time = DateTimeBot().chat_date_string(
                 start_time.strftime("%Y-%m-%dT%H:%M:%S")
@@ -198,11 +197,8 @@ def get_available_slots(service_id,
                              }
                         )
 
-            logger.info(free_dates)
 
 
-        logger.info(f"{available_slots}")
-        logger.info(f"{available_slots_on_day}")
         if increment == 0:
             if len(available_slots) != 0:
                 return {**available_slots, 'msg': ""}

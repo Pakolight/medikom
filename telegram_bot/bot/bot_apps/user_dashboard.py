@@ -60,7 +60,6 @@ cabinets = buttons.cabinets
 
 @logger.catch
 def setup(bot):
-    logger.debug("dashboard setted up")
     @bot.message_handler(func=lambda msg: msg.text in {buttons.dashboard, })
     async def dashboard(self):
         logger.debug("in dashboard")
@@ -132,7 +131,6 @@ def setup(bot):
         r.hset(f"user{call.from_user.id}", 'edit_schedule_id', call.data)
 
         schedule_booking_details = await sync_to_async(get_schedule_booking_details)(schedule_id)
-        logger.info(f'schedule_booking_details is {schedule_booking_details}')
         if len(schedule_booking_details["scheduleBooking"][0]) != 0:
             message_text = await Gather().get_booking_text(schedule_booking_details["scheduleBooking"][0], patient_name)
             r.hset(f"user{call.from_user.id}", 'booking_message', message_text)

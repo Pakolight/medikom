@@ -58,7 +58,7 @@ def setup(bot):
     async def clear_button_handler(message):
         try:
             await bot.send_message(message.chat.id, "Клавиатура удалена", reply_markup=ReplyKeyboardRemove())
-            logger.info(f"Removed keyboard for chat id: {message.chat.id}")
+
         except Exception as e:
             logger.error(f"Error removing keyboard: {e}")
 

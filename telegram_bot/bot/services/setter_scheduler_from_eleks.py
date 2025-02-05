@@ -4,6 +4,10 @@ from telegram_bot.bot.services.data_gather import Gather
 from loguru import logger
 
 
+
+
+
+
 @logger.catch()
 async def set_messages(scejuals, chat_id, user):
     for itims in scejuals:
@@ -14,6 +18,11 @@ async def set_messages(scejuals, chat_id, user):
             for i in scheduleList:
                 date_str = i['scheduleStartTime']
                 naive_datetime = datetime.strptime(date_str, '%Y-%m-%dT%H:%M:%S')
+
+                # Проверка: если дата начала в прошлом, сохранение пропускается
+                if naive_datetime < datetime.now():
+                    logger.warning(f"Дата начала {naive_datetime} находится в прошлом, запись пропущена!")
+                    continue
 
                 remind_time = naive_datetime - timedelta(hours=3)
                 survey_time = naive_datetime + timedelta(hours=2)

@@ -308,3 +308,8 @@ info.txt
 
 servicesId.js
 services.txt
+
+telegram_bot/bot/__pycache__/
+Medikom/__pycache__/
+__pycache__/*.py[cod]
+

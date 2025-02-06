@@ -76,7 +76,13 @@ def setup(bot):
             keyboard.row(btn_1, )
             keyboard.row(btn_2, )
             if self.text == "_":
-                await bot.delete_message(self.chat.id, await RedisStoreg().get_message_to_dellet(self.from_user.id))
+                message_id = await RedisStoreg().get_message_to_dellet(self.from_user.id)
+                if message_id:
+                    await bot.delete_message(self.chat.id, message_id)
+                else:
+                    # Handling the case when message_id is not found or invalid
+                    logger.warning("Message identifier for deletion not found.")
+
             await bot.delete_state(self.from_user.id, self.chat.id)
             message_to_delete = await bot.send_message(self.chat.id, text_of_messages.pg_5_select_type,
                                                        reply_markup=keyboard, parse_mode="HTML",)
@@ -88,7 +94,12 @@ def setup(bot):
         r.hset(f"user{self.from_user.id}", 'previous step', 'dashboard')
         user = await sync_to_async(UsersBot.objects.get)(from_user_id=self.from_user.id)
         if user.ban:
-            await bot.delete_message(self.chat.id, await RedisStoreg().get_message_to_dellet(self.from_user.id))
+            message_id = await RedisStoreg().get_message_to_dellet(self.from_user.id)
+            if message_id:
+                await bot.delete_message(self.chat.id, message_id)
+            else:
+                logger.warning("Message identifier for deletion not found.")
+
             await bot.send_message(self.chat.id,
                                    text_of_messages.pg_1_2_ban)  # "Вибачте ваш акаунт було заблоковано Адміністрацією"
         else:
@@ -104,7 +115,12 @@ def setup(bot):
 
             keyboard.row(btn_1, )
 
-            await bot.delete_message(self.chat.id, await RedisStoreg().get_message_to_dellet(self.from_user.id))
+            message_id = await RedisStoreg().get_message_to_dellet(self.from_user.id)
+            if message_id:
+                await bot.delete_message(self.chat.id, message_id)
+            else:
+                logger.warning("Message identifier for deletion not found.")
+
             message = text_of_messages.text_dashboard_list_sch_not_found if is_empty else text_of_messages.text_dashboard_chose_sch_slot
             message_to_delete = await bot.send_message(self.chat.id,
                                    message,
@@ -172,7 +188,12 @@ def setup(bot):
         user = await sync_to_async(UsersBot.objects.get)(from_user_id=self.from_user.id)
         user_id = self.from_user.id
         if user.ban:
-            await bot.delete_message(self.chat.id, await RedisStoreg().get_message_to_dellet(self.from_user.id))
+            message_id = await RedisStoreg().get_message_to_dellet(self.from_user.id)
+            if message_id:
+                await bot.delete_message(self.chat.id, message_id)
+            else:
+                logger.warning("Message identifier for deletion not found.")
+
             await bot.send_message(self.chat.id,
                                    text_of_messages.pg_1_2_ban)  # "Вибачте ваш акаунт було заблоковано Адміністрацією"
         else:
@@ -236,7 +257,12 @@ def setup(bot):
     async def dashboard_schedules_cancel(self):
         user = await sync_to_async(UsersBot.objects.get)(from_user_id=self.from_user.id)
         if user.ban:
-            await bot.delete_message(self.chat.id, await RedisStoreg().get_message_to_dellet(self.from_user.id))
+            message_id = await RedisStoreg().get_message_to_dellet(self.from_user.id)
+            if message_id:
+                await bot.delete_message(self.chat.id, message_id)
+            else:
+                logger.warning("Message identifier for deletion not found.")
+
             await bot.send_message(self.chat.id,
                                    text_of_messages.pg_1_2_ban)  # "Вибачте ваш акаунт було заблоковано Адміністрацією"
         else:
@@ -251,7 +277,12 @@ def setup(bot):
             keyboard.row(btn_1, )
             keyboard.row(btn_2, )
 
-            await bot.delete_message(self.chat.id, await RedisStoreg().get_message_to_dellet(self.from_user.id))
+            message_id = await RedisStoreg().get_message_to_dellet(self.from_user.id)
+            if message_id:
+                await bot.delete_message(self.chat.id, message_id)
+            else:
+                logger.warning("Message identifier for deletion not found.")
+
             if cancel_schedule_result[0]:
                 message_to_delete = await bot.send_message(self.chat.id,
                                        text_of_messages.text_dashboard_booking_cancel_true,

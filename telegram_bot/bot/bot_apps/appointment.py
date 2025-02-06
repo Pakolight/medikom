@@ -810,7 +810,14 @@ def setup(bot):
                 keyboard.row(btn_8, )
 
 
-                await bot.delete_message(message.chat.id, await RedisStoreg().get_message_to_dellet(self.from_user.id))
+                # await bot.delete_message(message.chat.id, await RedisStoreg().get_message_to_dellet(self.from_user.id))
+                message_id = await RedisStoreg().get_message_to_dellet(self.from_user.id)
+                if message_id:
+                    await bot.delete_message(message.chat.id, message_id)
+                else:
+                    # Обработка случая, когда message_id не найден или некорректен
+                    logger.warning("Не найден идентификатор сообщения для удаления.")
+
                 await bot.delete_state(self.from_user.id, message.chat.id)
                 message_to_delet = await bot.send_message(message.chat.id, f"{text_of_messages.pg_11_edit}{text_to_user}",
                                                           parse_mode="HTML",

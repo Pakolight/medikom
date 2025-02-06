@@ -61,7 +61,9 @@ def setup(bot):
     @bot.callback_query_handler(func=lambda call: True)
     @logger.catch
     async def callback_query(call):
+        logger.debug(f"Data from kybord dataTime is {call.data}")
         data = json.loads(call.data)
+
         user_id = data['user_id']
         user = await sync_to_async(UsersBot.objects.get)(from_user_id=user_id)
         types_of_reference = await RedisStoreg().get_user_detail(user_id, 'types_of_reference')
@@ -158,19 +160,26 @@ def setup(bot):
                 keyboard = KB(resize_keyboard=True, row_width=1)
                 btn_1 = RB(text=buttons.main_menu)
                 keyboard.row(btn_1, )
-                patients = json.loads(await RedisStoreg().get_user_detail(user_id, "patients"))
+                user_detail = await RedisStoreg().get_user_detail(user_id, "patients")
+                if user_detail:
+                    patients = json.loads(user_detail)
 
-                # Making an appointment
-                # service_id = await RedisStoreg().get_user_detail(user_id, 'service_id')
-                # patient_id = json.load(await RedisStoreg().get_user_detail(user_id, 'choice_patient'))['patientID']
+                    # Making an appointment
+                    # service_id = await RedisStoreg().get_user_detail(user_id, 'service_id')
+                    # patient_id = json.load(await RedisStoreg().get_user_detail(user_id, 'choice_patient'))['patientID']
 
-                slot_data = await RedisStoreg().get_user_detail(user_id,'timeTableStartTime')
-                if slot_data != '':
-                    doctor_login, start_time, venue_id, end_time = slot_data.split('_')
-                    # cancel_schedule_result = await sync_to_async(create_appointment)(patient_id, service_id, venue_id, doctor_login, start_time, end_time)
+                    slot_data = await RedisStoreg().get_user_detail(user_id,'timeTableStartTime')
+                    if slot_data != '':
+                        doctor_login, start_time, venue_id, end_time = slot_data.split('_')
+                        # cancel_schedule_result = await sync_to_async(create_appointment)(patient_id, service_id, venue_id, doctor_login, start_time, end_time)
 
-                schedules = await sync_to_async(get_patient_schedule)(patients)
-                await set_messages(schedules, int(user_id), user)
+                    schedules = await sync_to_async(get_patient_schedule)(patients)
+                    await set_messages(schedules, int(user_id), user)
+                else:
+                    appointment_time = await RedisStoreg().get_user_detail(user_id, "appointment_time")
+                    appointment_address = await RedisStoreg().get_user_detail(user_id, "appointment_address")
+                    schedules = {"appointment_time": appointment_time, "appointment_address": appointment_address}
+                    await set_messages(schedules, int(user_id), user, True)
 
                 await bot.send_message(int(user_id), f"<b>{text_of_messages.text_admin_13}</b>",
                                        parse_mode="HTML",

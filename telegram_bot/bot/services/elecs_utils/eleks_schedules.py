@@ -3,6 +3,7 @@ from os import error
 import requests
 from telegram_bot.bot.services.elecs_utils.conaction import get_api_token
 from loguru import logger
+from datetime import datetime, timedelta
 
 @logger.catch
 def get_patient_schedule(patients):
@@ -190,18 +191,24 @@ def cancel_schedule(schedule_id):
         return False, "error"
 
 @logger.catch
-def create_appointment(patient_id, service_id, venue_id, doctor_login, start_time, end_time):
+def create_appointment(patient_id, service_id, venue_id, doctor_login, start_time, ):
     """
+    myaby need to add "end_time"
     Creates an appointment using the spzIBScheduleCreate method.
 
     :param patient_id: Patient's ID (string or int)
     :param service_id: Service ID (string or int)
     :param venue_id: Venue ID (string or int)
     :param doctor_login: UserLogin of the doctor (string)
-    :param start_time: Start time of the appointment in 'YYYY-MM-DDTHH:MM:SS.fff' format
-    :param end_time: End time of the appointment in 'YYYY-MM-DDTHH:MM:SS.fff' format
+    :param start_time: Start time of the appointment in 'YYYY-MM-DDTHH:MM:SS' format
+    :param end_time: End time of the appointment in 'YYYY-MM-DDTHH:MM:SS' format
     :return: Dictionary with the API response or None in case of an error
     """
+    date_format = "%Y-%m-%dT%H:%M:%S"
+    dt = datetime.strptime(start_time, date_format)
+    dt_plus_30 = dt + timedelta(minutes=30)
+    end_time = dt_plus_30.strftime(date_format)
+
     # Obtain access_token, login, and installation_id
     access_token, login, installation_id = get_api_token()
     if not access_token or not login:
@@ -265,6 +272,7 @@ def create_appointment(patient_id, service_id, venue_id, doctor_login, start_tim
 
         # Parse the response as JSON
         data = response.json()
+        logger.debug(response)
         return data  # Return the data as a Python dictionary
     except requests.exceptions.RequestException as e:
         logger.error(f"Error during the request to create an appointment: {e}")

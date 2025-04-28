@@ -12,6 +12,15 @@ class APIToken(models.Model):
     def __str__(self):
         return f'Token for {self.login}'
 
+class APICredentialsEasyPay(models.Model):
+    appId = models.CharField(max_length=512)
+    expires_in = models.IntegerField()
+    issued_at = models.DateTimeField()
+    expires_at = models.DateTimeField()
+
+    def __str__(self):
+        return f'AppId for EasyPay {self.appId}'
+
 class UsersBot(models.Model):
     from_user_id = models.CharField(max_length=128, verbose_name="user id from telegram", unique=True)
     username = models.CharField(max_length=150, verbose_name="user username from telegram", blank=True, null=True)

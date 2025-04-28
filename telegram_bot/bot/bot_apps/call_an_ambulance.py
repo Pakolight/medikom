@@ -114,7 +114,7 @@ def setup(bot):
             status = await gather.status(await RedisStoreg().get_user_detail(user_id, "status_coll"),
                                          await RedisStoreg().get_details_call(user_id, ))
             card_user = await gather.gather_data_for_group(await RedisStoreg().get_details_call(user_id, ), status)
-            comands = await CreateButton().comand_keyboard(user_id)
+            comands = await CreateButton().command_keyboard(user_id)
 
             await bot.edit_message_text(chat_id=GROUP_AID_CALL, message_id=massage_user,
                                         text=f"{card_user}", reply_markup=comands,
@@ -383,7 +383,7 @@ def setup(bot):
                                          await RedisStoreg().get_user_detail(user_id, "operator"))
             card_user = await gather.gather_data_for_group(await RedisStoreg().get_details_call(user_id, ), status)
 
-            comands = await CreateButton().comand_keyboard(user_id, )
+            comands = await CreateButton().command_keyboard(user_id, )
 
             keyboard = KB(resize_keyboard=True, row_width=1)
             btn_1 = RB(text=buttons.main_menu)

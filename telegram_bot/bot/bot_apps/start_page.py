@@ -15,8 +15,10 @@ from telegram_bot.bot.redis_manager import RedisStoreg
 from Medikom.settings import DEBUG, admins
 from telebot.types import ReplyKeyboardRemove
 from telegram_bot.bot.services.get_gift import get_random_gif
-
+from telegram_bot.bot.services.utils import clean_chat
 import environ
+from telegram_bot.bot.services.easypay.create_order import create_order
+
 
 
 env = environ.Env()
@@ -68,9 +70,10 @@ def setup(bot):
             await bot.reply_to(self, f"ID этого чата: {self.chat.id}")
         else:
             await bot.send_message(self.chat.id, "Should be changed to DEBAG MODE")
-    @bot.message_handler(func=lambda msg: msg.text in {"Відмінити", })
+    @bot.message_handler(func=lambda msg: msg.text in {buttons.cancel, })
     @bot.message_handler(commands=["rest", ], )
     async def start(self):
+        await clean_chat(self.from_user.id, self.chat.id, bot)
         r.delete(f'user{self.from_user.id}')
         r.set(f'state{self.from_user.id}', 'start')
         @logger.catch
@@ -92,6 +95,7 @@ def setup(bot):
 
 
             key.row(btn_5, )
+
             await bot.delete_state(self.from_user.id, self.chat.id)
             await bot.send_message(self.chat.id, text_of_messages.pg_2_chous_option, parse_mode="Markdown",
                                    reply_markup=key, )
@@ -112,7 +116,17 @@ def setup(bot):
                 full_name=self.from_user.full_name or '',
             )
             await send_massage(self.from_user.id)
-    @bot.message_handler(func=lambda msg: msg.text in {"Головне меню", "Відмінити"})
+    @bot.message_handler(commands=["pay"])
+    async def pay(self):
+
+        schedule_id = 1212
+        service_price = 10.5
+
+        payment_description = "Тестовий платіж"
+        created_order = await sync_to_async(create_order)(str(schedule_id), service_price, payment_description, )
+        logger.debug(created_order)
+
+    @bot.message_handler(func=lambda msg: msg.text in {"Головне меню", buttons.cancel})
     @bot.message_handler(commands=["start", ], )
     @logger.catch
     async def start(self):
@@ -138,9 +152,11 @@ def setup(bot):
 
 
             key.row(btn_5, )
+
             await bot.delete_state(self.from_user.id, self.chat.id)
             await bot.send_message(self.chat.id, text_of_messages.pg_2_chous_option, parse_mode="Markdown",
                                    reply_markup=key, )
+
 
         if await sync_to_async(UsersBot.objects.filter(from_user_id=self.from_user.id).exists)():
             user = await sync_to_async(UsersBot.objects.get)(from_user_id=self.from_user.id)

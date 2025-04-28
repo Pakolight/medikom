@@ -46,6 +46,7 @@ def get_patient_by_phone(phone_number):
         data = response.json()
         # Проверяем, есть ли данные о пациентах
         if len(data['patientList']) >= 1:
+            logger.info(data['patientList'])
             return data['patientList']
         else:
             print('Patient not found')

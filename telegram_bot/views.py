@@ -1,11 +1,24 @@
 from django.shortcuts import render
 from telegram_bot.models import Appointments, AidCalls, Intervention, UsersBot
 from datetime import datetime
+from telegram_bot.bot.services.elecs_utils.eleks_pay_service import pay_services
 from loguru import logger
 import json
 
 def index(request):
     return render(request, './chats.html')
+
+def indexReact(request):
+    return render(request, './indexReact.html')
+
+def success(request, id):
+    # Используем параметр id
+    context = {'id': id}
+    order_id, amount = id.split("-")
+    print(order_id, amount.replace("_", "."))
+    amount_float = float(amount.replace("_", "."))
+    pay_services([(order_id, amount_float)], "test payment" )
+    return render(request, 'succes.html')
 
 def chat(request):
 

@@ -17,6 +17,76 @@ from asgiref.sync import sync_to_async
 
 
 class Gather():
+    async def get_schedules_previous_text(self, schedule_list):
+        messages = []
+
+        for specialist_data in schedule_list:
+            for specialist_name, details in specialist_data.items():
+                schedule_list = details.get('scheduleList', [])
+                for schedule in schedule_list:
+                    # Получаем данные
+                    schedule_desc = schedule.get('scheduleDesc', 'Опис відсутній')
+                    schedule_start_time = schedule.get('scheduleStartTime', '')
+                    user_login = schedule.get('userLogin', 'Спеціаліст не вказаний')
+                    venue_id = schedule.get('venueID', 0)
+
+                    # Форматируем дату
+                    try:
+                        data_time = DateTimeBot().chat_date_string(schedule_start_time)
+                        current_time = datetime.now()
+                        schedule_datetime = datetime.strptime(schedule_start_time, '%Y-%m-%dT%H:%M:%S')
+                        if schedule_datetime > current_time:
+                            continue
+                    except ValueError:
+                        formatted_date = "Дата некоректна"
+
+                    # Получаем адрес
+                    appointment_address = await Gather().get_key_by_value(int(venue_id), cabinets)
+
+                    # Формируем сообщение
+                    message = (
+                        f"Консультація на {data_time} до спеціаліста {user_login}, за адресою: {appointment_address}.\n"
+                        f"Опис: {schedule_desc}."
+                    )
+                    messages.append(message)
+
+        return "\n\n".join(messages)
+
+
+    def parse_date(self, creation_date):
+        try:
+            # Попробуем считать дату с миллисекундами
+            return datetime.strptime(creation_date, "%Y-%m-%dT%H:%M:%S.%f").strftime("%d.%m.%Y")
+        except ValueError:
+            # Если миллисекунд нет, попробуем без них
+            return datetime.strptime(creation_date, "%Y-%m-%dT%H:%M:%S").strftime("%d.%m.%Y")
+
+    async def get_docs_text(self, data):
+        messages = []
+
+        for document in data.get("documentList", []):
+            # Получаем и форматируем дату
+            creation_date = document.get("documentCreationDate")
+            formatted_date = self.parse_date(creation_date) if creation_date else "Невідомо"
+
+            # Информация о документе
+            document_name = document.get("documentKindName", "Невідомий документ")
+            specialist = document.get("documentUserLogin", "Невідомий спеціаліст")
+            document_url = document.get("documentUrl", "Посилання відсутнє")
+
+            # Укорочение ссылки
+            shortened_url = document_url.split("api/document")[0] + "api/document"
+
+            # Формирование строки
+            message = (
+                f"<b>{formatted_date}</b> {document_name}\n"
+                f"<a href='{shortened_url}'>Завантажити</a>\n")
+            messages.append(message)
+
+        return "-----------------\n".join(messages)
+
+
+
     async def get_remind_text(self, schedule_start_time, spz_name, venue_id, ):
         start_time = DateTimeBot().chat_date_string(schedule_start_time)
         address = await self.get_key_by_value(int(venue_id), cabinets)
@@ -28,7 +98,7 @@ class Gather():
         start_time = DateTimeBot().chat_date_string(booking['scheduleStartTime'])
         address = booking['companyAddress']
         text_message = text_dashboard_booking_details.format(patient_name=patient_name, spz_name=booking['userLogin'], start_time=start_time, address=address,
-                                            booking_name=booking['bookingName'], booking_payment_value=booking['bookingPaymentValue'])
+                                            booking_name=booking['bookingName'], booking_payment_value=booking['bookingServicePriceValue'])
         return text_message
 
 
@@ -50,7 +120,7 @@ class Gather():
                 user_full_name = await sync_to_async(get_user_short_name)(spz_details, name)
                 address_line = f"<b>{user_full_name} {next_slot['strTime']}</b>\n{address}\n"
                 address_of_cabinet.append(address_line)
-        return "\n".join(address_of_cabinet)
+        return "-----------------\n".join(address_of_cabinet)
 
     @logger.catch
     async def get_dates(self, date_from_user):
@@ -138,7 +208,6 @@ class Gather():
                        f"{'Номер телефону вказаний пацієнтом: ' + details['phone'] if details.get('phone') else ''}"\
 
 
-
         return card_patyent
 
 
@@ -175,6 +244,9 @@ class Gather_appointment():
 
         elif status == "close":
             text = f"✅<b>ВИКОНАНО</b>✅\n"
+            return text
+        elif status == "added":
+            text = f"✅<b>ДОДАНО ДО ELEKS</b>✅\n"
             return text
         elif status == "rejected":
             text = f"❎<b>ЗАПИС НЕ ВІДБУВСЯ</b> ❎\n"

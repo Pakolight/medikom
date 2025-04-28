@@ -46,6 +46,8 @@ class CreateButton():
 
         return inline_keyboard
 
+
+
     @logger.catch
     async def create_slots_keyboard(self, slots, useer_id):
         inline_keyboard = InlineKeyboardMarkup(row_width=1)
@@ -82,18 +84,21 @@ class CreateButton():
                 slots = wraper[patient_name]['scheduleList']
                 for slot in slots:
                     user_full_name = await sync_to_async(get_user_short_name)(spz_details, slot["userLogin"])
+
                     def split_name(name):
-                        user_short_name =[]
+                        user_short_name = []
                         for i in name.split(" "):
-                            if len(i)>1:
+                            if len(i) > 1:
                                 user_short_name.append(i)
                         return f"{user_short_name[0]} {user_short_name[1][0]} {user_short_name[2][0]}"
 
                     surname_name, patient_id = patient_name.split('_')
                     surname, name = surname_name.split(' ')
                     data_time = DateTimeBot().chat_date_string(slot['scheduleStartTime'])
+                    if datetime.fromisoformat(slot['scheduleStartTime']) < datetime.now():
+                        continue  # Skip creating a button if the date is in the past
                     text_button = f"{name} на {data_time} до {split_name(user_full_name)}"
-                    callback_data=f"{patient_name}_{slot['scheduleID']}"
+                    callback_data = f"{patient_name}_{slot['scheduleID']}"
                     inline_keyboard.add(InlineKeyboardButton(text_button,
                                                              callback_data=callback_data
                                                              ))
@@ -171,7 +176,7 @@ class CreateButton():
             # Add each slice of 6 buttons to the keyboard
         return inline_keyboard
     @logger.catch
-    async def comand_keyboard(self, user_id):
+    async def command_keyboard(self, user_id):
         r = RedisStoreg()
         call_data = await r.get_details_call(user_id, )
         types_of_reference = call_data.get("types_of_reference", "")
@@ -262,20 +267,67 @@ class CreateButton():
                         inline_button2 = InlineKeyboardButton(btn_call_rejected, callback_data=rejected)
                         inline_button3 = InlineKeyboardButton(buttons.contact_with_user, callback_data=connection_date)
                         inline_button4 = InlineKeyboardButton(buttons.block, callback_data=block)
-                        inline_keyboard.add(inline_button0, inline_button1, inline_button2, inline_button3, inline_button_chat, inline_button4)
+                        inline_keyboard.add(inline_button0, inline_button1, inline_button2, inline_button3,
+                                            inline_button_chat, inline_button4)
                         return inline_keyboard
             elif status == "close" or status == "rejected":
-                close = json.dumps({
-                    "user_id": user_id,
-                    "button": "block",
-                })
-                inline_keyboard = InlineKeyboardMarkup(row_width=1)
-                inline_button_chat = InlineKeyboardButton(buttons.chat_history, url=chat_history)
-                inline_button0 = InlineKeyboardButton(buttons.contact_with_user_main, url=link)
-                inline_button1 = InlineKeyboardButton(buttons.contact_with_user, callback_data=connection_date)
-                inline_button2 = InlineKeyboardButton(buttons.block, callback_data=close)
-                inline_keyboard.add(inline_button0, inline_button1, inline_button_chat, inline_button2)
-                return inline_keyboard
+                if types_of_reference == "appointment" and status == "close":
+                    block = json.dumps({
+                        "user_id": user_id,
+                        "button": "block",
+                    })
+                    add_appointment = json.dumps({
+                        "user_id": user_id,
+                        "button": "add",
+                    })
+                    inline_keyboard = InlineKeyboardMarkup(row_width=1)
+                    inline_button_chat = InlineKeyboardButton(buttons.chat_history, url=chat_history)
+                    inline_button0 = InlineKeyboardButton(buttons.contact_with_user_main, url=link)
+                    inline_button1 = InlineKeyboardButton(buttons.contact_with_user, callback_data=connection_date)
+                    inline_button2 = InlineKeyboardButton(buttons.block, callback_data=block)
+                    inline_button3 = InlineKeyboardButton(buttons.add_appointment, callback_data=add_appointment)
+                    inline_keyboard.add(inline_button0, inline_button1, inline_button_chat, inline_button2,
+                                        inline_button3, )
+                    return inline_keyboard
+                else:
+                    close = json.dumps({
+                        "user_id": user_id,
+                        "button": "block",
+                    })
+                    inline_keyboard = InlineKeyboardMarkup(row_width=1)
+                    inline_button_chat = InlineKeyboardButton(buttons.chat_history, url=chat_history)
+                    inline_button0 = InlineKeyboardButton(buttons.contact_with_user_main, url=link)
+                    inline_button1 = InlineKeyboardButton(buttons.contact_with_user, callback_data=connection_date)
+                    inline_button2 = InlineKeyboardButton(buttons.block, callback_data=close)
+                    inline_keyboard.add(inline_button0, inline_button1, inline_button_chat, inline_button2)
+                    return inline_keyboard
+            elif status == "added":
+                if types_of_reference == "appointment" and status == "close":
+                    # r.hset(f'user{user_id}', 'status_payment', 'payed')
+                    block = json.dumps({
+                        "user_id": user_id,
+                        "button": "block",
+                    })
+
+                    inline_keyboard = InlineKeyboardMarkup(row_width=1)
+                    inline_button_chat = InlineKeyboardButton(buttons.chat_history, url=chat_history)
+                    inline_button0 = InlineKeyboardButton(buttons.contact_with_user_main, url=link)
+                    inline_button1 = InlineKeyboardButton(buttons.contact_with_user, callback_data=connection_date)
+                    inline_button2 = InlineKeyboardButton(buttons.block, callback_data=block)
+                    inline_keyboard.add(inline_button0, inline_button1, inline_button_chat, inline_button2)
+                    return inline_keyboard
+                else:
+                    close = json.dumps({
+                        "user_id": user_id,
+                        "button": "block",
+                    })
+                    inline_keyboard = InlineKeyboardMarkup(row_width=1)
+                    inline_button_chat = InlineKeyboardButton(buttons.chat_history, url=chat_history)
+                    inline_button0 = InlineKeyboardButton(buttons.contact_with_user_main, url=link)
+                    inline_button1 = InlineKeyboardButton(buttons.contact_with_user, callback_data=connection_date)
+                    inline_button2 = InlineKeyboardButton(buttons.block, callback_data=close)
+                    inline_keyboard.add(inline_button0, inline_button1, inline_button_chat, inline_button2)
+                    return inline_keyboard
             elif "block" in {status, }:
 
                 unblock = json.dumps({

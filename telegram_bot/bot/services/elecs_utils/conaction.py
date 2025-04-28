@@ -6,7 +6,6 @@ from django.utils import timezone
 from telegram_bot.models import APIToken
 from Medikom.settings import DOCTOR_ELEKS
 
-
 def get_spz_details(access_token, login, installation_id):
     """
     Sends a request to the spzIBUserDetails method and returns the response.

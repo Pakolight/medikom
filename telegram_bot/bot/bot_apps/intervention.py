@@ -273,7 +273,7 @@ def setup(bot):
 
             status_apmnt = await gather.status(user_id)
             text_to_user = await gather.to_group(user_id)
-            comands = await CreateButton().comand_keyboard(user_id)
+            comands = await CreateButton().command_keyboard(user_id)
             user_details = await RedisStoreg().get_details_call(self.from_user.id)
 
             keyboard = KB(resize_keyboard=True, row_width=1)

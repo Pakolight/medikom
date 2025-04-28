@@ -97,7 +97,7 @@
 .nav {
   box-shadow: 0 2px 2px 0 rgba(0, 0, 0, 0.14), 0 3px 1px -2px rgba(0, 0, 0, 0.12), 0 1px 5px 0 rgba(0, 0, 0, 0.2);
   height: 5rem;
-  background: #00A9AA;
+  background: #3f3f3f;
   border-radius: 0.6rem;
 }
 
@@ -105,6 +105,12 @@
   font-family: Inter-Medium;
   font-size: 1.5rem;
   padding: 1rem;
+}
+
+.regularTexe {
+  font-family: Inter-Medium;
+  font-size: 1rem;
+  padding: 0.5rem;
 }
 
 .monitor {
@@ -250,7 +256,7 @@
 }
 .dropdown_close__btn:hover {
   transition: all 0.2s;
-  border-color: #00A9AA;
+  border-color: #3f3f3f;
 }
 
 .btn__section {
@@ -314,7 +320,7 @@
 footer {
   box-shadow: 0 2px 2px 0 rgba(0, 0, 0, 0.14), 0 3px 1px -2px rgba(0, 0, 0, 0.12), 0 1px 5px 0 rgba(0, 0, 0, 0.2);
   height: 8vh;
-  background: #00A9AA;
+  background: #3f3f3f;
   border-radius: 0.6rem;
 }
 

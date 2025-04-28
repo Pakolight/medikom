@@ -9,6 +9,8 @@ another: str = 'Інше'
 
 #dashboard
 dashboard_schedules = "Ваші записи"
+dashboard_schedules_previous = "Ваші минулі записи"
+dashboard_documents = "Мої документи"
 dashboard_schedule_cancel = "Відмінити запис"
 dashboard_initialize_chat = "Задати питання"
 
@@ -73,6 +75,7 @@ contact_with_user_main = "Зв'язатися з пацієнтом"
 chat_history = "Історія листування"
 forward_to_hospitalization = "Переслати"
 block = "Заблокувати"
+add_appointment = "Додати запис до ELEKS"
 unlock = "Розблокувати"
 
 #appointment
@@ -295,6 +298,7 @@ all_buttons = {
     contact_with_user_main,
     forward_to_hospitalization,
     block,
+    add_appointment,
     unlock,
     visit_clinic,
     online_consultation,

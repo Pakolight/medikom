@@ -19,7 +19,7 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 SECRET_KEY = 'django-insecure-$r0htoqbh*rx0b-(@x%@$ec8i%76i*m274$t#hb0f@sggzynm('
 
 # SECURITY WARNING: don't run with debug turned on in production!
-DEBUG = False
+DEBUG = True
 if DEBUG:
     ALLOWED_HOSTS = ['127.0.0.1', 'localhost']
 else:
@@ -192,5 +192,16 @@ DOCTOR_ELEKS = {
     'INSTALLATION_GUID' : env('INSTALLATION_GUID', ),
     'LOGIN': env('LOGIN', ),
     'PASSWORD': env('PASSWORD', ),
+
+}
+#Easypay CREDENTIALS
+EASYPAY_CREDENTIALS = {
+    'PARTNER_KEY': env('PARTNER_KEY', ),
+    'LOCALE': "ua",
+    'CREATE_APP_URL':  "https://api.easypay.ua/api/system/createApp",
+    'CREATE_PAGE_URL':  'https://api.easypay.ua/api/system/createPage',
+    'CREATE_ORDER_URL': 'https://api.easypay.ua/api/merchant/createOrder',
+    'SERVICE_KEY': env('SERVICE_KEY', ),
+    'SECRET_KEY': env('SECRET_KEY', )
 
 }

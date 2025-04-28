@@ -1,4 +1,8 @@
 from datetime import datetime
+from itertools import count
+
+from telegram_bot.bot.redis_manager import RedisStoreg
+from loguru import logger
 
 async def calculate_age(birth_date_str):
     birth_date = datetime.fromisoformat(birth_date_str)
@@ -13,3 +17,16 @@ def get_user_short_name(spz_details, login_to_find):
         if user["userLogin"] == login_to_find:
             return user["userShortName"]
     return None  # if nothing found
+
+async def clean_chat(user_id ,chat_id, bot):
+    message_id = await RedisStoreg().get_message_to_dellet(user_id)
+    if message_id:
+        increment = 0
+        try:
+            while True:
+                await bot.delete_message(chat_id, int(message_id) + increment)
+                increment += 1
+        except Exception as e:
+            logger.info("Messages to delete have been finished")
+    else:
+        logger.warning("Message identifier for deletion not found.")

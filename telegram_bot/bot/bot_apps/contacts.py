@@ -71,7 +71,7 @@ def setup(bot):
                                              await RedisStoreg().get_user_detail(user_id, "operator"))
                 card_user = await gather.gather_data_for_group(await RedisStoreg().get_details_call(user_id, ), status)
                 # comands = await gather.comands(await RedisStoreg().get_user_detail(user_id, "status_coll"), self.from_user.id)
-                comands = await CreateButton().comand_keyboard(user_id)
+                comands = await CreateButton().command_keyboard(user_id)
                 index = await bot.send_message(GROUP_AID_CALL, f"{card_user}", reply_markup=comands, parse_mode="HTML")
 
                 aid_calls = await sync_to_async(AidCalls.objects.create)(
@@ -154,9 +154,11 @@ def setup(bot):
                     r.hset(f'user{self.from_user.id}', 'patients', json.dumps(patients))
                     keyboard = KB(resize_keyboard=True, row_width=1)
                     btn_1 = RB(text=buttons.dashboard_schedules, )
-                    btn_2 = RB(text=buttons.cancel, )  # 'Відмінити
+                    btn_2 = RB(text=buttons.dashboard_documents, )
+                    btn_3 = RB(text=buttons.cancel, )  # 'Відмінити
                     keyboard.row(btn_1, )
                     keyboard.row(btn_2, )
+                    keyboard.row(btn_3, )
 
                     await bot.delete_state(self.from_user.id, self.chat.id)
                     await bot.send_message(self.chat.id, text_of_messages.text_dashboard_main_page, parse_mode="Markdown", reply_markup=keyboard, )

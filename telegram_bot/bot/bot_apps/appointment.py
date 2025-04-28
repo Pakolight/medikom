@@ -896,7 +896,7 @@ def setup(bot):
             text_to_user = await gather.to_group(user_id)
             #Should be changed in order to have a connection with API
             user_details = await RedisStoreg().get_details_call(self.from_user.id)
-            comands = await CreateButton().comand_keyboard(user_id,)
+            comands = await CreateButton().command_keyboard(user_id, )
             spz_name = user_details.get('spz_name', False)
             if spz_name:
                 django_data_time = user_details.get('appointment_time', '')

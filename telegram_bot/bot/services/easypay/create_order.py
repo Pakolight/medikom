@@ -6,7 +6,8 @@ import hashlib
 import base64
 from typing import Optional
 
-from Medikom.settings import EASYPAY_CREDENTIALS
+from django.urls import reverse
+from Medikom.settings import EASYPAY_CREDENTIALS, SITE_URL
 # Import the ready-made function for retrieving appId and pageId
 from telegram_bot.bot.services.easypay.create_page import get_page_id
 
@@ -17,25 +18,38 @@ CREATE_ORDER_URL = EASYPAY_CREDENTIALS['CREATE_ORDER_URL']
 # Renamed MERCHANT_KEY to SERVICE_KEY for clarity
 SERVICE_KEY      = EASYPAY_CREDENTIALS['SERVICE_KEY']
 SECRET_KEY       = EASYPAY_CREDENTIALS['SECRET_KEY']
-# Placeholder URLs
-FAILED_URL       = 'https://medikom.ua/ru/failed'
+# Placeholder URLs - BACK_URL is a Telegram bot URL, so it doesn't need to use SITE_URL
 BACK_URL         = 'https://t.me/medikom_official_bot'
-# Placeholder notify URL for callbacks
-NOTIFY_URL       = 'https://medikom.ua/ru/notify'
+
+# Function to get the failed URL using SITE_URL from settings
+# This ensures that the URL is dynamically determined based on the environment
+# (local development vs. production)
+def get_failed_url():
+    return f'{SITE_URL}/ru/failed'
 
 
 def create_order(order_id: str, amount: float, description: str = "Telegram") -> str:
     """
     Create a payment in EasyPay and return the payment link.
+
     Retrieves appId and pageId from get_page_id().
-    Uses placeholder URLs for success, failed, back, and notify.
+    Uses dynamic URLs for success, failed, and notify based on the SITE_URL setting,
+    which ensures the URLs are correct for both local development and production environments.
+    The back URL is a static Telegram bot URL.
     """
     # Retrieve session data (including appId and pageId)
     session_data = get_page_id()
     app_id = session_data['appId']
     page_id = session_data['pageId']
-    SUCCESS_URL = f'https://medikom.ua/ru/success/{order_id}-{str(amount).replace(".", "_")}'
+    # Build the success URL using SITE_URL from settings
+    # This ensures that the URL is dynamically determined based on the environment
+    SUCCESS_URL = f'{SITE_URL}/ru/success/'
     logger.debug(SUCCESS_URL)
+
+    # Build the notify URL using Django's reverse function and SITE_URL from settings
+    # This ensures that the URL is dynamically determined based on the environment
+    notify_url = f"{SITE_URL}{reverse('notify')}"
+
     # Build the order payload with parameters inside order
     payload = {
         "order": {
@@ -44,12 +58,12 @@ def create_order(order_id: str, amount: float, description: str = "Telegram") ->
             "description": description,
             "amount":     float(f"{amount:.2f}"),
             "additionalItems": {
-                "Merchant.UrlNotify": NOTIFY_URL
+                "Merchant.UrlNotify": notify_url
             }
         },
         "urls": {
             "success": SUCCESS_URL,
-            "failed":  FAILED_URL,
+            "failed":  get_failed_url(),
             "back":    BACK_URL
         }
     }

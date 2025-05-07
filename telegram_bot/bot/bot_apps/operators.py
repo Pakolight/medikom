@@ -242,9 +242,11 @@ def setup(bot):
                             f"PR:{int(schedule_details['scheduleBooking'][0]['bookingServicePriceRate'] * 100)};"
                             f"BOT:TG"
                         )
-                        pay_link = await sync_to_async(create_order)(str(schedule_id), service_price, payment_description, )
-                        await bot.send_message(int(user_id), f'<a href="{pay_link}">Сплатити консультацію</a>"',
-                                               parse_mode="HTML",)
+                        # The method is closed till decision to implement it
+
+                        # pay_link = await sync_to_async(create_order)(str(schedule_id), service_price, payment_description, )
+                        # await bot.send_message(int(user_id), f'<a href="{pay_link}">Сплатити консультацію</a>"',
+                        #                        parse_mode="HTML",)
 
                     schedules = await sync_to_async(get_patient_schedule)(patients)
                     await set_messages(schedules, int(user_id), user)

@@ -11,13 +11,7 @@ def index(request):
 def indexReact(request):
     return render(request, './indexReact.html')
 
-def success(request, id):
-    # Используем параметр id
-    context = {'id': id}
-    order_id, amount = id.split("-")
-    print(order_id, amount.replace("_", "."))
-    amount_float = float(amount.replace("_", "."))
-    pay_services([(order_id, amount_float)], "test payment" )
+def success(request, ):
     return render(request, 'succes.html')
 
 def chat(request):

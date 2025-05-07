@@ -36,6 +36,8 @@ from telegram_bot.bot.services.elecs_utils.get_eleks_spz_time import get_availab
 from telegram_bot.bot.services.elecs_utils.get_eleks_docs import get_patient_documents
 from telegram_bot.bot.keyboards_manager import CreateButton
 from telegram_bot.bot.services.utils import calculate_age
+from telegram_bot.bot.services.elecs_utils.eleks_patient_debt import get_patient_debt
+from telegram_bot.bot.services.utils import get_payment_link_from_debt
 
 from Medikom.settings import GROUP_APPOINTMENTS
 from Medikom.settings import DEBUG
@@ -254,7 +256,40 @@ def setup(bot):
             schedules = json.loads(await RedisStoreg().get_user_detail(self.from_user.id, "schedules"))
             is_empty = all(not item[next(iter(item))]['scheduleList'] for item in schedules)
             if not is_empty:
-                message = await data_gather.Gather().get_schedules_previous_text(schedules)
+                patient_id = next(iter(next(iter(schedules)).keys())).split("_")[1]
+                # debt_data = await sync_to_async(get_patient_debt)(patient_id)
+                #Testing wit face data
+                debt_data = patient_debt = {
+                                            "patientDebt": [
+                                                {
+                                                    "bookingID": 6983224,
+                                                    "bookingName": "Удаление дивертикула мочевого пузыря",
+                                                    "bookingActualPaymentValue": 4900.0,
+                                                    "debtBookingValue": 4900.0,
+                                                    "bookingVenueList": "Операційна 1",
+                                                    "bookingUserList": "",
+                                                    "bookingDate": "",
+                                                    "patientName": "",
+                                                    "serviceVatRate": 0.0,
+                                                    "priceCode": "7.2.2"
+                                                },
+                                                {
+                                                    "bookingID": 1070,
+                                                    "bookingName": "Стентирование мочеточника",
+                                                    "bookingActualPaymentValue": 5000.0,
+                                                    "debtBookingValue": 5000.0,
+                                                    "bookingVenueList": "Операційна 1",
+                                                    "bookingUserList": "",
+                                                    "bookingDate": "",
+                                                    "patientName": "",
+                                                    "serviceVatRate": 0.0,
+                                                    "priceCode": "7.2.0"
+                                                }
+                                            ]
+                                        }
+
+
+                message = await data_gather.Gather().get_schedules_previous_text(schedules, debt_data)
             else:
                 message = text_of_messages.text_dashboard_list_sch_prv_not_found
 
@@ -287,9 +322,18 @@ def setup(bot):
 
         schedule_booking_details = await sync_to_async(get_schedule_booking_details)(schedule_id)
         if len(schedule_booking_details["scheduleBooking"][0]) != 0:
-            message_text = await Gather().get_booking_text(schedule_booking_details["scheduleBooking"][0], patient_name)
+            # Testing fake data
+            # patient_debt = await sync_to_async(get_patient_debt)(patient_id)
+
+
+            # paymon_link = await get_payment_link_from_debt(schedule_id, patient_debt)
+            # Testing the text with the debts link
+            # paymon_link = await get_payment_link_from_debt(496, patient_debt)
+            # the paymon_link should be in schedule_booking_details if we need to provide pay functionality
+            message_text = await Gather().get_booking_text(schedule_booking_details["scheduleBooking"][0], patient_name, )
             r.hset(f"user{call.from_user.id}", 'booking_message', message_text)
             r.hset(f"user{call.from_user.id}", 'schedule_booking_details', json.dumps(schedule_booking_details['scheduleBooking']))
+
         else:
             logger.error("Data scheduleBooking not exists")
         keyboard = KB(resize_keyboard=True, row_width=1)

@@ -19,7 +19,7 @@ from django.urls import path, include
 from rest_framework import routers
 from django.shortcuts import redirect
 
-from api.views import UsersBotModelSetView, UsersBotMonitorsData
+from api.views import UsersBotModelSetView, UsersBotMonitorsData, notify
 from telegram_bot.views import index, chat, indexReact, success
 
 router = routers.DefaultRouter()
@@ -30,7 +30,8 @@ urlpatterns = [
     path('users/', include(router.urls)),
     path('chats/', chat),
     path('statistics/', indexReact),
-    path('success/<str:id>/', success, name='success'),
+    path('success/', success, name='success'),
+    path('notify/', notify, name='notify'),
     path('', lambda request: redirect('/admin/', permanent=False)),
     path('medikom/tableDta/', UsersBotMonitorsData.as_view(), name='tableDta'),
     path('medikom/tableDta/', UsersBotMonitorsData.as_view(), name='filterDta')

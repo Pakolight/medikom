@@ -291,7 +291,10 @@ text_dashboard_booking_details = ("<b>Пацієнт</b>: {patient_name}\n"
                                   "<b>До спеціаліста:</b> {spz_name}\n"
                                   "<b>На дату та час:</b> {start_time}\n"
                                   "<b>За адресою:</b> {address}\n\n"
-                                  "<b>До сплати:</b> {booking_payment_value}")
+                                  "<b>До сплати:</b> {booking_payment_value}\n")
+
+text_dashboard_booking_paymon_link = "<a href=\"{paymon_link}\">Сплатити</a>"
+text_dashboard_booking_paymon_status_payed = "Послугу сплачено"
 text_dashboard_booking_cancel_true = "Запис успішно відмінено"
 text_dashboard_booking_cancel_false = "Виникла помилка, для відміни звʼяжіться з оператором"
 text_dashboard_message = "Напишіть Будь ласка своє запитання"

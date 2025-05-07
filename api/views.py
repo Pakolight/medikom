@@ -7,6 +7,7 @@ from rest_framework.viewsets import ModelViewSet
 from rest_framework.views import APIView
 from rest_framework.response import Response
 from rest_framework.permissions import IsAdminUser
+from rest_framework import status
 from django.utils import timezone
 from django.db.models import Count, Q
 
@@ -217,3 +218,34 @@ class UsersBotMonitorsData(APIView):
 
 
 
+
+from telegram_bot.bot.services.elecs_utils.eleks_pay_service import pay_services
+import json
+
+
+def notify(request):
+    if request.method == 'POST':
+        try:
+            # Parse the JSON data from the request body
+            data = json.loads(request.body)
+
+            # Extract the required information from the JSON payload
+            order_id = data.get('order_id')
+            amount_float = float(data.get('details', {}).get('amount', 0.0))
+            payment_cheque_number = str(data.get('merchant_id'))
+
+            # Log the received data
+            logger.info(f"Received payment notification: order_id={order_id}, amount={amount_float}, merchant_id={payment_cheque_number}")
+
+            # Process the payment
+            pay_services([(order_id, amount_float)], payment_cheque_number)
+
+            # Return a success response
+            return Response({"status": "success", "message": "Payment processed"}, status=status.HTTP_200_OK)
+        except Exception as e:
+            # Log the error and return an error response
+            logger.error(f"Error processing payment notification: {str(e)}")
+            return Response({"status": "error", "message": str(e)}, status=status.HTTP_400_BAD_REQUEST)
+    else:
+        # Return a method not allowed response for non-POST requests
+        return Response({"status": "error", "message": "Method not allowed"}, status=status.HTTP_405_METHOD_NOT_ALLOWED)

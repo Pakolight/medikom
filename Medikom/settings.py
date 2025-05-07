@@ -156,6 +156,15 @@ STATICFILES_STORAGE = 'whitenoise.storage.CompressedManifestStaticFilesStorage'
 
 DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
 
+# Site URL configuration
+# This setting is used to dynamically determine the base URL of the site based on the environment.
+# It's used in various parts of the application to build URLs, such as in the EasyPay integration.
+# In debug mode, we use localhost, and in production, we use the Heroku app URL.
+if DEBUG:
+    SITE_URL = 'http://localhost:8000'
+else:
+    SITE_URL = 'https://medikom-app-600e0dc29eee.herokuapp.com'
+
 
 #TelegramBot
 

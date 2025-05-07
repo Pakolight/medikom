@@ -3,7 +3,8 @@ import json
 from loguru import logger
 import re
 from datetime import datetime
-from telegram_bot.bot.text_of_messages import text_reminder, text_dashboard_booking_details
+from telegram_bot.bot.text_of_messages import (text_reminder, text_dashboard_booking_details,
+                                               text_dashboard_booking_paymon_link, text_dashboard_booking_paymon_status_payed)
 
 from telegram_bot.bot.link_to_user import GetLink
 from telegram_bot.bot.redis_manager import RedisStoreg
@@ -13,11 +14,13 @@ from telegram_bot.bot.buttons import surveys
 from telegram_bot.bot.services.utils import get_user_short_name
 from telegram_bot.models import APIToken
 from asgiref.sync import sync_to_async
+from typing import Optional
+from telegram_bot.bot.services.utils import get_payment_link_from_debt
 
 
 
 class Gather():
-    async def get_schedules_previous_text(self, schedule_list):
+    async def get_schedules_previous_text(self, schedule_list, debt_data:list):
         messages = []
 
         for specialist_data in schedule_list:
@@ -29,7 +32,8 @@ class Gather():
                     schedule_start_time = schedule.get('scheduleStartTime', '')
                     user_login = schedule.get('userLogin', 'Спеціаліст не вказаний')
                     venue_id = schedule.get('venueID', 0)
-
+                    booking_id = schedule.get('scheduleID', )
+                    paymon_link = await get_payment_link_from_debt(booking_id, debt_data)
                     # Форматируем дату
                     try:
                         data_time = DateTimeBot().chat_date_string(schedule_start_time)
@@ -47,6 +51,8 @@ class Gather():
                     message = (
                         f"Консультація на {data_time} до спеціаліста {user_login}, за адресою: {appointment_address}.\n"
                         f"Опис: {schedule_desc}."
+                        +"\n"+text_dashboard_booking_paymon_link.format(paymon_link=paymon_link)
+                        if paymon_link else ""
                     )
                     messages.append(message)
 
@@ -94,11 +100,12 @@ class Gather():
         text_message_survey = surveys[address]
         return text_message_remind, text_message_survey
 
-    async def get_booking_text(self, booking: dict, patient_name: str):
+    async def get_booking_text(self, booking: dict, patient_name: str,  paymon_link: Optional[str] = None):
         start_time = DateTimeBot().chat_date_string(booking['scheduleStartTime'])
         address = booking['companyAddress']
-        text_message = text_dashboard_booking_details.format(patient_name=patient_name, spz_name=booking['userLogin'], start_time=start_time, address=address,
-                                            booking_name=booking['bookingName'], booking_payment_value=booking['bookingServicePriceValue'])
+        text_message = (text_dashboard_booking_details.format(patient_name=patient_name, spz_name=booking['userLogin'], start_time=start_time, address=address,
+                                            booking_name=booking['bookingName'], booking_payment_value=booking['bookingServicePriceValue'], paymon_link=paymon_link)
+                        + text_dashboard_booking_paymon_link.format(paymon_link=paymon_link) if paymon_link else "")
         return text_message
 
 

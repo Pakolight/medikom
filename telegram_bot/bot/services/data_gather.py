@@ -107,9 +107,23 @@ class Gather():
     async def get_booking_text(self, booking: dict, patient_name: str,  paymon_link: Optional[str] = None):
         start_time = DateTimeBot().chat_date_string(booking['scheduleStartTime'])
         address = booking['companyAddress']
-        text_message = (text_dashboard_booking_details.format(patient_name=patient_name, spz_name=booking['userLogin'], start_time=start_time, address=address,
-                                            booking_name=booking['bookingName'], booking_payment_value=booking['bookingServicePriceValue'], paymon_link=paymon_link)
-                        + text_dashboard_booking_paymon_link.format(paymon_link=paymon_link) if paymon_link else "")
+        text_message = (
+                text_dashboard_booking_details.format(
+                    patient_name=patient_name,
+                    spz_name=booking['userLogin'],
+                    start_time=start_time,
+                    address=address,
+                    booking_name=booking['bookingName'],
+                    booking_payment_value=booking['bookingServicePriceValue'],
+                    paymon_link=paymon_link,
+                )
+                + (
+                    text_dashboard_booking_paymon_link.format(paymon_link=paymon_link)
+                    if paymon_link
+                    else ""
+                )
+        )
+
         return text_message
 
     async def format_payment_links_message(self, payment_data):

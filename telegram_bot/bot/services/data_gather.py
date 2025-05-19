@@ -50,10 +50,13 @@ class Gather():
 
                     # Формируем сообщение
                     message = (
-                        f"Консультація на {data_time} до спеціаліста {user_login}, за адресою: {appointment_address}.\n"
-                        f"Опис: {schedule_desc}."
-                        +"\n"+text_dashboard_booking_paymon_link.format(paymon_link=paymon_link)
-                        if paymon_link else ""
+                            f"Консультація на {data_time} до спеціаліста {user_login}, за адресою: {appointment_address}.\n"
+                            f"Опис: {schedule_desc}."
+                            + (
+                                "\n" + text_dashboard_booking_paymon_link.format(paymon_link=paymon_link)
+                                if paymon_link
+                                else ""
+                            )
                     )
                     messages.append(message)
 

@@ -247,7 +247,7 @@ def setup(bot):
                     return [json.dumps(patient), int(patient['patientID'])]
         patient, patient_id  = await get_patient(call.data)
         r.hset(f'user{call.from_user.id}', 'choice_patient', patient)
-        document_list = await sync_to_async(get_patient_documents)(int(patient['patientID']))
+        document_list = await sync_to_async(get_patient_documents)(int(patient_id))
         if len(document_list["documentList"]) == 0:
             msg_document_list = text_of_messages.text_dashboard_no_doc_found
         else:

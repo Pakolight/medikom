@@ -247,7 +247,7 @@ def setup(bot):
                     return [json.dumps(patient), int(patient['patientID'])]
         patient, patient_id  = await get_patient(call.data)
         r.hset(f'user{call.from_user.id}', 'choice_patient', patient)
-        document_list = await sync_to_async(get_patient_documents)(13263)
+        document_list = await sync_to_async(get_patient_documents)(int(patient['patientID']))
         if len(document_list["documentList"]) == 0:
             msg_document_list = text_of_messages.text_dashboard_no_doc_found
         else:
@@ -362,36 +362,36 @@ def setup(bot):
             is_empty = all(not item[next(iter(item))]['scheduleList'] for item in schedules)
             if not is_empty:
                 patient_id = next(iter(next(iter(schedules)).keys())).split("_")[1]
-                # debt_data = await sync_to_async(get_patient_debt)(patient_id)
+                debt_data = await sync_to_async(get_patient_debt)(patient_id)
                 #Testing wit face data
-                debt_data = patient_debt = {
-                                            "patientDebt": [
-                                                {
-                                                    "bookingID": 6983224,
-                                                    "bookingName": "Удаление дивертикула мочевого пузыря",
-                                                    "bookingActualPaymentValue": 4900.0,
-                                                    "debtBookingValue": 4900.0,
-                                                    "bookingVenueList": "Операційна 1",
-                                                    "bookingUserList": "",
-                                                    "bookingDate": "",
-                                                    "patientName": "",
-                                                    "serviceVatRate": 0.0,
-                                                    "priceCode": "7.2.2"
-                                                },
-                                                {
-                                                    "bookingID": 1070,
-                                                    "bookingName": "Стентирование мочеточника",
-                                                    "bookingActualPaymentValue": 5000.0,
-                                                    "debtBookingValue": 5000.0,
-                                                    "bookingVenueList": "Операційна 1",
-                                                    "bookingUserList": "",
-                                                    "bookingDate": "",
-                                                    "patientName": "",
-                                                    "serviceVatRate": 0.0,
-                                                    "priceCode": "7.2.0"
-                                                }
-                                            ]
-                                        }
+                # debt_data = patient_debt = {
+                #                             "patientDebt": [
+                #                                 {
+                #                                     "bookingID": 6983224,
+                #                                     "bookingName": "Удаление дивертикула мочевого пузыря",
+                #                                     "bookingActualPaymentValue": 4900.0,
+                #                                     "debtBookingValue": 4900.0,
+                #                                     "bookingVenueList": "Операційна 1",
+                #                                     "bookingUserList": "",
+                #                                     "bookingDate": "",
+                #                                     "patientName": "",
+                #                                     "serviceVatRate": 0.0,
+                #                                     "priceCode": "7.2.2"
+                #                                 },
+                #                                 {
+                #                                     "bookingID": 1070,
+                #                                     "bookingName": "Стентирование мочеточника",
+                #                                     "bookingActualPaymentValue": 5000.0,
+                #                                     "debtBookingValue": 5000.0,
+                #                                     "bookingVenueList": "Операційна 1",
+                #                                     "bookingUserList": "",
+                #                                     "bookingDate": "",
+                #                                     "patientName": "",
+                #                                     "serviceVatRate": 0.0,
+                #                                     "priceCode": "7.2.0"
+                #                                 }
+                #                             ]
+                #                         }
 
 
                 message = await data_gather.Gather().get_schedules_previous_text(schedules, debt_data)

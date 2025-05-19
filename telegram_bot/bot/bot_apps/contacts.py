@@ -155,10 +155,12 @@ def setup(bot):
                     keyboard = KB(resize_keyboard=True, row_width=1)
                     btn_1 = RB(text=buttons.dashboard_schedules, )
                     btn_2 = RB(text=buttons.dashboard_documents, )
-                    btn_3 = RB(text=buttons.cancel, )  # 'Відмінити
+                    btn_3 = RB(text=buttons.dashboard_debt, )
+                    btn_4 = RB(text=buttons.cancel, )  # 'Відмінити
                     keyboard.row(btn_1, )
                     keyboard.row(btn_2, )
                     keyboard.row(btn_3, )
+                    keyboard.row(btn_4, )
 
                     await bot.delete_state(self.from_user.id, self.chat.id)
                     await bot.send_message(self.chat.id, text_of_messages.text_dashboard_main_page, parse_mode="Markdown", reply_markup=keyboard, )

@@ -38,6 +38,8 @@ from telegram_bot.bot.keyboards_manager import CreateButton
 from telegram_bot.bot.services.utils import calculate_age
 from telegram_bot.bot.services.elecs_utils.eleks_patient_debt import get_patient_debt
 from telegram_bot.bot.services.utils import get_payment_link_from_debt
+from telegram_bot.bot.services.easypay.create_order import create_order
+
 
 from Medikom.settings import GROUP_APPOINTMENTS
 from Medikom.settings import DEBUG
@@ -128,6 +130,109 @@ def setup(bot):
                 keyboard.row(btn_1, )
                 await bot.send_message(self.chat.id, text_of_messages.text_dashboard_no_doc_found, parse_mode="Markdown",
                                        reply_markup=keyboard, )
+
+    @logger.catch
+    @bot.message_handler(func=lambda msg: msg.text in {buttons.dashboard_debt, })
+    async def dashboard_debt(self):
+        r.hset(f"user{self.from_user.id}", 'previous step', 'dashboard')
+        user = await sync_to_async(UsersBot.objects.get)(from_user_id=self.from_user.id)
+        if user.ban:
+            message_id = await RedisStoreg().get_message_to_dellet(self.from_user.id)
+            if message_id:
+                await bot.delete_message(self.chat.id, message_id)
+            else:
+                logger.warning("Message identifier for deletion not found.")
+
+            await bot.send_message(self.chat.id,
+                                   text_of_messages.pg_1_2_ban)  # "Вибачте ваш акаунт було заблоковано Адміністрацією"
+        else:
+            patients = json.loads(await RedisStoreg().get_user_detail(self.from_user.id, "patients"))
+            if patients:
+                # List to store payment data
+                payment_data = []
+
+                # Process each patient
+                for patient in patients:
+                    patient_id = patient['patientID']
+                    patient_name = patient['patientName']
+
+                    # Get patient debt information
+                    try:
+                        debt_data = await sync_to_async(get_patient_debt)(patient_id)
+                    except Exception as e:
+                        logger.error(f"Error getting debt data for patient {patient_name}: {e}")
+                        debt_data = None
+
+                    # If debt data exists and contains debt items
+                    if debt_data and 'patientDebt' in debt_data and debt_data['patientDebt']:
+                        # Process each debt item
+                        for debt_item in debt_data['patientDebt']:
+                            # Check if required fields exist
+                            if 'bookingID' not in debt_item or 'bookingName' not in debt_item or 'bookingActualPaymentValue' not in debt_item:
+                                logger.error(f"Missing required fields in debt item for patient {patient_name}")
+                                continue
+
+                            booking_id = debt_item['bookingID']
+                            booking_name = debt_item['bookingName']
+                            # Use empty string if bookingDate is not present
+                            booking_date = debt_item.get('bookingDate', '')
+                            amount = debt_item['bookingActualPaymentValue']
+
+                            # Create description for payment
+                            description = f"{booking_name} {booking_date}".strip()
+
+                            # Generate payment link
+                            try:
+                                payment_link = await sync_to_async(create_order)(
+                                    order_id=booking_id,
+                                    amount=amount,
+                                    description=description
+                                )
+
+                                # Add payment data to the list
+                                payment_data.append({
+                                    'patient_name': patient_name,
+                                    'booking_name': booking_name,
+                                    'booking_date': booking_date,
+                                    'payment_link': payment_link
+                                })
+                            except Exception as e:
+                                logger.error(f"Error creating payment order for patient {patient_name}, booking {booking_id}: {e}")
+
+                # Format the message using the new method
+                message = await Gather().format_payment_links_message(payment_data)
+
+                # Create keyboard
+                keyboard = KB(resize_keyboard=True, row_width=1)
+                btn_1 = RB(text=buttons.previous_button_dashboard)
+                keyboard.row(btn_1)
+
+                # Send message with payment links
+                message_to_delete = await bot.send_message(
+                    self.chat.id,
+                    message,
+                    parse_mode="HTML",
+                    reply_markup=keyboard,
+                    disable_web_page_preview=True
+                )
+
+                await RedisStoreg().save_message_to_dellet(self.from_user.id, message_to_delete.id)
+            else:
+                # No patients found
+                keyboard = KB(resize_keyboard=True, row_width=1)
+                btn_1 = RB(text=buttons.previous_button_dashboard)
+                keyboard.row(btn_1)
+
+                message_to_delete = await bot.send_message(
+                    self.chat.id,
+                    text_of_messages.text_dashboard_no_patients_found,
+                    parse_mode="HTML",
+                    reply_markup=keyboard
+                )
+
+                await RedisStoreg().save_message_to_dellet(self.from_user.id, message_to_delete.id)
+
+
 
     @bot.callback_query_handler(func=lambda call: True, state=MyStates.dashboard_choice_patient)
     @logger.catch

@@ -4,7 +4,8 @@ from loguru import logger
 import re
 from datetime import datetime
 from telegram_bot.bot.text_of_messages import (text_reminder, text_dashboard_booking_details,
-                                               text_dashboard_booking_paymon_link, text_dashboard_booking_paymon_status_payed)
+                                               text_dashboard_booking_paymon_link, text_dashboard_booking_paymon_status_payed,
+                                               text_dashboard_debt_links_header, text_dashboard_no_debt_found)
 
 from telegram_bot.bot.link_to_user import GetLink
 from telegram_bot.bot.redis_manager import RedisStoreg
@@ -107,6 +108,55 @@ class Gather():
                                             booking_name=booking['bookingName'], booking_payment_value=booking['bookingServicePriceValue'], paymon_link=paymon_link)
                         + text_dashboard_booking_paymon_link.format(paymon_link=paymon_link) if paymon_link else "")
         return text_message
+
+    async def format_payment_links_message(self, payment_data):
+        """
+        Format payment links message according to the specified format.
+
+        Args:
+            payment_data: A list of dictionaries containing payment information.
+                Each dictionary should have the following keys:
+                - patient_name: The name of the patient
+                - booking_name: The name of the booking
+                - booking_date: The date of the booking
+                - payment_link: The payment link
+
+        Returns:
+            A formatted message string.
+        """
+        if not payment_data:
+            return text_dashboard_no_debt_found
+
+        message = text_dashboard_debt_links_header
+
+        for i, item in enumerate(payment_data, 1):
+            patient_name = item.get('patient_name', 'Невідомий пацієнт')
+            booking_name = item.get('booking_name', 'Невідома послуга')
+            booking_date = item.get('booking_date', '')
+            payment_link = item.get('payment_link', '')
+
+            # Format the date if it's not empty
+            if booking_date:
+                try:
+                    # Try to parse and format the date
+                    date_obj = datetime.strptime(booking_date, '%Y-%m-%dT%H:%M:%S.%f')
+                    booking_date = date_obj.strftime('%d.%m.%Y %H:%M')
+                except ValueError:
+                    try:
+                        # Try without milliseconds
+                        date_obj = datetime.strptime(booking_date, '%Y-%m-%dT%H:%M:%S')
+                        booking_date = date_obj.strftime('%d.%m.%Y %H:%M')
+                    except ValueError:
+                        # Keep the original if parsing fails
+                        pass
+
+            message += f"\n\n{i}. {patient_name}\n{booking_name}\n{booking_date}\n"
+            if payment_link:
+                message += f"<a href='{payment_link}'>Оплатити</a>"
+            else:
+                message += "Посилання на оплату відсутнє"
+
+        return message
 
 
     async def get_key_by_value(self, target_number, cabinets):
@@ -503,5 +553,3 @@ class Gather_sended():
                f"Ім'я в телеграм: @{username}\n"
 
         return text
-
-

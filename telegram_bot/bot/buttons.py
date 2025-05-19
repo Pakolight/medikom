@@ -10,6 +10,7 @@ another: str = 'Інше'
 #dashboard
 dashboard_schedules = "Ваші записи"
 dashboard_schedules_previous = "Ваші минулі записи"
+dashboard_debt = "Заборгованість"
 dashboard_documents = "Мої документи"
 dashboard_schedule_cancel = "Відмінити запис"
 dashboard_initialize_chat = "Задати питання"

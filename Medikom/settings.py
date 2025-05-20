@@ -23,7 +23,11 @@ DEBUG = True
 if DEBUG:
     ALLOWED_HOSTS = ['127.0.0.1', 'localhost']
 else:
-    ALLOWED_HOSTS = ['medikom-app-600e0dc29eee.herokuapp.com']
+    ALLOWED_HOSTS = [
+        '127.0.0.1',
+        'localhost',
+        '16.171.91.15',  # <-- Ваш публичный IP
+    ]
 
 
 # Application definition
@@ -163,7 +167,7 @@ DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
 if DEBUG:
     SITE_URL = 'http://localhost:8000'
 else:
-    SITE_URL = 'https://medikom-app-600e0dc29eee.herokuapp.com'
+    SITE_URL = env('SITE_URL', )
 
 
 #TelegramBot
@@ -194,8 +198,11 @@ if DEBUG:
     CORS_ALLOW_ALL_ORIGINS = True
 else:
     CORS_ALLOWED_ORIGINS = [
-        "https://medikom-web-2b5bff6d5279.herokuapp.com",
+        "http://16.171.91.15",
+        # можно добавить и другие источники,
+        # например, http://localhost:3000, если нужно.
     ]
+
 # ELEKS credentials fo connection
 DOCTOR_ELEKS = {
     'INSTALLATION_GUID' : env('INSTALLATION_GUID', ),

@@ -62,9 +62,9 @@ async def main():
             "chat_id": GROUP_LOG
         }
 
-        if not DEBUG:
-            handler = NotificationHandler("telegram", defaults=params)
-            logger.add(handler, level="ERROR")
+        # if not DEBUG:
+        #     handler = NotificationHandler("telegram", defaults=params)
+        #     logger.add(handler, level="ERROR")
 
         # Инициализируем приложения
         for app in BOT_INSTALLED_APPS:

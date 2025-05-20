@@ -3,14 +3,13 @@ import calendar
 import redis
 import environ
 import secrets
-import re
 from datetime import datetime
 from telegram_bot.bot.link_to_user import GetLink
 from telegram_bot.bot.services.get_last_user_card import get_latest_record
-from telegram_bot.bot.redis_manager import RedisStoreg
 from telegram_bot.bot.services.data_time_bot import DateTimeBot
 from telegram_bot.bot.services.utils import get_user_short_name
 from Medikom.settings import DEBUG
+from Medikom.settings import SITE_URL
 
 from asgiref.sync import sync_to_async
 
@@ -185,7 +184,7 @@ class CreateButton():
         phone = await RedisStoreg().get_user_detail(user_id, "phone_telega")
         username = await RedisStoreg().get_user_detail(user_id, "username")
         link = GetLink().create_link(phone, username)
-        chat_history = f"https://medikom-app-600e0dc29eee.herokuapp.com/chats/?model={types_of_reference}&id={chat_uuid}"
+        chat_history = f"{SITE_URL}/chats/?model={types_of_reference}&id={chat_uuid}"
         edit_schedule_id = await RedisStoreg().get_user_detail(user_id, "edit_schedule_id")
 
         async def get_keyboard(status,):
@@ -358,7 +357,7 @@ class CreateButton():
         latest_record = await get_latest_record(user_id)
         types_of_reference = latest_record[2]
         chat_uuid = latest_record[0].id
-        chat_history = f"https://medikom-app-600e0dc29eee.herokuapp.com/chats/?model={types_of_reference}&id={chat_uuid}"
+        chat_history = f"{SITE_URL}/chats/?model={types_of_reference}&id={chat_uuid}"
 
         connection_date = json.dumps({
                                         "user_id": user_id,

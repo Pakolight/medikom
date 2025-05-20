@@ -25,7 +25,7 @@ BACK_URL         = 'https://t.me/medikom_official_bot'
 # This ensures that the URL is dynamically determined based on the environment
 # (local development vs. production)
 def get_failed_url():
-    return f'{SITE_URL}/ru/failed'
+    return f'{SITE_URL}/failed'
 
 
 def create_order(order_id: str, amount: float, description: str = "Telegram") -> str:
@@ -43,7 +43,7 @@ def create_order(order_id: str, amount: float, description: str = "Telegram") ->
     page_id = session_data['pageId']
     # Build the success URL using SITE_URL from settings
     # This ensures that the URL is dynamically determined based on the environment
-    SUCCESS_URL = f'{SITE_URL}/ru/success/'
+    SUCCESS_URL = f'{SITE_URL}/success/'
     logger.debug(SUCCESS_URL)
 
     # Build the notify URL using Django's reverse function and SITE_URL from settings

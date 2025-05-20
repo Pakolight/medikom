@@ -14,6 +14,13 @@ def indexReact(request):
 def success(request, ):
     return render(request, 'succes.html')
 
+def failed(request, ):
+    return render(request, 'failed.html')
+
+def error(request, ):
+    return render(request, '404.html')
+
+
 def chat(request):
 
     def get_records_based_on_model_type(model_type, id):

@@ -1,3 +1,12 @@
+# import os, sys
+# # путь к корню вашего проекта
+# BASE_DIR = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+# sys.path.insert(0, BASE_DIR)
+#
+# os.environ.setdefault('DJANGO_SETTINGS_MODULE', 'Medikom.settings')
+# import django
+# django.setup()
+
 import django
 
 import os

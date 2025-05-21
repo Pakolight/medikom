@@ -21,7 +21,7 @@ from telegram_bot.bot.services.utils import get_payment_link_from_debt
 
 
 class Gather():
-    async def get_schedules_previous_text(self, schedule_list, debt_data:list):
+    async def get_schedules_previous_text(self, schedule_list, debt_data:list, user_id:str):
         messages = []
 
         for specialist_data in schedule_list:
@@ -34,7 +34,7 @@ class Gather():
                     user_login = schedule.get('userLogin', 'Спеціаліст не вказаний')
                     venue_id = schedule.get('venueID', 0)
                     booking_id = schedule.get('scheduleID', )
-                    paymon_link = await get_payment_link_from_debt(booking_id, debt_data)
+                    paymon_link = await get_payment_link_from_debt(booking_id, debt_data, user_id)
                     # Форматируем дату
                     try:
                         data_time = DateTimeBot().chat_date_string(schedule_start_time)

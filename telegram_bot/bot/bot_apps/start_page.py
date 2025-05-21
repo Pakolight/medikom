@@ -118,15 +118,6 @@ def setup(bot):
                 full_name=self.from_user.full_name or '',
             )
             await send_massage(self.from_user.id)
-    @bot.message_handler(commands=["pay"])
-    async def pay(self):
-
-        schedule_id = 1212
-        service_price = 10.5
-
-        payment_description = "Тестовий платіж"
-        created_order = await sync_to_async(create_order)(str(schedule_id), service_price, payment_description, )
-        logger.debug(created_order)
 
     @bot.message_handler(func=lambda msg: msg.text in {"Головне меню", buttons.cancel})
     @bot.message_handler(commands=["start", ], )

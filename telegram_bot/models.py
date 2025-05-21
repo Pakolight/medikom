@@ -119,3 +119,23 @@ class Intervention(models.Model):
 
 
 
+
+
+class PaymentResult(models.Model):
+    order_id = models.CharField(max_length=255, verbose_name="Order ID from payment system", unique=True)
+    status = models.CharField(max_length=50, verbose_name="Payment status")
+    amount = models.DecimalField(max_digits=10, decimal_places=2, verbose_name="Payment amount", null=True, blank=True)
+    transaction_id = models.CharField(max_length=255, verbose_name="Transaction ID", null=True, blank=True)
+    payment_date = models.DateTimeField(verbose_name="Payment date", null=True, blank=True)
+    description = models.TextField(verbose_name="Payment description", null=True, blank=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+    
+    class Meta:
+        verbose_name = "Payment Result"
+        verbose_name_plural = "Payment Results"
+        
+    def __str__(self):
+        return f"Payment {self.order_id} - {self.status}"
+
+

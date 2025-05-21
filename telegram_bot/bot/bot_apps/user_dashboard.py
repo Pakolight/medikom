@@ -20,6 +20,7 @@ from telebot.asyncio_handler_backends import State, StatesGroup, ContinueHandlin
 
 from telegram_bot.models import UsersBot
 from telegram_bot.models import Appointments
+from telegram_bot.models import PaymentResult
 import telegram_bot.bot.text_of_messages as text_of_messages
 import telegram_bot.bot.buttons as buttons
 from telegram_bot.bot.redis_manager import RedisStoreg
@@ -178,13 +179,29 @@ def setup(bot):
                             booking_date = debt_item.get('bookingDate', '')
                             amount = debt_item['bookingActualPaymentValue']
 
+                            # Check if payment already exists with status PRC or PYD
+                            order_id_pattern = f"{booking_id}_{self.from_user.id}"
+                            try:
+                                # Check for existing payment with partial match on order_id
+                                payment_exists = await sync_to_async(lambda: PaymentResult.objects.filter(
+                                    order_id__startswith=order_id_pattern,
+                                    status__in=["PRC", "PYD"]
+                                ).exists())()
+
+                                if payment_exists:
+                                    logger.info(f"Payment already exists for booking {booking_id}, user {self.from_user.id}. Skipping.")
+                                    continue
+                            except Exception as e:
+                                logger.error(f"Error checking existing payment for booking {booking_id}: {e}")
+                                # Continue with creating payment if check fails
+
                             # Create description for payment
                             description = f"{booking_name} {booking_date}".strip()
 
                             # Generate payment link
                             try:
                                 payment_link = await sync_to_async(create_order)(
-                                    order_id=booking_id,
+                                    order_id=f'{booking_id}_{self.from_user.id}',
                                     amount=amount,
                                     description=description
                                 )
@@ -394,7 +411,7 @@ def setup(bot):
                 #                         }
 
 
-                message = await data_gather.Gather().get_schedules_previous_text(schedules, debt_data)
+                message = await data_gather.Gather().get_schedules_previous_text(schedules, debt_data, str(self.from_user.id))
             else:
                 message = text_of_messages.text_dashboard_list_sch_prv_not_found
 

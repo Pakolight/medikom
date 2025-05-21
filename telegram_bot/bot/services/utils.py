@@ -35,7 +35,7 @@ async def clean_chat(user_id ,chat_id, bot):
     else:
         logger.warning("Message identifier for deletion not found.")
 
-async def get_payment_link_from_debt(booking_id: int | str, debt_data: dict) -> Optional[str]:
+async def get_payment_link_from_debt(booking_id: int | str, debt_data: dict, user_id: str) -> Optional[str]:
     """
     Returns the payment reference for a given booking_id from the patient’s debt structure.
     If no matching record is found, returns None.
@@ -50,7 +50,7 @@ async def get_payment_link_from_debt(booking_id: int | str, debt_data: dict) -> 
     debt_record = find_debt_record_by_booking_id(debt_data.get('patientDebt', []), booking_id)
     if debt_record:
         return await sync_to_async(create_order)(
-            str(booking_id),
+            f'{booking_id}_{user_id}',
             debt_record["bookingActualPaymentValue"],
             debt_record["bookingName"],
         )

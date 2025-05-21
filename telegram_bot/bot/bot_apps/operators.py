@@ -27,7 +27,6 @@ from Medikom.settings import GROUP_HOSPITALIZATION, GROUP_APPOINTMENTS, GROUP_AI
 from telegram_bot.bot.services.setter_scheduler_from_eleks import set_messages
 from telegram_bot.bot.services.elecs_utils.eleks_schedules import (get_patient_schedule,
                                                                    create_appointment)
-from telegram_bot.bot.services.easypay.create_order import create_order
 from telegram_bot.bot.services.elecs_utils.eleks_schedules import get_schedule_booking_details
 
 import environ

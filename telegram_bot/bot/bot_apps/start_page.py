@@ -51,8 +51,8 @@ def setup(bot):
     async def admin(self):
         if self.from_user.id in admins:
             inline_keyboard = InlineKeyboardMarkup(row_width=1)
-            inline_button1 = InlineKeyboardButton(buttons.admin_link_2, url=f"{SITE_URL}/admin/")
-            inline_button2 = InlineKeyboardButton(buttons.admin_link_1, url=f"{SITE_URL}/")
+            inline_button1 = InlineKeyboardButton(buttons.admin_link_2, url=f"{SITE_URL}/medikom/admin/")
+            inline_button2 = InlineKeyboardButton(buttons.admin_link_1, url=f"{SITE_URL}/admin/")
             inline_keyboard.add(inline_button1, inline_button2)
             await bot.delete_state(self.from_user.id, self.chat.id)
             await bot.send_message(self.chat.id, text_of_messages.admin, parse_mode="Markdown",

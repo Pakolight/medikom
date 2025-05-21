@@ -5,6 +5,8 @@ import json
 import hashlib
 import base64
 from typing import Optional
+import random
+
 
 from django.urls import reverse
 from Medikom.settings import EASYPAY_CREDENTIALS, SITE_URL
@@ -48,13 +50,13 @@ def create_order(order_id: str, amount: float, description: str = "Telegram") ->
 
     # Build the notify URL using Django's reverse function and SITE_URL from settings
     # This ensures that the URL is dynamically determined based on the environment
-    notify_url = f"{SITE_URL}{reverse('notify')}"
+    notify_url = f"{SITE_URL}{reverse('notify')}/"
 
     # Build the order payload with parameters inside order
     payload = {
         "order": {
             "serviceKey": SERVICE_KEY,
-            "orderId":    order_id,
+            "orderId":    f"{order_id}_{random.randint(100, 999)}",
             "description": description,
             "amount":     float(f"{amount:.2f}"),
             "additionalItems": {

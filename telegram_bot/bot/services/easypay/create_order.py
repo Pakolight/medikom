@@ -50,7 +50,7 @@ def create_order(order_id: str, amount: float, description: str = "Telegram") ->
 
     # Build the notify URL using Django's reverse function and SITE_URL from settings
     # This ensures that the URL is dynamically determined based on the environment
-    notify_url = f"{SITE_URL}{reverse('notify')}/"
+    notify_url = f"{SITE_URL}{reverse('notify')}"
 
     # Build the order payload with parameters inside order
     payload = {

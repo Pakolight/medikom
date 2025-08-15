@@ -48,32 +48,32 @@ class MyStates(StatesGroup):
 
 @logger.catch
 def setup(bot):
+    # @bot.message_handler(func=lambda msg: msg.text in {buttons.call_an_ambulance, }) #'Викликати невідкладну допомогу'
+    # @logger.catch
+    # async def call_an_ambulance(self):
+    #     r.set(f'state{self.from_user.id}', 'aid')
+    #
+    #     user = await sync_to_async(UsersBot.objects.get)(from_user_id=self.from_user.id)
+    #     if user.ban:
+    #         await bot.send_message(self.chat.id, text_of_messages.pg_1_2_ban) # "Вибачте ваш акаунт було заблоковано Адміністрацією"
+    #     else:
+    #         keyboard = KB(resize_keyboard=True, row_width=1)
+    #         btn_1 = RB(text=buttons.for_a_child)  # 'Для дитини'
+    #         btn_2 = RB(text=buttons.for_an_adult)  # 'Для дорослого'
+    #         btn_3 = RB(text=buttons.cancel)  # 'Відмінити'
+    #
+    #         keyboard.row(btn_1, )
+    #         keyboard.row(btn_2, )
+    #         keyboard.row(btn_3, )
+    #         r.delete(f'user{self.from_user.id}')
+    #         await bot.delete_state(self.from_user.id, self.chat.id)
+    #         await bot.send_message(self.chat.id, text_of_messages.pg_3_0_aid_call, parse_mode="Markdown",
+    #                                reply_markup=keyboard, )
+
     @bot.message_handler(func=lambda msg: msg.text in {buttons.call_an_ambulance, }) #'Викликати невідкладну допомогу'
     @logger.catch
-    async def call_an_ambulance(self):
-        r.set(f'state{self.from_user.id}', 'aid')
-
-        user = await sync_to_async(UsersBot.objects.get)(from_user_id=self.from_user.id)
-        if user.ban:
-            await bot.send_message(self.chat.id, text_of_messages.pg_1_2_ban) # "Вибачте ваш акаунт було заблоковано Адміністрацією"
-        else:
-            keyboard = KB(resize_keyboard=True, row_width=1)
-            btn_1 = RB(text=buttons.for_a_child)  # 'Для дитини'
-            btn_2 = RB(text=buttons.for_an_adult)  # 'Для дорослого'
-            btn_3 = RB(text=buttons.cancel)  # 'Відмінити'
-
-            keyboard.row(btn_1, )
-            keyboard.row(btn_2, )
-            keyboard.row(btn_3, )
-            r.delete(f'user{self.from_user.id}')
-            await bot.delete_state(self.from_user.id, self.chat.id)
-            await bot.send_message(self.chat.id, text_of_messages.pg_3_0_aid_call, parse_mode="Markdown",
-                                   reply_markup=keyboard, )
-
-    @bot.message_handler(func=lambda msg: msg.text in {buttons.for_a_child, buttons.for_an_adult, })
-    @logger.catch
     async def for_a_child(self):
-        r.hset(f'user{self.from_user.id}', 'type_aid', self.text)
+        r.hset(f'user{self.from_user.id}', 'type_aid', "_")
         keyboard = KB(resize_keyboard=True, row_width=1)
         btn_1 = RB(text=buttons.cancel)
         keyboard.row(btn_1, )
@@ -99,36 +99,36 @@ def setup(bot):
         await bot.send_message(self.chat.id, text_of_messages.pg_3_0_SURE,
                                parse_mode="Markdown", reply_markup=keyboard, )
 
-        @bot.message_handler(content_types=['location'])
-        @logger.catch
-        async def add_address(self):
-            gather = data_gather.Gather()
-            location_linc = f'https://www.google.com/maps?q={self.location.latitude},{self.location.longitude}'
-            r.hset(f'user{self.from_user.id}', 'location', location_linc)
-            r.hset(f'user{self.from_user.id}', 'type_location', "Auto")
-            r.hset(f'user{self.from_user.id}', 'types_of_reference', "aid")
-            user_id = self.from_user.id
+    @bot.message_handler(content_types=['location'])
+    @logger.catch
+    async def add_address(self):
+        gather = data_gather.Gather()
+        location_linc = f'https://www.google.com/maps?q={self.location.latitude},{self.location.longitude}'
+        r.hset(f'user{self.from_user.id}', 'location', location_linc)
+        r.hset(f'user{self.from_user.id}', 'type_location', "Auto")
+        r.hset(f'user{self.from_user.id}', 'types_of_reference', "aid")
+        user_id = self.from_user.id
 
-            massage_user = await RedisStoreg().get_user_detail(user_id, "index_message")
+        massage_user = await RedisStoreg().get_user_detail(user_id, "index_message")
 
-            status = await gather.status(await RedisStoreg().get_user_detail(user_id, "status_coll"),
-                                         await RedisStoreg().get_details_call(user_id, ))
-            card_user = await gather.gather_data_for_group(await RedisStoreg().get_details_call(user_id, ), status)
-            comands = await CreateButton().command_keyboard(user_id)
+        status = await gather.status(await RedisStoreg().get_user_detail(user_id, "status_coll"),
+                                     await RedisStoreg().get_details_call(user_id, ))
+        card_user = await gather.gather_data_for_group(await RedisStoreg().get_details_call(user_id, ), status)
+        comands = await CreateButton().command_keyboard(user_id)
 
-            await bot.edit_message_text(chat_id=GROUP_AID_CALL, message_id=massage_user,
-                                        text=f"{card_user}", reply_markup=comands,
-                                        parse_mode="HTML")
+        await bot.edit_message_text(chat_id=GROUP_AID_CALL, message_id=massage_user,
+                                    text=f"{card_user}", reply_markup=comands,
+                                    parse_mode="HTML")
 
 
-            keyboard = KB(resize_keyboard=True, row_width=1)
-            btn_1 = RB(text=buttons.cancel)
-            keyboard.row(btn_1, )
+        keyboard = KB(resize_keyboard=True, row_width=1)
+        btn_1 = RB(text=buttons.cancel)
+        keyboard.row(btn_1, )
 
-            await bot.delete_state(self.from_user.id, self.chat.id)
-            await bot.set_state(self.from_user.id, MyStates.short_list, self.chat.id)
-            await bot.send_message(self.chat.id, text_of_messages.pg_3_9_2_short_list,
-                                   reply_markup=keyboard)
+        await bot.delete_state(self.from_user.id, self.chat.id)
+        await bot.set_state(self.from_user.id, MyStates.short_list, self.chat.id)
+        await bot.send_message(self.chat.id, text_of_messages.pg_3_9_2_short_list,
+                               reply_markup=keyboard)
 
     @bot.message_handler(state=MyStates.short_list)
     @bot.message_handler(func=lambda msg: msg.text in {buttons.no_need, })
@@ -582,7 +582,7 @@ def setup(bot):
         'enter_address': enter_address,
         'discription_children_child': discription_children_child,
         'for_a_child': for_a_child,
-        'call_an_ambulance': call_an_ambulance,
+        # 'call_an_ambulance': call_an_ambulance,
         'add_additional_number': add_additional_number,
         'spare_phone': spare_phone,
         'verify': verify,

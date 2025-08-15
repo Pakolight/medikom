@@ -282,33 +282,54 @@ def setup(bot):
         set_msg_to_delete = False
         warning_msg = False
         request_count = 0
-        for part in parts:
-            if request_count < 10:
-                if len(buffer) + len(part) + len(split_pattern) <= max_length:
-                    if buffer:
-                        buffer += split_pattern
-                    buffer += part
-                else:
-                    message_to_delete = await bot.send_message(call.message.chat.id, buffer,
-                                           parse_mode="HTML",
-                                           reply_markup=keyboard, )
-                    buffer = part
-                    request_count = request_count + 1
-                if buffer:
-                    message_to_delete = await bot.send_message(call.message.chat.id, buffer,
-                                           parse_mode="HTML",
-                                           reply_markup=keyboard, )
-                    request_count = request_count + 1
 
-                if not set_msg_to_delete:
-                    await RedisStoreg().save_message_to_dellet(call.from_user.id, message_to_delete.id)
-                    set_msg_to_delete = True
-            else:
-                if not warning:
+        # Process parts in groups of 10
+        for i, part in enumerate(parts):
+            # Check if we've already sent 10 messages
+            if request_count >= 10:
+                if not warning_msg:
                     await bot.send_message(call.message.chat.id, text_of_messages.text_dashboard_docs_limit,
                                            parse_mode="HTML",
                                            reply_markup=keyboard, )
                     warning_msg = True
+                break
+
+            # Add part to buffer if it fits
+            if len(buffer) + len(part) + (len(split_pattern) if buffer else 0) <= max_length:
+                if buffer:
+                    buffer += split_pattern
+                buffer += part
+
+                # If this is the last part or buffer is getting too large, send it
+                if i == len(parts) - 1 or len(buffer) > max_length / 2:
+                    message_to_delete = await bot.send_message(call.message.chat.id, buffer,
+                                               parse_mode="HTML",
+                                               reply_markup=keyboard, )
+                    buffer = ""
+                    request_count += 1
+
+                    if not set_msg_to_delete:
+                        await RedisStoreg().save_message_to_dellet(call.from_user.id, message_to_delete.id)
+                        set_msg_to_delete = True
+            else:
+                # Current buffer is full, send it and start a new one with current part
+                message_to_delete = await bot.send_message(call.message.chat.id, buffer,
+                                           parse_mode="HTML",
+                                           reply_markup=keyboard, )
+                buffer = part
+                request_count += 1
+
+                if not set_msg_to_delete:
+                    await RedisStoreg().save_message_to_dellet(call.from_user.id, message_to_delete.id)
+                    set_msg_to_delete = True
+
+                # If this is the last part, send the remaining buffer
+                if i == len(parts) - 1 and buffer and request_count < 10:
+                    message_to_delete = await bot.send_message(call.message.chat.id, buffer,
+                                               parse_mode="HTML",
+                                               reply_markup=keyboard, )
+                    buffer = ""
+                    request_count += 1
 
 
     @bot.message_handler(func=lambda msg: msg.text in {buttons.dashboard_schedules, })
@@ -332,7 +353,7 @@ def setup(bot):
             await set_messages(schedules, int(self.from_user.id), user )
 
             inline_keyboard = await CreateButton().create_schedules_keyboard(schedules,)
-            is_empty = len(inline_keyboard.keyboard) == 0
+            is_empty = inline_keyboard is None or len(inline_keyboard.keyboard) == 0
 
             keyboard = KB(resize_keyboard=True, row_width=1)
             btn_1 = RB(text=buttons.dashboard_schedules_previous)
@@ -475,33 +496,54 @@ def setup(bot):
         set_msg_to_delete = False
         warning_msg = False
         request_count = 0
-        for part in parts:
-            if request_count < 10:
-                if len(buffer) + len(part) + len(split_pattern) <= max_length:
-                    if buffer:
-                        buffer += split_pattern
-                    buffer += part
-                else:
-                    message_to_delete = await bot.send_message(call.message.chat.id, buffer,
-                                                               parse_mode="HTML",
-                                                               reply_markup=keyboard, )
-                    buffer = part
-                    request_count = request_count + 1
-                if buffer:
-                    message_to_delete = await bot.send_message(call.message.chat.id, buffer,
-                                                               parse_mode="HTML",
-                                                               reply_markup=keyboard, )
-                    request_count = request_count + 1
 
-                if not set_msg_to_delete:
-                    await RedisStoreg().save_message_to_dellet(call.from_user.id, message_to_delete.id)
-                    set_msg_to_delete = True
-            else:
-                if not warning:
+        # Process parts in groups of 10
+        for i, part in enumerate(parts):
+            # Check if we've already sent 10 messages
+            if request_count >= 10:
+                if not warning_msg:
                     await bot.send_message(call.message.chat.id, text_of_messages.text_dashboard_docs_limit,
                                            parse_mode="HTML",
                                            reply_markup=keyboard, )
                     warning_msg = True
+                break
+
+            # Add part to buffer if it fits
+            if len(buffer) + len(part) + (len(split_pattern) if buffer else 0) <= max_length:
+                if buffer:
+                    buffer += split_pattern
+                buffer += part
+
+                # If this is the last part or buffer is getting too large, send it
+                if i == len(parts) - 1 or len(buffer) > max_length / 2:
+                    message_to_delete = await bot.send_message(call.message.chat.id, buffer,
+                                               parse_mode="HTML",
+                                               reply_markup=keyboard, )
+                    buffer = ""
+                    request_count += 1
+
+                    if not set_msg_to_delete:
+                        await RedisStoreg().save_message_to_dellet(call.from_user.id, message_to_delete.id)
+                        set_msg_to_delete = True
+            else:
+                # Current buffer is full, send it and start a new one with current part
+                message_to_delete = await bot.send_message(call.message.chat.id, buffer,
+                                           parse_mode="HTML",
+                                           reply_markup=keyboard, )
+                buffer = part
+                request_count += 1
+
+                if not set_msg_to_delete:
+                    await RedisStoreg().save_message_to_dellet(call.from_user.id, message_to_delete.id)
+                    set_msg_to_delete = True
+
+                # If this is the last part, send the remaining buffer
+                if i == len(parts) - 1 and buffer and request_count < 10:
+                    message_to_delete = await bot.send_message(call.message.chat.id, buffer,
+                                               parse_mode="HTML",
+                                               reply_markup=keyboard, )
+                    buffer = ""
+                    request_count += 1
 
 
 

@@ -74,7 +74,20 @@ class Gather():
     async def get_docs_text(self, data):
         messages = []
 
-        for document in data.get("documentList", []):
+        def parse_date(date_str):
+            # Удаляем миллисекунды, если есть
+            if '.' in date_str:
+                date_str = date_str.split('.')[0]
+            return datetime.strptime(date_str, "%Y-%m-%dT%H:%M:%S")
+
+        # Get document list and sort by creation date in descending order (newest first)
+        document_list = data.get("documentList", [])
+        sorted_documents = sorted(
+            document_list,
+            key=lambda x: parse_date(x.get('documentCreationDate')), reverse=True
+        )
+
+        for document in sorted_documents:
             # Получаем и форматируем дату
             creation_date = document.get("documentCreationDate")
             formatted_date = self.parse_date(creation_date) if creation_date else "Невідомо"
@@ -85,7 +98,8 @@ class Gather():
             document_url = document.get("documentUrl", "Посилання відсутнє")
 
             # Укорочение ссылки
-            shortened_url = document_url.split("api/document")[0] + "api/document"
+            # shortened_url = document_url.split("api/document")[0] + "api/document"
+            shortened_url = document_url
 
             # Формирование строки
             message = (
@@ -101,7 +115,7 @@ class Gather():
         start_time = DateTimeBot().chat_date_string(schedule_start_time)
         address = await self.get_key_by_value(int(venue_id), cabinets)
         text_message_remind = text_reminder.format(spz_name=spz_name, start_time=start_time, address=address)
-        text_message_survey = surveys[address]
+        text_message_survey = surveys.get(address, "Дякуємо за візит! Будемо вдячні за ваш відгук.")
         return text_message_remind, text_message_survey
 
     async def get_booking_text(self, booking: dict, patient_name: str,  paymon_link: Optional[str] = None):

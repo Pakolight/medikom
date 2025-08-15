@@ -4,11 +4,11 @@
 call_an_ambulance: str ='Викликати невідкладну допомогу'
 make_an_appointment: str ='Записатися на прийом до лікаря'
 surgery: str = 'Оперативне втручання'
-dashboard: str = 'Ососбистий кабінет'
+dashboard: str = 'Особистий кабінет'
 another: str = 'Інше'
 
 #dashboard
-dashboard_schedules = "Ваші записи"
+dashboard_schedules = "Мої записи"
 dashboard_schedules_previous = "Ваші минулі записи"
 dashboard_debt = "Заборгованість"
 dashboard_documents = "Мої документи"
@@ -49,7 +49,8 @@ none_option ='Немає'
 previous_button = "Назад"
 previous_button_2 = "Hазад"
 previous_button_3 = "Haзад"
-previous_button_dashboard = "Haзад"
+previous_button_4 = "Haзад"
+previous_button_dashboard = "Hазaд"
 
 no_need = "Не потрібно"
 
@@ -231,7 +232,9 @@ thats_right = 'Ні, все вірно'
 # intervention
 intervention = "Оперативне втручання"
 
-contact_to_manager = 'Передати контакт менеджеру'
+# contact_to_manager = 'Передати контакт менеджеру'
+contact_to_manager = 'Так, я погоджуюсь'
+
 
 gynecological_surgery = 'Оперативна гінекологія'
 urology_surgery = 'Оперативна урологія'

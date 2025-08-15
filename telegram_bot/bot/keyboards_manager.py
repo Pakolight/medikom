@@ -92,7 +92,9 @@ class CreateButton():
                         return f"{user_short_name[0]} {user_short_name[1][0]} {user_short_name[2][0]}"
 
                     surname_name, patient_id = patient_name.split('_')
-                    surname, name = surname_name.split(' ')
+                    parts = surname_name.split(' ')
+                    surname = parts[0]
+                    name = ' '.join(parts[1:]) if len(parts) > 1 else ""
                     data_time = DateTimeBot().chat_date_string(slot['scheduleStartTime'])
                     if datetime.fromisoformat(slot['scheduleStartTime']) < datetime.now():
                         continue  # Skip creating a button if the date is in the past
@@ -370,5 +372,3 @@ class CreateButton():
         inline_button3 = InlineKeyboardButton(buttons.contact_with_user, callback_data=connection_date)
         inline_keyboard.add(inline_button3, inline_button_chat)
         return inline_keyboard
-
-

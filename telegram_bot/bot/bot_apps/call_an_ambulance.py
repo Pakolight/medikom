@@ -70,23 +70,25 @@ def setup(bot):
     #         await bot.send_message(self.chat.id, text_of_messages.pg_3_0_aid_call, parse_mode="Markdown",
     #                                reply_markup=keyboard, )
 
-    @bot.message_handler(func=lambda msg: msg.text in {buttons.call_an_ambulance, }) #'Викликати невідкладну допомогу'
+    @bot.message_handler(func=lambda msg: msg.text in {buttons.call_an_ambulance, })
     @logger.catch
     async def for_a_child(self):
-        r.hset(f'user{self.from_user.id}', 'type_aid', "_")
+        r.set(f'state{self.from_user.id}', 'aid')
         keyboard = KB(resize_keyboard=True, row_width=1)
-        btn_1 = RB(text=buttons.cancel)
+        btn_1 = RB(text=buttons.cancel)  # 'Відмінити'
         keyboard.row(btn_1, )
-        await bot.delete_state(self.from_user.id, self.chat.id)
+
         await bot.set_state(self.chat.id, MyStates.discription_aid)
-        await bot.send_message(self.chat.id, text_of_messages.pg_3_9_3_complaying, parse_mode="Markdown",
+        message_to_delite = await bot.send_message(self.chat.id, text_of_messages.pg_3_9_3_complaying, parse_mode="Markdown",
                                reply_markup=keyboard, )
+        await RedisStoreg().save_message_to_dellet(self.from_user.id, message_to_delite.id)
 
 
     @bot.message_handler(state=MyStates.discription_aid)
     @logger.catch
     async def discription_children_child(self):
         r.hset(f'user{self.from_user.id}', 'discription', self.text)
+        r.hset(f'user{self.from_user.id}', 'type_aid', "_")
 
         keyboard = KB(resize_keyboard=True, row_width=1)
         btn_1 = RB(text=buttons.confirm_call, request_contact=True) #'Підтвердити виклик'
@@ -96,8 +98,10 @@ def setup(bot):
         keyboard.row(btn_2, )
 
         await bot.delete_state(self.from_user.id, self.chat.id)
-        await bot.send_message(self.chat.id, text_of_messages.pg_3_0_SURE,
+        await bot.set_state(self.chat.id, MyStates.discription_aid)
+        message_to_delite = await bot.send_message(self.chat.id, text_of_messages.pg_3_0_SURE,
                                parse_mode="Markdown", reply_markup=keyboard, )
+        await RedisStoreg().save_message_to_dellet(self.from_user.id, message_to_delite.id)
 
     @bot.message_handler(content_types=['location'])
     @logger.catch

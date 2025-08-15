@@ -283,7 +283,7 @@ text_dashboard_temporally_no_registration = (f'Вибачте, ви не зар�
 text_dashboard_main_page = "Оберіть що вас цікавить."
 text_dashboard_chose_sch_slot = "Який запис вас цікавить?"
 text_dashboard_list_sch = "Список ваших записів"
-text_dashboard_list_sch_not_found = "У вас немає запланованих записів"
+text_dashboard_list_sch_not_found = "На жаль, актуальних записів по вашій медичній картці не знайдено"
 text_dashboard_list_sch_prv_not_found = "У вас ще немає записів"
 
 text_dashboard_booking_details = ("<b>Пацієнт</b>: {patient_name}\n"

@@ -73,11 +73,11 @@ def setup(bot):
     @bot.message_handler(state=MyStates.intervention_specialist)
     @logger.catch
     async def intervention_specialist(self):
-        if self.text == buttons.previous_button_3:
+        if self.text == buttons.previous_button_4:
             return ContinueHandling()
         else:
             keyboard = KB(resize_keyboard=True, row_width=1)
-            btn_1 = RB(text=buttons.previous_button_3)
+            btn_1 = RB(text=buttons.previous_button_4)
 
             keyboard.row(btn_1, )
 
@@ -98,12 +98,12 @@ def setup(bot):
     @logger.catch
     async def intervention_coments(self):
         user_id = self.from_user.id
-        if self.text == buttons.previous_button_3:
+        if self.text == buttons.previous_button_4:
             return ContinueHandling()
         else:
 
             if self.text != buttons.thats_right:
-                r.hset(f"user{self.from_user.id}", 'previous step', 'appointment_time')
+                # r.hset(f"user{self.from_user.id}", 'previous step', 'appointment_time')
                 r.hset(f"user{self.from_user.id}", 'intervention_coments', self.text)
                 if self.text != '_':
                     r.hset(f"user{self.from_user.id}", 'intervention_coments', self.text)
@@ -135,7 +135,7 @@ def setup(bot):
     @bot.message_handler(state=MyStates.intervention_coments_edit)
     @logger.catch
     async def edit_intervention(self):
-        if self.text == buttons.previous_button_3:
+        if self.text == buttons.previous_button_4:
             return ContinueHandling()
         else:
             if self.text != "_":
@@ -190,7 +190,7 @@ def setup(bot):
     async def edit_intervention_phone(self):
         r.hset(f"user{self.from_user.id}", 'previous step', 'edit_intervention')
         keyboard = KB(resize_keyboard=True, row_width=1)
-        btn_1 = RB(text=buttons.previous_button_3)
+        btn_1 = RB(text=buttons.previous_button_4)
         keyboard.row(btn_1, )
 
         await bot.delete_state(self.from_user.id, self.chat.id)
@@ -203,7 +203,7 @@ def setup(bot):
     async def appointment_user_name(self):
         r.hset(f"user{self.from_user.id}", 'previous step', 'edit_intervention')
         keyboard = KB(resize_keyboard=True, row_width=1)
-        btn_1 = RB(text=buttons.previous_button_3)
+        btn_1 = RB(text=buttons.previous_button_4)
         keyboard.row(btn_1, )
 
         await bot.delete_state(self.from_user.id, self.chat.id)
@@ -216,7 +216,7 @@ def setup(bot):
     async def appointment_user_name(self):
         r.hset(f"user{self.from_user.id}", 'previous step', 'edit_intervention')
         keyboard = KB(resize_keyboard=True, row_width=1)
-        btn_1 = RB(text=buttons.previous_button_3)
+        btn_1 = RB(text=buttons.previous_button_4)
         keyboard.row(btn_1, )
 
         await bot.delete_state(self.from_user.id, self.chat.id)
@@ -239,7 +239,7 @@ def setup(bot):
         btn_7 = RB(text=buttons.didnt_find_the_right_direction, )  # 'Не знайшли потрібний напрямок?'
 
         if self.text == buttons.intervention_specialist:
-            btn_8 = RB(text=buttons.previous_button_3, )
+            btn_8 = RB(text=buttons.previous_button_4, )
         else:
             btn_8 = RB(text=buttons.cancel, )  # 'Відмінити
 
@@ -308,10 +308,11 @@ def setup(bot):
         'previous_contact': previous_contact,
         'intervention_specialist': intervention_specialist,
         'edit_intervention': edit_intervention,
+
     }
 
     @logger.catch
-    @bot.message_handler(func=lambda msg: msg.text in {buttons.previous_button_3})
+    @bot.message_handler(func=lambda msg: msg.text in {buttons.previous_button_4})
     async def previous_step(self):
         previous = await RedisStoreg().get_user_detail(self.from_user.id, 'previous step')
         if previous in function_map:

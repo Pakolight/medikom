@@ -39,7 +39,7 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 SECRET_KEY = 'django-insecure-$r0htoqbh*rx0b-(@x%@$ec8i%76i*m274$t#hb0f@sggzynm('
 
 # SECURITY WARNING: don't run with debug turned on in production!
-DEBUG = True
+DEBUG = False
 from pathlib import Path
 
 import environ
@@ -67,7 +67,9 @@ else:
     ALLOWED_HOSTS = [
         '127.0.0.1',
         'localhost',
-        '16.171.91.15',  # <-- Ваш публичный IP
+        '16.171.91.15',
+        'medikom.app',
+        'www.medikom.app',
     ]
 
 
@@ -136,17 +138,6 @@ TEMPLATES = [
 WSGI_APPLICATION = 'Medikom.wsgi.application'
 
 
-if DEBUG:
-    DATABASES = {
-        'default': {
-            'ENGINE': 'django.db.backends.sqlite3',
-            'NAME': BASE_DIR / 'db.sqlite3',
-        }
-    }
-else:
-    DATABASES = {
-        'default': env.db(),
-    }
 
 
 # Password validation
@@ -263,16 +254,6 @@ EASYPAY_CREDENTIALS = {
 
 }
 
-if DEBUG:
-    ALLOWED_HOSTS = ['127.0.0.1', 'localhost']
-else:
-    ALLOWED_HOSTS = [
-        '127.0.0.1',
-        'localhost',
-        '16.171.91.15',  # <-- Ваш публичный IP
-    ]
-
-
 # Application definition
 
 INSTALLED_APPS = [
@@ -387,6 +368,8 @@ USE_TZ = True
 # https://docs.djangoproject.com/en/5.0/howto/static-files/
 
 STATIC_URL = '/static/'
+STATICFILES_DIRS = [BASE_DIR / 'static']
+STATIC_ROOT = BASE_DIR / 'staticfiles'
 STATIC_ROOT = BASE_DIR / 'staticfiles'  # Измените путь, если нужно
 
 # Добавьте это, если у вас есть дополнительные директории со статическими файлами
@@ -395,7 +378,8 @@ STATICFILES_DIRS = [
 ]
 
 # Используйте WhiteNoise для хранения статических файлов
-STATICFILES_STORAGE = 'whitenoise.storage.CompressedManifestStaticFilesStorage'
+STATICFILES_STORAGE = 'whitenoise.storage.CompressedStaticFilesStorage'
+
 
 
 # Default primary key field type

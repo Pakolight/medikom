@@ -27,7 +27,7 @@ BACK_URL         = 'https://t.me/medikom_official_bot'
 # This ensures that the URL is dynamically determined based on the environment
 # (local development vs. production)
 def get_failed_url():
-    return f'{SITE_URL}/failed'
+    return f'{SITE_URL}/failed/'
 
 
 def create_order(order_id: str, amount: float, description: str = "Telegram") -> str:
@@ -46,11 +46,7 @@ def create_order(order_id: str, amount: float, description: str = "Telegram") ->
     # Build the success URL using SITE_URL from settings
     # This ensures that the URL is dynamically determined based on the environment
     SUCCESS_URL = f'{SITE_URL}/success/'
-    logger.debug(SUCCESS_URL)
-
-    # Build the notify URL using Django's reverse function and SITE_URL from settings
-    # This ensures that the URL is dynamically determined based on the environment
-    notify_url = f"{SITE_URL}{reverse('notify')}"
+    notify_url = f'{SITE_URL}/notify/'
 
     # Build the order payload with parameters inside order
     payload = {
@@ -96,3 +92,4 @@ def create_order(order_id: str, amount: float, description: str = "Telegram") ->
     if not payment_url:
         raise RuntimeError(f"Failed to retrieve payment URL: {data}")
     return payment_url
+    #return "https://Upcomingfuture.ua"
